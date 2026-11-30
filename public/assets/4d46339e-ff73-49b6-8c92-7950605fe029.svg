@@ -1,0 +1,18 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Group">
+<g id="Vector">
+<use xlink:href="#stroke0_0_289" stroke="#727272"/>
+<use xlink:href="#stroke0_0_289" stroke="black" stroke-opacity="0.2"/>
+<use xlink:href="#stroke0_0_289" stroke="black" stroke-opacity="0.2"/>
+</g>
+<g id="Vector_2">
+<use xlink:href="#stroke1_0_289" stroke="#727272"/>
+<use xlink:href="#stroke1_0_289" stroke="black" stroke-opacity="0.2"/>
+<use xlink:href="#stroke1_0_289" stroke="black" stroke-opacity="0.2"/>
+</g>
+</g>
+<defs>
+<path id="stroke0_0_289" d="M15.978 7L18.288 8.06C20.095 8.892 21 9.308 21 10C21 10.692 20.096 11.109 18.287 11.94L13.394 14.187C12.214 14.729 11.624 15 11 15C10.376 15 9.786 14.729 8.606 14.187L3.713 11.939C1.904 11.11 1 10.693 1 10C1 9.307 1.904 8.891 3.713 8.06L6.022 7M11 1.5V9M14 4C13.41 3.393 11.84 1 11 1C10.16 1 8.59 3.393 8 4" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path id="stroke1_0_289" d="M19.233 14.5C20.41 15.062 21 15.44 21 16C21 16.693 20.096 17.109 18.287 17.94L13.394 20.187C12.214 20.729 11.624 21 11 21C10.376 21 9.786 20.73 8.606 20.187L3.713 17.94C1.904 17.11 1 16.694 1 16C1 15.44 1.59 15.062 2.767 14.5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</defs>
+</svg>

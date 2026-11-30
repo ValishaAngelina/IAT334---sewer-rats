@@ -1,0 +1,22 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="22.7042" height="11.4124" viewBox="0 0 22.7042 11.4124" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Group 125">
+<g id="Line 21 (Stroke)">
+<use xlink:href="#stroke0_0_200" fill="#727272"/>
+<use xlink:href="#stroke0_0_200" fill="black" fill-opacity="0.2"/>
+<use xlink:href="#stroke0_0_200" fill="black" fill-opacity="0.2"/>
+</g>
+<g id="Line 22">
+<line x1="1" y1="3.80996" x2="1" y2="10.2695" stroke-width="2" stroke-linecap="round" stroke="#727272"/>
+<line x1="1" y1="3.80996" x2="1" y2="10.2695" stroke-width="2" stroke-linecap="round" stroke="black" stroke-opacity="0.2"/>
+<line x1="1" y1="3.80996" x2="1" y2="10.2695" stroke-width="2" stroke-linecap="round" stroke="black" stroke-opacity="0.2"/>
+</g>
+<g id="Line 23">
+<line x1="21.7042" y1="3.95285" x2="21.7042" y2="10.4124" stroke-width="2" stroke-linecap="round" stroke="#727272"/>
+<line x1="21.7042" y1="3.95285" x2="21.7042" y2="10.4124" stroke-width="2" stroke-linecap="round" stroke="black" stroke-opacity="0.2"/>
+<line x1="21.7042" y1="3.95285" x2="21.7042" y2="10.4124" stroke-width="2" stroke-linecap="round" stroke="black" stroke-opacity="0.2"/>
+</g>
+</g>
+<defs>
+<path id="stroke0_0_200" d="M20.3438 3.77161L15.8837 7.54317V5.07893H6.74318V7.54317L2.28311 3.77161L6.74318 5.95156e-05V2.4643H15.8837V5.95156e-05L20.3438 3.77161Z"/>
+</defs>
+</svg>

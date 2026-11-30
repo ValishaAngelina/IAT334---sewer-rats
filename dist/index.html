@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sewer Rats Drawing</title>
+    <script type="module" crossorigin src="/assets/index-Di5rB8lb.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-C3IDIzSe.css">
+  </head>
+  <body>
+    <main class="drawing-workspace" id="drawing-workspace">
+      <header class="topbar" aria-label="Main navigation">
+        <button class="icon-button home-button" type="button" aria-label="Go home">
+          <img src="/assets/1cbd8d25-6455-4bce-9d17-374ebecdec9b.svg" alt="" />
+        </button>
+        <div class="topbar-actions">
+          <button class="gallery-button" id="gallery-button" type="button">
+            <img src="/assets/a55926cb-151f-4429-a477-44a1b4293efd.svg" alt="" />
+            <span>Keycard Gallery</span>
+          </button>
+          <button class="finish-button" id="finish-button" type="button">Finish</button>
+        </div>
+      </header>
+
+      <nav class="top-toolbar" aria-label="Drawing tools">
+        <button class="tool-button" type="button" aria-label="Undo"><img src="/assets/c2f4e16c-a1c0-4bd6-b69d-e2c9bf88c854.svg" alt="" /></button>
+        <button class="tool-button" type="button" aria-label="Redo"><img src="/assets/51bcf749-12cf-4cc9-ae76-a960d18463ce.svg" alt="" /></button>
+        <div class="toolbar-divider" aria-hidden="true"></div>
+        <button class="tool-button" type="button" aria-label="Layer"><img src="/assets/4d46339e-ff73-49b6-8c92-7950605fe029.svg" alt="" /></button>
+        <button class="tool-button" type="button" aria-label="Grid"><img src="/assets/762b775a-fe17-4ab3-88a9-1e4651253f0d.svg" alt="" /></button>
+        <div class="toolbar-divider" aria-hidden="true"></div>
+        <button class="tool-button" type="button" aria-label="Copy"><img src="/assets/dedcadc5-92ff-4d17-814a-3a1a8be0be01.svg" alt="" /></button>
+        <button class="tool-button" type="button" aria-label="Bookmark"><img src="/assets/052ef34a-8f7a-40b2-83dd-a7613808e102.svg" alt="" /></button>
+        <button class="tool-button" type="button" aria-label="Comments"><img src="/assets/381da23d-02ce-40e7-9964-099716f84f64.svg" alt="" /></button>
+      </nav>
+
+      <aside class="left-toolbar" aria-label="Tools">
+        <div class="left-tool-stack">
+          <button class="left-tool-button" type="button" aria-label="Select" data-tool="select"><img src="/assets/ee6b652d-b921-4e53-b179-623f3a5c2e0b.svg" alt="" /></button>
+          <button class="left-tool-button" type="button" aria-label="Shape" data-tool="shape"><img src="/assets/71b5d9cd-4015-4351-a1c5-0a51dd3da875.svg" alt="" /></button>
+          <button class="left-tool-button active" type="button" aria-label="Pen" data-tool="pen"><img src="/assets/3d20a223-cf3e-4e9a-952f-971673def450.svg" alt="" /></button>
+          <button class="left-tool-button" type="button" aria-label="Text" data-tool="text"><img src="/assets/8760fe5d-40a8-4fcd-a4fd-32c4295fffee.svg" alt="" /></button>
+          <button class="left-tool-button" type="button" aria-label="Pattern" data-tool="pattern"><img src="/assets/175024d0-f4b2-463a-8f0b-f9a6cb175d3d.svg" alt="" /></button>
+          <button class="left-tool-button" type="button" aria-label="Stamp" data-tool="stamp"><img src="/assets/fd901e15-3b3f-4254-926b-6e5ee8a5758e.svg" alt="" /></button>
+        </div>
+        <div class="left-divider" aria-hidden="true"></div>
+        <div class="mode-toggle" role="group" aria-label="Canvas mode">
+          <span class="mode-highlight" aria-hidden="true"></span>
+          <button class="mode-button active" type="button" aria-label="Design mode" data-mode="design">
+            <img src="/assets/a10d2d6f-ac59-45ad-ba0d-27811cdd12ae.svg" alt="" />
+          </button>
+          <button class="mode-button" type="button" aria-label="Draft mode" data-mode="draft">
+            <img src="/assets/939c02e4-7798-4a12-9059-6975226e22c9.svg" alt="" />
+          </button>
+        </div>
+      </aside>
+
+      <canvas id="drawing-canvas" aria-label="Drawing canvas"></canvas>
+
+      <dialog id="gallery-dialog">
+        <form method="dialog">
+          <h2>Keycard Gallery</h2>
+          <p>Your keycards will appear here.</p>
+          <button type="submit">Close</button>
+        </form>
+      </dialog>
+    </main>
+  </body>
+</html>
