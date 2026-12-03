@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sewer Rats Keyring</title>
+  </head>
+  <body class="kr-body">
+    <!--
+      Keyring (Figma: Deck View 1399:24721 / 1371:33378, Cover View 1399:20094 + states
+      1399:20132, 1399:20056, 1399:20257, 1399:20170, and the finished keyring 1399:20221).
+      Laid out on the 1366×1024 design artboard, scaled to fit the window.
+      data-view: "deck" (card carousel) → Publish → "cover" (decorate the keyring) → Publish → "complete".
+    -->
+    <div class="kr-viewport">
+      <main class="kr-stage" id="kr-stage" data-view="deck">
+        <!-- Side Nav (Figma component 1261:9347) -->
+        <aside class="side-nav is-collapsed" id="side-nav" aria-label="Main navigation">
+          <div class="side-nav-top">
+            <img class="app-icon" src="/assets/keyring/app-icon.svg" alt="Sewer Rats" />
+            <button class="side-collapse" id="side-collapse" type="button" aria-expanded="false" aria-label="Expand Sidebar">
+              <img src="/assets/keyring/icon-extend.svg" alt="" />
+              <span class="side-label">Expand Sidebar</span>
+            </button>
+            <nav class="side-group" aria-label="Main">
+              <p class="side-heading">Main</p>
+              <a class="side-link" href="/keyring.html" aria-current="page">
+                <img src="/assets/keyring/nav-home.svg" alt="" />
+                <span class="side-label">Home</span>
+              </a>
+              <a class="side-link" href="/whiteboard.html">
+                <img src="/assets/keyring/nav-draft.svg" alt="" />
+                <span class="side-label">Draft</span>
+              </a>
+              <a class="side-link is-disabled" aria-disabled="true" title="Coming soon">
+                <img src="/assets/keyring/nav-explore.svg" alt="" />
+                <span class="side-label">Explore</span>
+              </a>
+            </nav>
+          </div>
+          <div class="side-profile">
+            <span class="side-avatar"><img src="/assets/keyring/profile.png" alt="" /></span>
+            <span class="side-label">Kenny Ween</span>
+          </div>
+        </aside>
+
+        <!-- Top bar (Figma "card-header" / Frame 1000006776): back + deck name, actions on the right -->
+        <header class="kr-topbar">
+          <div class="kr-topbar-title">
+            <button class="kr-back" id="kr-back" type="button" aria-label="Back"><img src="/assets/keyring/icon-arrow-down.svg" alt="" /></button>
+            <h1 class="kr-title" id="kr-title" spellcheck="false">Project* card deck</h1>
+          </div>
+          <div class="kr-topbar-actions">
+            <button class="kr-pill kr-only-deck" id="add-card" type="button">
+              <img src="/assets/keyring/icon-tag.svg" alt="" />
+              <span>Add Card</span>
+            </button>
+            <button class="kr-pill kr-pill-primary kr-only-deck" id="complete-deck" type="button">Complete Deck</button>
+            <button class="kr-pill kr-pill-primary kr-only-cover" id="complete-keyring" type="button">Complete Keyring</button>
+            <a class="kr-pill kr-pill-primary kr-only-complete" href="/whiteboard.html">
+              <img src="/assets/keyring/icon-back-to-draft.svg" alt="" />
+              <span>Back to Draft</span>
+            </a>
+          </div>
+        </header>
+
+        <!-- Finished: the deck's name, large, above the keyring -->
+        <p class="kr-complete-title kr-only-complete" id="kr-complete-title" aria-hidden="true">Project* card deck</p>
+
+        <!-- Card view (Figma "card view" 2291:25654): a row of keycards to scroll through
+             (drag, wheel or ← →). Click a card to select it — it grows and becomes editable. -->
+        <section class="deck kr-only-deck" id="deck" aria-label="Card deck">
+          <div class="deck-track" id="deck-track"></div>
+        </section>
+
+        <!-- The keyring. Cover tag and charm are editable (click to select, then draw / add an image). -->
+        <section class="keyring-scene kr-hide-deck" id="keyring-scene" aria-label="Keyring">
+          <div class="keyring" id="keyring">
+            <div class="ring" style="left: 655.36px; top: 149.11px">
+              <img src="/assets/keyring/ring-back.svg" alt="" style="left: -3.08px; width: 160.16px; height: 160.16px" />
+            </div>
+            <div class="tag" style="left: 570.27px; top: 267.23px; transform: rotate(-2.65deg)"><div class="tag-art"><img src="/assets/keyring/tag-1.svg" alt="" /></div></div>
+            <div class="tag" style="left: 565.9px; top: 263.34px; transform: rotate(-0.1deg)"><div class="tag-art"><img src="/assets/keyring/tag-2.svg" alt="" /></div></div>
+            <div class="tag" style="left: 555.5px; top: 266.82px; transform: rotate(0.86deg)"><div class="tag-art"><img src="/assets/keyring/tag-3.svg" alt="" /></div></div>
+            <div class="tag" style="left: 549.6px; top: 263.83px; transform: rotate(2.69deg)"><div class="tag-art"><img src="/assets/keyring/tag-4.svg" alt="" /></div></div>
+            <div class="tag editable" id="cover" data-part="cover" style="left: 539.4px; top: 265.9px; transform: rotate(5.25deg)" role="button" tabindex="0" aria-label="Cover tag: click to edit">
+              <div class="tag-art">
+                <img src="/assets/keyring/tag-cover.svg" alt="" />
+                <div class="part-face"><img class="part-photo" alt="" hidden /></div>
+                <canvas class="part-canvas" width="667" height="1165"></canvas>
+                <svg class="part-outline" viewBox="0 0 333.538 582.278" aria-hidden="true">
+                  <path d="M329.769 74.8184V574.74H3.76879V74.8184L64.1389 0H269.399L329.769 74.8184Z" />
+                </svg>
+              </div>
+            </div>
+            <div class="ring ring-front" style="left: 655.36px; top: 149.11px">
+              <img src="/assets/keyring/ring-front.svg" alt="" style="left: 0; width: 152.524px; height: 154px" />
+            </div>
+            <div class="accessories" id="accessories"></div>
+            <div class="charm editable" id="charm" data-part="charm" role="button" tabindex="0" aria-label="Charm: click to edit">
+              <div class="charm-art">
+                <img src="/assets/keyring/charm.svg" alt="" />
+                <div class="part-face">
+                  <div class="charm-placeholder">
+                    <img src="/assets/keyring/icon-image-light.svg" alt="" />
+                    <span>Image</span>
+                  </div>
+                  <!-- the photo sits in the slot, under the clear acrylic -->
+                  <img class="part-photo charm-photo" alt="" hidden />
+                  <span class="charm-sheen" aria-hidden="true"></span>
+                </div>
+                <canvas class="part-canvas" width="458" height="458"></canvas>
+                <svg class="part-outline" viewBox="0 0 229 229" aria-hidden="true">
+                  <path d="M225 221H4V0H225V221Z" />
+                </svg>
+              </div>
+            </div>
+            <!-- Dotted string from the ring through the charm's hole (redrawn when the charm moves) -->
+            <svg class="charm-string" viewBox="0 0 1366 1024" aria-hidden="true"><path id="charm-string" /></svg>
+            <!-- Selection frame for a knick-knack: drag to move, round handle to rotate,
+                 corners to resize, x to remove -->
+            <div class="acc-frame" id="acc-frame" hidden>
+              <span class="acc-rotate" data-acc-handle="rotate" title="Rotate (Shift snaps to 15°)"></span>
+              <span class="acc-corner" data-acc-handle="resize" style="left: 0; top: 0"></span>
+              <span class="acc-corner" data-acc-handle="resize" style="left: 100%; top: 0"></span>
+              <span class="acc-corner" data-acc-handle="resize" style="left: 0; top: 100%"></span>
+              <span class="acc-corner" data-acc-handle="resize" style="left: 100%; top: 100%"></span>
+              <button class="acc-delete" id="acc-delete" type="button" aria-label="Remove" title="Remove (Delete)"><img src="/assets/delete-x.svg" alt="" /></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tool Bar (Figma 1399:20129): pencil, eraser, image, accessories -->
+        <div class="kr-toolbar kr-only-cover" role="toolbar" aria-label="Decorate">
+          <button class="kr-tool active" type="button" data-tool="pencil" aria-label="Pencil" title="Pencil"><img src="/assets/keyring/tool-pencil.svg" alt="" /></button>
+          <button class="kr-tool" type="button" data-tool="eraser" aria-label="Eraser" title="Eraser"><img src="/assets/keyring/tool-eraser.svg" alt="" /></button>
+          <button class="kr-tool" type="button" id="tool-image" aria-label="Add image" title="Add an image to the selected tag or charm"><img class="tool-image-icon" src="/assets/keyring/tool-image.svg" alt="" /></button>
+          <button class="kr-tool" type="button" id="tool-accessories" aria-label="Accessories" title="Accessories" aria-expanded="false" aria-controls="accessory-panel">
+            <span class="tool-accessory-icon" aria-hidden="true">
+              <img src="/assets/keyring/tool-brush-outer.svg" alt="" />
+              <img src="/assets/keyring/tool-brush-inner.svg" alt="" />
+              <img src="/assets/keyring/tool-brush-line.svg" alt="" />
+            </span>
+          </button>
+        </div>
+
+        <!-- Brush Selection (Figma 1399:20130): stroke size + colour -->
+        <div class="kr-brushes kr-only-cover" aria-label="Brush">
+          <div class="kr-sizes" role="radiogroup" aria-label="Stroke size">
+            <button class="kr-tool" type="button" role="radio" aria-checked="false" aria-label="Thin" data-size="3"><img src="/assets/keyring/stroke-thin.svg" alt="" /></button>
+            <button class="kr-tool active" type="button" role="radio" aria-checked="true" aria-label="Medium" data-size="6"><img src="/assets/keyring/stroke-medium.svg" alt="" /></button>
+            <button class="kr-tool" type="button" role="radio" aria-checked="false" aria-label="Thick" data-size="12"><img src="/assets/keyring/stroke-thick.svg" alt="" /></button>
+          </div>
+          <div class="kr-swatches" role="radiogroup" aria-label="Colour">
+            <img src="/assets/keyring/swatches.svg" alt="" />
+            <button class="kr-swatch" type="button" role="radio" aria-checked="false" aria-label="Red" data-color="#D05454" style="top: 7.6px"></button>
+            <button class="kr-swatch" type="button" role="radio" aria-checked="false" aria-label="Orange" data-color="#E67F59" style="top: 49.45px"></button>
+            <button class="kr-swatch" type="button" role="radio" aria-checked="false" aria-label="Pink" data-color="#DE7EA8" style="top: 91.29px"></button>
+            <button class="kr-swatch" type="button" role="radio" aria-checked="false" aria-label="Purple" data-color="#8F69C3" style="top: 133.13px"></button>
+            <button class="kr-swatch" type="button" role="radio" aria-checked="false" aria-label="Blue" data-color="#539EFF" style="top: 174.97px"></button>
+            <button class="kr-swatch" type="button" role="radio" aria-checked="false" aria-label="Green" data-color="#42AD69" style="top: 216.8px"></button>
+            <button class="kr-swatch" type="button" role="radio" aria-checked="true" aria-label="White" data-color="#FFFFFF" style="top: 258.64px"></button>
+            <button class="kr-swatch" type="button" role="radio" aria-checked="false" aria-label="Black" data-color="#242424" style="top: 300.48px"></button>
+          </div>
+        </div>
+
+        <!-- Accessories (Figma 1399:20170): click one to hang it on the ring -->
+        <div class="accessory-panel" id="accessory-panel" role="dialog" aria-label="Accessories" hidden>
+          <button class="accessory-scroll" type="button" data-scroll="-1" aria-label="Previous"><img src="/assets/keyring/icon-arrow-down.svg" alt="" style="transform: rotate(180deg)" /></button>
+          <div class="accessory-list" id="accessory-list">
+            <button class="accessory-tile" type="button" data-accessory="ribbons" aria-label="Ribbons">
+              <svg viewBox="0 0 60 110" aria-hidden="true"><rect x="22" y="2" width="9" height="106" transform="rotate(12 26 55)" /><rect x="34" y="2" width="9" height="106" transform="rotate(22 38 55)" /></svg>
+            </button>
+            <button class="accessory-tile" type="button" data-accessory="tassel" aria-label="Tassel">
+              <svg viewBox="0 0 24.1964 110.689" aria-hidden="true"><path d="M14.2702 0.688568C7.96699 46.023 1.41573 75.0919 7.27022 105.689H14.2702C22.7014 81.5499 18.6727 50.4955 14.2702 0.688568Z" stroke-width="10" stroke="currentColor" fill="currentColor" /></svg>
+            </button>
+            <button class="accessory-tile" type="button" data-accessory="petals" aria-label="Petals">
+              <svg viewBox="0 0 79 73.3639" aria-hidden="true"><path d="M39.1219 7.36458L35.9038 11.6901M39.1219 7.36458C39.1219 7.36458 73.6163 38.074 73.976 53.2146C74.3358 68.3552 70.7226 70.984 57.6614 66.1911C44.6001 61.3982 39.1219 7.36458 39.1219 7.36458ZM35.9038 11.6901C35.9038 11.6901 4.37545 40.1297 5.00942 53.2146C5.6434 66.2996 6.50424 74.2669 20.5825 60.1354C34.6608 46.0039 35.9038 11.6901 35.9038 11.6901Z" stroke-width="10" stroke="currentColor" fill="none" /></svg>
+            </button>
+            <button class="accessory-tile" type="button" data-accessory="bow" aria-label="Bow">
+              <svg viewBox="0 0 79.6801 57.7889" aria-hidden="true"><path d="M39.7634 30.9485C39.7634 30.9485 19.4126 -7.09649 10.7486 8.04211C2.0846 23.1807 0.947738 32.0839 10.7486 49.2736C20.5495 66.4633 39.7634 30.9485 39.7634 30.9485Z" fill="currentColor" /><path d="M69.5417 8.04211C62.1992 -8.97978 39.7634 30.9485 39.7634 30.9485C39.7634 30.9485 60.0946 64.1956 69.5417 49.2736C78.9888 34.3516 76.8841 25.064 69.5417 8.04211Z" fill="currentColor" /></svg>
+            </button>
+          </div>
+          <button class="accessory-scroll" type="button" data-scroll="1" aria-label="Next"><img src="/assets/keyring/icon-arrow-down.svg" alt="" /></button>
+        </div>
+      </main>
+    </div>
+
+    <!-- Photo picker (Figma "Ipad Photo Input Popup", 1399:20257) -->
+    <div class="photo-picker" id="photo-picker" hidden>
+      <div class="photo-modal" role="dialog" aria-modal="true" aria-label="Choose a photo">
+        <div class="photo-sidebar">
+          <button class="photo-close" id="photo-close" type="button" aria-label="Close"><img src="/assets/keyring/picker-close.svg" alt="" /></button>
+          <button class="photo-row is-current" type="button"><span class="photo-row-icon"><img src="/assets/keyring/picker-photos.svg" alt="" style="transform: scaleY(-1) rotate(180deg)" /></span>Photos</button>
+          <button class="photo-row" type="button"><span class="photo-row-icon"><img src="/assets/keyring/picker-collection.svg" alt="" /></span>Collection</button>
+          <div class="photo-section"><span>Pinned</span><img src="/assets/keyring/icon-arrow-down.svg" alt="" /></div>
+          <button class="photo-row" type="button"><span class="photo-row-icon"><img src="/assets/keyring/picker-favorites.svg" alt="" /></span>Favorites</button>
+          <button class="photo-row" type="button"><span class="photo-row-icon"><img src="/assets/keyring/picker-recent.svg" alt="" /></span>Recently Saved</button>
+          <button class="photo-row" type="button"><span class="photo-row-icon"><img src="/assets/keyring/picker-videos.svg" alt="" /></span>Videos</button>
+          <button class="photo-row" type="button"><span class="photo-row-icon"><img src="/assets/keyring/picker-screenshots.svg" alt="" /></span>Screenshots</button>
+          <button class="photo-row" type="button"><span class="photo-row-icon"><img src="/assets/keyring/picker-people.svg" alt="" /></span>People</button>
+          <div class="photo-section has-rule"><span>Albums</span><img src="/assets/keyring/icon-arrow-down.svg" alt="" /></div>
+          <div class="photo-section has-rule"><span>Shared Albums</span><img src="/assets/keyring/icon-arrow-down.svg" alt="" /></div>
+          <div class="photo-section has-rule"><span>Media Types</span><img src="/assets/keyring/icon-arrow-down.svg" alt="" /></div>
+          <div class="photo-section has-rule"><span>Utilities</span><img src="/assets/keyring/icon-arrow-down.svg" alt="" /></div>
+        </div>
+        <div class="photo-main">
+          <div class="photo-header">
+            <p>Photos</p>
+            <label class="photo-search">
+              <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6" /><path d="M13 13l5 5" /></svg>
+              <input type="search" id="photo-search" placeholder="Search" aria-label="Search photos" />
+              <svg class="photo-mic" viewBox="0 0 20 20" aria-hidden="true"><rect x="7" y="2" width="6" height="11" rx="3" /><path d="M4.5 9.5a5.5 5.5 0 0 0 11 0M10 15v3" /></svg>
+            </label>
+          </div>
+          <div class="photo-grid" id="photo-grid"></div>
+        </div>
+      </div>
+    </div>
+    <input type="file" id="photo-file" accept="image/*" hidden />
+
+    <!-- Reactions for a card (same set as the whiteboard keycard) -->
+    <div class="kr-reactions" id="kr-reactions" role="dialog" aria-label="Reactions" hidden>
+      <button type="button" data-reaction="happy" aria-label="Happy"><img src="/assets/reaction-happy.svg" alt="" /></button>
+      <button type="button" data-reaction="sad" aria-label="Sad"><img src="/assets/reaction-sad.svg" alt="" /></button>
+      <button type="button" data-reaction="unsure" aria-label="Unsure"><img src="/assets/reaction-unsure.svg" alt="" /></button>
+      <button type="button" data-reaction="frustrated" aria-label="Frustrated"><img src="/assets/reaction-frustrated.svg" alt="" /></button>
+      <button type="button" data-reaction="inlove" aria-label="In love"><img src="/assets/reaction-inlove.svg" alt="" /></button>
+      <button type="button" data-reaction="blank" aria-label="No reaction"><img src="/assets/reaction-blank.svg" alt="" /></button>
+    </div>
+
+    <!-- Reward when the keyring is completed (Figma "reward 1") -->
+    <div class="kr-reward" id="kr-reward" role="dialog" aria-label="Keyring complete!" hidden>
+      <img src="/assets/keyring/reward.gif" alt="A gold medal with sparkles" />
+    </div>
+
+    <!-- Card ⋮ menu -->
+    <div class="kr-card-menu" id="kr-card-menu" role="menu" aria-label="Card options" hidden>
+      <button type="button" role="menuitem" data-card-action="image">Add image</button>
+      <button type="button" role="menuitem" data-card-action="remove-image">Remove image</button>
+      <button type="button" role="menuitem" data-card-action="duplicate">Duplicate</button>
+      <button type="button" role="menuitem" data-card-action="delete" class="is-danger">Delete</button>
+    </div>
+
+    <script type="module" src="/src/keyring.js"></script>
+  </body>
+</html>

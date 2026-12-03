@@ -1,0 +1,16 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Icon Library">
+<g id="Vector 335 (Stroke)">
+<use xlink:href="#stroke0_0_722" fill="#727272"/>
+<use xlink:href="#stroke0_0_722" fill="black" fill-opacity="0.2"/>
+<use xlink:href="#stroke0_0_722" fill="black" fill-opacity="0.2"/>
+<use xlink:href="#stroke1_0_722" stroke="#727272"/>
+<use xlink:href="#stroke1_0_722" stroke="black" stroke-opacity="0.2"/>
+<use xlink:href="#stroke1_0_722" stroke="black" stroke-opacity="0.2"/>
+</g>
+</g>
+<defs>
+<path id="stroke0_0_722" d="M16.6428 21.7071C16.2878 22.0976 15.7122 22.0976 15.3572 21.7071L6.26627 11.7071C5.91124 11.3166 5.91124 10.6834 6.26627 10.2929C6.62129 9.90237 7.19689 9.90237 7.55192 10.2929L16 19.5858L24.4481 10.2929C24.8031 9.90237 25.3787 9.90237 25.7337 10.2929C26.0888 10.6834 26.0888 11.3166 25.7337 11.7071L16.6428 21.7071Z" fill-rule="evenodd" clip-rule="evenodd"/>
+<path id="stroke1_0_722" d="M15.3572 21.7071C15.7122 22.0976 16.2878 22.0976 16.6428 21.7071L25.7337 11.7071C26.0888 11.3166 26.0888 10.6834 25.7337 10.2929C25.3787 9.90237 24.8031 9.90237 24.4481 10.2929L16 19.5858L7.55192 10.2929C7.19689 9.90237 6.62129 9.90237 6.26627 10.2929C5.91124 10.6834 5.91124 11.3166 6.26627 11.7071L15.3572 21.7071Z" stroke-linecap="round" stroke-linejoin="round"/>
+</defs>
+</svg>

@@ -1,0 +1,1465 @@
+/* Keyring page (card deck → keyring cover → finished keyring).
+   Everything sits on the 1366×1024 Figma artboard (.kr-stage), scaled to fit the window. */
+
+:root {
+  --kr-bg: #e6ebee;
+  --kr-card: #f7f7f7;
+  --kr-text: #141414;
+  --kr-secondary: #323232;
+  --kr-muted: #494949;
+  --kr-tertiary: #727272;
+  --kr-accent: #539eff;
+  --kr-font: "Delight", "Trebuchet MS", Arial, sans-serif;
+  --kr-display: "Aeonik", "Aeonik TRIAL", "Delight", "Trebuchet MS", Arial, sans-serif;
+  font-family: var(--kr-font);
+  color: var(--kr-text);
+  background: var(--kr-bg);
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.kr-viewport {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: var(--kr-bg);
+}
+
+.kr-stage {
+  /* Set by keyring.js: scale, the stage's size in artboard px (at least 1366×1024,
+     stretched to the window's shape), the side nav's width, and how far the keyring
+     shifts to stay centred in the main area. */
+  --s: 1;
+  --stage-w: 1366px;
+  --stage-h: 1024px;
+  --nav-w: 272px;
+  --scene-shift: 0px;
+  --slide: 220ms ease;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--stage-w);
+  height: var(--stage-h);
+  overflow: hidden;
+  transform: scale(var(--s));
+  transform-origin: 0 0;
+  background: var(--kr-bg);
+}
+
+/* Which view shows what */
+.kr-stage:not([data-view="deck"]) .kr-only-deck,
+.kr-stage:not([data-view="cover"]) .kr-only-cover,
+.kr-stage:not([data-view="complete"]) .kr-only-complete,
+.kr-stage[data-view="deck"] .kr-hide-deck,
+.kr-stage[data-view="complete"] .kr-hide-complete {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------------------
+   Side Nav
+   --------------------------------------------------------------------------- */
+
+.side-nav {
+  position: absolute;
+  z-index: 30;
+  top: 0;
+  left: 0;
+  display: flex;
+  width: var(--nav-w);
+  height: 100%;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 32px 18px;
+  background: var(--kr-card);
+  overflow: hidden;
+  transition: width var(--slide);
+}
+
+.side-nav-top {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.app-icon {
+  width: 40px;
+  height: 40px;
+}
+
+.side-collapse {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  margin: 0 0 16px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--kr-muted);
+  font-size: 18px;
+  letter-spacing: 0.36px;
+  white-space: nowrap;
+}
+
+.side-collapse img,
+.side-link img {
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+
+.side-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.side-heading {
+  margin: 0;
+  color: rgba(189, 189, 189, 0.74);
+  font-size: 18px;
+  letter-spacing: 0.36px;
+}
+
+.side-link,
+.side-profile {
+  display: flex;
+  height: 52px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border: 2px solid var(--kr-card);
+  border-radius: 32px;
+  color: var(--kr-muted);
+  font-size: 18px;
+  letter-spacing: 0.36px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.side-link:hover:not(.is-disabled) {
+  background: var(--kr-bg);
+}
+
+.side-link.is-disabled {
+  cursor: default;
+}
+
+.side-profile {
+  border-radius: 12px;
+}
+
+.side-avatar {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+
+.side-avatar img {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.side-nav.is-collapsed {
+  /* width comes from --nav-w */
+}
+
+.side-nav.is-collapsed {
+  padding: 32px 26px;
+}
+
+.side-nav.is-collapsed .side-label {
+  display: none;
+}
+
+.side-nav.is-collapsed .side-heading {
+  visibility: hidden; /* keeps the gap where "Main" was */
+}
+
+.side-nav.is-collapsed .side-collapse {
+  gap: 0;
+  margin-left: 4px;
+}
+
+.side-nav.is-collapsed .side-link,
+.side-nav.is-collapsed .side-profile {
+  justify-content: center;
+  padding: 8px 0;
+}
+
+/* ---------------------------------------------------------------------------
+   Top bar (Figma "card-header"): ‹ deck name on the left, actions on the right.
+   Starts 26–28px past the side nav and ends 40px from the right edge.
+   --------------------------------------------------------------------------- */
+
+.kr-topbar {
+  position: absolute;
+  z-index: 5;
+  top: 30px;
+  right: 40px;
+  left: calc(var(--nav-w) + 27px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  transition: left var(--slide);
+}
+
+.kr-topbar-title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 12px;
+}
+
+.kr-back {
+  display: flex;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+}
+
+.kr-back:hover {
+  background: rgba(247, 247, 247, 0.8);
+}
+
+.kr-back img {
+  width: 32px;
+  height: 32px;
+  transform: rotate(90deg); /* the chevron points left */
+}
+
+.kr-title {
+  margin: 0;
+  overflow: hidden;
+  padding: 2px 4px;
+  border-radius: 6px;
+  color: var(--kr-text);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: 0.48px;
+  outline: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.kr-title[contenteditable="plaintext-only"] {
+  cursor: text;
+}
+
+.kr-title[contenteditable="plaintext-only"]:hover,
+.kr-title[contenteditable="plaintext-only"]:focus {
+  background: rgba(247, 247, 247, 0.8);
+}
+
+.kr-topbar-actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Figma "MISC Button" / "Button": 43px pills */
+.kr-pill {
+  display: flex;
+  height: 43px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 8px 27px;
+  border: 2px solid var(--kr-muted);
+  border-radius: 28px;
+  background: transparent;
+  color: var(--kr-muted);
+  font-size: 18px;
+  letter-spacing: 0.36px;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+
+.kr-pill img {
+  width: 32px;
+  height: 32px;
+  margin-left: -8px;
+}
+
+.kr-pill:hover {
+  background: rgba(247, 247, 247, 0.8);
+}
+
+.kr-pill:active {
+  transform: scale(0.97);
+}
+
+.kr-pill-primary {
+  gap: 8px;
+  border-color: #098dff;
+  background: #098dff;
+  color: #fbfbfb;
+}
+
+.kr-pill-primary:hover {
+  background: #0a7fe6;
+}
+
+.kr-pill-primary img {
+  width: 24px;
+  height: 20px;
+  margin: 0 0 0 -4px;
+}
+
+.kr-pill:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Finished keyring: the deck's name, large and centred above it */
+.kr-complete-title {
+  position: absolute;
+  z-index: 5;
+  top: 112px;
+  left: calc(582px + var(--scene-shift));
+  width: 413px;
+  margin: 0;
+  color: var(--kr-text);
+  font: 500 48px/normal var(--kr-display);
+  text-align: center;
+  transition: left var(--slide);
+}
+
+/* ---------------------------------------------------------------------------
+   Card view (Figma 2291:25654): a scrollable row of keycards, bottoms lined up.
+   Cards show at 0.712×; the selected card grows to 0.853× and is editable.
+   --------------------------------------------------------------------------- */
+
+.deck {
+  position: absolute;
+  top: 110px;
+  right: 0;
+  left: var(--nav-w);
+  height: 685px; /* card bottoms at y 795, as in Figma */
+  overflow-x: auto;
+  overflow-y: hidden;
+  cursor: grab;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  transition: left var(--slide);
+}
+
+.deck::-webkit-scrollbar {
+  display: none;
+}
+
+.deck.is-dragging {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.deck-track {
+  display: flex;
+  width: max-content;
+  height: 100%;
+  align-items: flex-end;
+  gap: 24px;
+  padding: 0 40px 0 27px;
+}
+
+.deck-slot {
+  --k: 0.7118;
+  position: relative;
+  width: calc(346px * var(--k));
+  height: calc(642px * var(--k));
+  flex: none;
+  cursor: pointer;
+  transition: width 360ms cubic-bezier(0.22, 0.8, 0.25, 1), height 360ms cubic-bezier(0.22, 0.8, 0.25, 1);
+}
+
+.deck-slot.is-selected {
+  --k: 0.8526;
+  cursor: grab;
+}
+
+.deck.is-dragging .deck-slot {
+  cursor: grabbing;
+}
+
+.deck-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 346px;
+  height: 642px;
+  transform: scale(var(--k));
+  transform-origin: 0 0;
+  transition: transform 360ms cubic-bezier(0.22, 0.8, 0.25, 1);
+}
+
+.deck-slot:not(.is-selected):hover .deck-card {
+  filter: brightness(1.02) drop-shadow(0 6px 10px rgba(73, 73, 73, 0.12));
+}
+
+/* Unselected cards are previews: clicking anywhere on one selects it. */
+.deck-slot:not(.is-selected) .deck-card {
+  pointer-events: none;
+}
+
+.card-bg {
+  position: absolute;
+  top: 0;
+  left: -4px;
+  width: 354px;
+  height: 650px;
+  pointer-events: none;
+}
+
+.card-body {
+  position: absolute;
+  top: 98px;
+  left: 20px;
+  display: flex;
+  width: 306px;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.card-image {
+  position: relative;
+  display: flex;
+  width: 306px;
+  height: 286px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  overflow: hidden;
+  border: 1px dashed var(--kr-muted);
+  border-radius: 8px;
+  background: transparent;
+}
+
+.card-image.has-photo {
+  border: 0;
+}
+
+.card-image:hover .card-image-empty {
+  opacity: 0.75;
+}
+
+.card-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.card-image-empty {
+  display: flex;
+  width: 128.76px;
+  flex-direction: column;
+  align-items: center;
+  color: var(--kr-muted);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: 0.48px;
+}
+
+.card-image-empty img {
+  width: 96.57px;
+  height: 80.475px;
+  margin: 24px 0 9px;
+  transform: scaleX(-1);
+}
+
+.card-heading {
+  display: flex;
+  flex-direction: column;
+}
+
+.card-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.card-field {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: transparent;
+}
+
+.card-field:focus {
+  background: rgba(230, 235, 238, 0.6);
+}
+
+.card-title {
+  flex: 1;
+  height: 39px;
+  color: var(--kr-text);
+  font-size: 32px;
+  font-weight: 600;
+}
+
+.card-title::placeholder {
+  color: var(--kr-text);
+}
+
+.card-date {
+  width: 100%;
+  color: var(--kr-muted);
+  font-size: 18px;
+  letter-spacing: 0.36px;
+}
+
+.card-date::placeholder {
+  color: var(--kr-muted);
+}
+
+.card-menu-button {
+  display: flex;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  margin-top: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+}
+
+.card-menu-button:hover {
+  background: var(--kr-bg);
+}
+
+.card-menu-button img {
+  width: 32px;
+  height: 32px;
+}
+
+/* Number (place in the deck) + reaction */
+.card-footer {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.card-number {
+  color: var(--kr-muted);
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: 0.48px;
+}
+
+.card-reaction {
+  width: 32px;
+  height: 32px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+}
+
+.card-reaction img {
+  width: 32px;
+  height: 32px;
+}
+
+.card-captions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card-caption {
+  width: 100%;
+  height: 23px;
+  border-bottom: 1px solid #d0cfcf;
+  color: var(--kr-text);
+  font-size: 18px;
+  font-weight: 300;
+  letter-spacing: 0.36px;
+}
+
+.card-caption::placeholder {
+  color: var(--kr-text);
+}
+
+/* Reward (Figma "reward 1"): pops up when the keyring is completed */
+.kr-reward {
+  position: fixed;
+  z-index: 120;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(80, 80, 80, 0.32);
+  cursor: pointer;
+  animation: reward-fade 240ms ease;
+}
+
+.kr-reward img {
+  width: min(560px, 80vw);
+  border-radius: 24px;
+  box-shadow: 0 20px 60px rgba(40, 40, 40, 0.25);
+  animation: reward-pop 520ms cubic-bezier(0.34, 1.56, 0.5, 1);
+}
+
+@keyframes reward-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes reward-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+/* Card ⋮ menu (outside the stage, positioned by JS) */
+.kr-card-menu {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  min-width: 180px;
+  flex-direction: column;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--kr-card);
+  box-shadow: 0 8px 24px rgba(73, 73, 73, 0.16);
+}
+
+.kr-card-menu button {
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--kr-secondary);
+  font-size: 16px;
+  text-align: left;
+}
+
+.kr-card-menu button:hover {
+  background: var(--kr-bg);
+}
+
+.kr-card-menu .is-danger {
+  color: #d05454;
+}
+
+/* Reaction picker (outside the stage, positioned by JS) */
+.kr-reactions {
+  position: fixed;
+  z-index: 60;
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  border-radius: 12px;
+  background: var(--kr-card);
+  box-shadow: 0 8px 24px rgba(73, 73, 73, 0.16);
+}
+
+.kr-reactions button {
+  display: flex;
+  width: 38px;
+  height: 38px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+}
+
+.kr-reactions button:hover,
+.kr-reactions button.is-current {
+  background: var(--kr-bg);
+}
+
+.kr-reactions img {
+  width: 31px;
+  height: 31px;
+}
+
+/* ---------------------------------------------------------------------------
+   Keyring
+   --------------------------------------------------------------------------- */
+
+.keyring-scene {
+  position: absolute;
+  inset: 0;
+  transform: translateX(var(--scene-shift));
+  transition: transform var(--slide);
+}
+
+.keyring {
+  position: absolute;
+  inset: 0;
+  transform-origin: 732.36px 226.11px; /* the ring's centre */
+  transition: transform 900ms cubic-bezier(0.34, 1.3, 0.5, 1);
+}
+
+/* Finished: the keyring settles a little lower, under the big title (Figma 2327:19026) */
+.kr-stage[data-view="complete"] .keyring {
+  transform: translate(38px, 45px);
+}
+
+.kr-stage[data-view="complete"] .keyring-scene {
+  pointer-events: none;
+}
+
+.ring {
+  position: absolute;
+  width: 154px;
+  height: 154px;
+  transform: rotate(35.99deg);
+  pointer-events: none;
+}
+
+.ring img {
+  position: absolute;
+  top: 0;
+}
+
+.tag {
+  position: absolute;
+  width: 326px;
+  height: 574.74px;
+  pointer-events: none;
+}
+
+.tag-art {
+  position: absolute;
+  top: 0;
+  left: -3.769px;
+  width: 333.538px;
+  height: 582.278px;
+}
+
+.charm {
+  position: absolute;
+  width: 221px;
+  height: 221px;
+}
+
+.charm-art {
+  position: absolute;
+  top: 0;
+  left: -4px;
+  width: 229px;
+  height: 229px;
+}
+
+.tag-art > img,
+.charm-art > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Editable parts: everything drawn inside is clipped to the part's shape (holes included). */
+.editable {
+  outline: none;
+  pointer-events: none;
+}
+
+.kr-stage[data-view="cover"] .editable .part-canvas {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+.kr-stage[data-view="cover"] .editable.is-selected .part-canvas {
+  cursor: crosshair;
+}
+
+.kr-stage[data-view="cover"][data-tool="eraser"] .editable.is-selected .part-canvas {
+  cursor: cell;
+}
+
+.part-face,
+.part-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.tag .part-face,
+.tag .part-canvas {
+  clip-path: path(evenodd, "M329.769 74.8184V574.74H3.76879V74.8184L64.1389 0H269.399L329.769 74.8184ZM167.031 15.7773C157.505 15.7773 149.782 23.3096 149.782 32.6006C149.783 41.8915 157.505 49.4229 167.031 49.4229C176.558 49.4228 184.28 41.8915 184.281 32.6006C184.281 23.3096 176.558 15.7774 167.031 15.7773Z");
+}
+
+.charm .part-face,
+.charm .part-canvas {
+  clip-path: path(evenodd, "M225 221H4V0H225V221ZM115 18C107.268 18 101 24.268 101 32C101 39.732 107.268 46 115 46C122.732 46 129 39.732 129 32C129 24.268 122.732 18 115 18Z");
+}
+
+.part-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.charm-placeholder {
+  position: absolute;
+  top: 65px;
+  left: 38px;
+  display: flex;
+  width: 153px;
+  height: 129px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 0.645px dashed #616161;
+  border-radius: 5.16px;
+  color: #989898;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: 0.31px;
+}
+
+.charm-placeholder img {
+  width: 62.3px;
+  height: 51.9px;
+  margin-bottom: 6px;
+  transform: scaleX(-1);
+}
+
+.charm.has-photo .charm-placeholder {
+  display: none;
+}
+
+.kr-stage[data-view="cover"] .charm:not(.has-photo) .charm-placeholder {
+  cursor: pointer;
+}
+
+/* Photo in the charm's slot (where the dashed "Image" box is), under the acrylic */
+.charm .charm-photo {
+  inset: auto;
+  top: 65px;
+  left: 38px;
+  width: 153px;
+  height: 129px;
+  border-radius: 5.16px;
+}
+
+/* A soft sheen across the clear acrylic */
+.charm-sheen {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0.08) 38%, rgba(255, 255, 255, 0) 55%, rgba(255, 255, 255, 0.18) 100%);
+  pointer-events: none;
+}
+
+.part-outline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 150ms ease;
+}
+
+.part-outline path {
+  fill: none;
+  stroke: var(--kr-accent);
+  stroke-width: 2;
+}
+
+.kr-stage[data-view="cover"] .editable.is-selected .part-outline {
+  opacity: 1;
+}
+
+.kr-stage[data-view="cover"] .editable:not(.is-selected):hover .part-outline {
+  opacity: 0.45;
+}
+
+.charm-string {
+  position: absolute;
+  inset: 0;
+  width: 1366px;
+  height: 1024px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.charm-string path {
+  fill: none;
+  stroke: #5c5c5c;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-dasharray: 0.6 4.6;
+}
+
+/* Accessories hang through the tags' hole, behind the charm */
+.accessories {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.accessory {
+  position: absolute;
+  transform-origin: 50% 50%;
+}
+
+.accessory svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  animation: accessory-drop 520ms cubic-bezier(0.34, 1.5, 0.5, 1);
+}
+
+.kr-stage[data-view="cover"] .accessory {
+  cursor: move;
+  pointer-events: auto;
+}
+
+.kr-stage[data-view="cover"][data-tool="eraser"] .accessory {
+  cursor: pointer;
+}
+
+.kr-stage[data-view="cover"][data-tool="eraser"] .accessory:hover {
+  opacity: 0.6;
+}
+
+/* Knick-knack selection frame (same look as the whiteboard's) */
+.acc-frame {
+  position: absolute;
+  z-index: 2;
+  border: 1.5px dashed var(--kr-accent);
+  pointer-events: none;
+  transform-origin: 50% 50%;
+}
+
+.kr-stage:not([data-view="cover"]) .acc-frame {
+  display: none;
+}
+
+.acc-corner {
+  position: absolute;
+  width: 11px;
+  height: 11px;
+  margin: -5.5px 0 0 -5.5px;
+  border: 1.5px solid var(--kr-accent);
+  background: #fff;
+  cursor: nwse-resize;
+  pointer-events: auto;
+}
+
+.acc-rotate {
+  position: absolute;
+  top: -34px;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  border: 1.5px solid var(--kr-accent);
+  border-radius: 50%;
+  background: #fff;
+  cursor: grab;
+  pointer-events: auto;
+}
+
+/* stem down to the frame */
+.acc-rotate::after {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  width: 0;
+  height: 20px;
+  border-left: 1.5px dashed var(--kr-accent);
+  content: "";
+  transform: translateX(-50%);
+}
+
+.acc-delete {
+  position: absolute;
+  top: -12px;
+  left: calc(100% + 12px);
+  display: flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  pointer-events: auto;
+  transform: translate(-50%, -50%) rotate(calc(var(--rot, 0deg) * -1));
+}
+
+.acc-delete img {
+  width: 14px;
+  height: 14px;
+}
+
+@keyframes accessory-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-24px) scale(0.9);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Tool bar + brush selection (cover view)
+   --------------------------------------------------------------------------- */
+
+.kr-toolbar,
+.kr-brushes {
+  position: absolute;
+  z-index: 10;
+  right: 39.25px;
+  display: flex;
+  width: 71px;
+  flex-direction: column;
+  align-items: center;
+  padding: 12.679px;
+  border-radius: 15.214px;
+  background: var(--kr-card);
+}
+
+.kr-toolbar {
+  top: 154px;
+  gap: 7.607px;
+}
+
+.kr-brushes {
+  top: 377px;
+  gap: 12.679px;
+}
+
+.kr-sizes {
+  display: flex;
+  flex-direction: column;
+  gap: 12.679px;
+}
+
+.kr-tool {
+  display: flex;
+  width: 40.571px;
+  height: 40.571px;
+  align-items: center;
+  justify-content: center;
+  padding: 7.607px;
+  border: 0;
+  border-radius: 3.804px;
+  background: var(--kr-bg);
+  transition: background-color 120ms ease;
+}
+
+.kr-tool:hover {
+  background: #d9e0e4;
+}
+
+.kr-tool > img {
+  max-width: 26px;
+  max-height: 26px;
+}
+
+.kr-tool .tool-image-icon {
+  max-width: 28px;
+  transform: scaleX(-1);
+}
+
+.kr-tool.active {
+  background: var(--kr-accent);
+}
+
+.kr-tool.active img {
+  filter: brightness(0) invert(1);
+}
+
+.tool-accessory-icon {
+  position: relative;
+  width: 25.357px;
+  height: 25.357px;
+}
+
+.tool-accessory-icon img {
+  position: absolute;
+}
+
+.tool-accessory-icon img:nth-child(1) {
+  inset: -1.27px;
+  width: 27.9px;
+  height: 27.9px;
+}
+
+.tool-accessory-icon img:nth-child(2) {
+  top: 3.8px;
+  left: 3.8px;
+  width: 17.75px;
+  height: 17.75px;
+}
+
+.tool-accessory-icon img:nth-child(3) {
+  top: 11.41px;
+  left: 9.09px;
+  width: 7.18px;
+  height: 2.54px;
+}
+
+.kr-swatches {
+  position: relative;
+  width: 45.643px;
+  height: 338.518px;
+}
+
+.kr-swatches > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.kr-swatch {
+  position: absolute;
+  left: 7.6px;
+  width: 30.43px;
+  height: 30.43px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+}
+
+.kr-swatch.active {
+  box-shadow: 0 0 0 2px var(--kr-card), 0 0 0 4px var(--kr-accent);
+}
+
+/* Accessory panel (Figma 1399:20170) */
+.accessory-panel {
+  position: absolute;
+  z-index: 10;
+  top: 154px;
+  right: 138.9px;
+  display: flex;
+  width: 186.5px;
+  height: 749.4px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 0;
+  border-radius: 12px;
+  background: var(--kr-card);
+}
+
+.accessory-scroll {
+  display: flex;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.accessory-scroll:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.accessory-list {
+  display: flex;
+  height: 647px;
+  flex-direction: column;
+  gap: 25px;
+  overflow: hidden;
+  scroll-behavior: smooth;
+}
+
+.accessory-tile {
+  display: flex;
+  width: 145px;
+  height: 143px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: #d9d9d9;
+  color: #323232;
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+
+.accessory-tile:hover {
+  background: #cfd3d6;
+}
+
+.accessory-tile:active {
+  transform: scale(0.96);
+}
+
+.accessory-tile svg {
+  width: 72px;
+  height: 104px;
+  overflow: visible;
+  fill: currentColor;
+}
+
+/* ---------------------------------------------------------------------------
+   Photo picker
+   --------------------------------------------------------------------------- */
+
+.photo-picker {
+  position: fixed;
+  z-index: 100;
+  inset: 0;
+  background: rgba(80, 80, 80, 0.32);
+}
+
+.photo-modal {
+  --s: 1;
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  gap: 20px;
+  padding: 12px;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--kr-card);
+  color: var(--kr-secondary);
+  font-size: 18px;
+  letter-spacing: 0.36px;
+  transform: translate(-50%, -50%) scale(var(--s));
+}
+
+.photo-sidebar {
+  display: flex;
+  width: 268px;
+  flex-direction: column;
+  padding: 16px;
+  border-radius: 12px;
+  background: var(--kr-bg);
+}
+
+.photo-close {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.photo-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--kr-secondary);
+  text-align: left;
+}
+
+.photo-row:hover,
+.photo-row.is-current {
+  background: rgba(247, 247, 247, 0.7);
+}
+
+.photo-row-icon {
+  display: flex;
+  width: 32px;
+  height: 32px;
+  align-items: center;
+  justify-content: center;
+}
+
+.photo-row-icon img {
+  width: 20px;
+  height: 20px;
+}
+
+.photo-section {
+  display: flex;
+  align-items: center;
+  padding: 21px 12px 11px;
+}
+
+.photo-section span {
+  flex: 1;
+}
+
+.photo-section img {
+  width: 32px;
+  height: 32px;
+}
+
+.photo-section.has-rule {
+  border-bottom: 1px solid var(--kr-muted);
+}
+
+.photo-main {
+  display: flex;
+  width: 496px;
+  height: 688px;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.photo-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.photo-header p {
+  margin: 0;
+}
+
+.photo-search {
+  display: flex;
+  width: 300px;
+  align-items: center;
+  gap: 8px;
+  padding: 11px;
+  border-radius: 100px;
+  background: var(--kr-bg);
+}
+
+.photo-search input {
+  min-width: 0;
+  flex: 1;
+  padding: 0;
+  border: 0;
+  outline: none;
+  background: none;
+  font-size: 18px;
+}
+
+.photo-search input::placeholder {
+  color: var(--kr-secondary);
+}
+
+.photo-search svg {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: var(--kr-secondary);
+  stroke-linecap: round;
+  stroke-width: 2;
+}
+
+.photo-search .photo-mic rect {
+  fill: var(--kr-secondary);
+  stroke: none;
+}
+
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  overflow-y: auto;
+}
+
+.photo-tile {
+  display: flex;
+  aspect-ratio: 1;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 12px;
+  background: var(--kr-bg);
+}
+
+.photo-tile img {
+  max-width: 100%;
+  max-height: 100%;
+  border-radius: 12px;
+  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+  object-fit: cover;
+  transition: transform 140ms ease;
+}
+
+.photo-tile:not(:disabled):hover img {
+  transform: scale(1.04);
+}
+
+.photo-tile:disabled {
+  cursor: default;
+}
+
+/* "From your device" tile */
+.photo-tile.is-import {
+  flex-direction: column;
+  gap: 6px;
+  color: var(--kr-tertiary);
+  font-size: 16px;
+}
+
+.photo-tile.is-import span:first-child {
+  font-size: 40px;
+  font-weight: 300;
+  line-height: 1;
+}
+
+.photo-tile.is-import:hover {
+  background: #dde3e7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .side-nav,
+  .kr-topbar,
+  .kr-complete-title,
+  .kr-reward,
+  .kr-reward img,
+  .deck,
+  .keyring-scene,
+  .deck-track,
+  .deck-slot,
+  .deck-card,
+  .keyring,
+  .accessory {
+    transition: none !important;
+    animation: none !important;
+  }
+}

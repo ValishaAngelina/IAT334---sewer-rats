@@ -1,4 +1,4 @@
-import './styles.css';
+import './whiteboard.css';
 
 /*
  * Whiteboard model
@@ -2307,9 +2307,15 @@ window.addEventListener('keydown', (event) => {
 // Other UI
 // ---------------------------------------------------------------------------
 
-const galleryButton = document.querySelector('#gallery-button');
-const galleryDialog = document.querySelector('#gallery-dialog');
-galleryButton.addEventListener('click', () => galleryDialog.showModal());
+// Home goes to the keyring (card deck) page.
+document.querySelector('.home-button').addEventListener('click', () => {
+  window.location.href = '/keyring.html';
+});
+
+// Keycard Gallery opens the keyring (card deck) page.
+document.querySelector('#gallery-button').addEventListener('click', () => {
+  window.location.href = '/keyring.html';
+});
 
 const finishButton = document.querySelector('#finish-button');
 finishButton.addEventListener('click', () => {

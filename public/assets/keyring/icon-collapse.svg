@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Icon Library">
+<g id="Vector (Stroke)">
+<use xlink:href="#stroke0_0_1443" fill="#727272"/>
+<use xlink:href="#stroke0_0_1443" fill="black" fill-opacity="0.2"/>
+<use xlink:href="#stroke0_0_1443" fill="black" fill-opacity="0.2"/>
+</g>
+</g>
+<defs>
+<path id="stroke0_0_1443" d="M6.40869 14.9924C5.86377 15.5489 5.86377 16.4511 6.40869 17.0076L14.3157 25.0826C14.8606 25.6391 15.7441 25.6391 16.289 25.0826C16.8339 24.5261 16.8339 23.6239 16.289 23.0674L9.36867 16L16.289 8.93263C16.8339 8.37613 16.8339 7.47387 16.289 6.91737C15.7441 6.36088 14.8606 6.36088 14.3157 6.91737L6.40869 14.9924ZM23.618 6.91737L15.711 14.9924C15.1661 15.5489 15.1661 16.4511 15.711 17.0076L23.618 25.0826C24.1629 25.6391 25.0464 25.6391 25.5913 25.0826C26.1362 24.5261 26.1362 23.6239 25.5913 23.0674L18.671 16L25.5913 8.93263C26.1362 8.37613 26.1362 7.47387 25.5913 6.91737C25.0464 6.36088 24.1629 6.36088 23.618 6.91737Z" fill-rule="evenodd" clip-rule="evenodd"/>
+</defs>
+</svg>
