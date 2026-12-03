@@ -620,37 +620,58 @@ button {
   color: var(--kr-text);
 }
 
-/* Reward (Figma "reward 1"): pops up when the keyring is completed */
-.kr-reward {
-  position: fixed;
-  z-index: 120;
+/* Complete Keyring celebration: the decorated keyring swings like a medal (keyring.js),
+   with a soft glow behind it and gold twinkles around it (from the reward design) */
+.kr-glow {
+  position: absolute;
+  top: 120px;
+  left: 360px;
+  width: 760px;
+  height: 760px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 170, 0.7) 0%, rgba(255, 236, 170, 0.25) 45%, rgba(255, 236, 170, 0) 70%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kr-sparkles {
+  position: absolute;
+  z-index: 1;
   inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(80, 80, 80, 0.32);
-  cursor: pointer;
-  animation: reward-fade 240ms ease;
+  pointer-events: none;
 }
 
-.kr-reward img {
-  width: min(560px, 80vw);
-  border-radius: 24px;
-  box-shadow: 0 20px 60px rgba(40, 40, 40, 0.25);
-  animation: reward-pop 520ms cubic-bezier(0.34, 1.56, 0.5, 1);
+.kr-sparkle {
+  position: absolute;
 }
 
-@keyframes reward-fade {
-  from {
-    opacity: 0;
-  }
+.kr-sparkle svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #f5c443;
+  stroke-width: 4.5;
+  stroke-linecap: round;
 }
 
-@keyframes reward-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.6);
-  }
+/* While it plays, the finished view's buttons wait until the keyring has settled */
+.kr-stage[data-celebrating] .kr-topbar-actions {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.kr-topbar-actions {
+  transition: opacity 300ms ease;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* Card ⋮ menu (outside the stage, positioned by JS) */
@@ -928,10 +949,8 @@ button {
 
 .charm-string path {
   fill: none;
-  stroke: #5c5c5c;
-  stroke-width: 2.6;
-  stroke-linecap: round;
-  stroke-dasharray: 0.6 4.6;
+  stroke: #7a7a7a; /* Figma: #989898 + 20% black */
+  stroke-width: 3; /* the dashes are in the path itself */
 }
 
 /* Accessories hang through the tags' hole, behind the charm */
@@ -1169,6 +1188,171 @@ button {
 
 .kr-swatch.active {
   box-shadow: 0 0 0 2px var(--kr-card), 0 0 0 4px var(--kr-accent);
+}
+
+/* Finished keyring: the tags fan open a little around the ring (each pivots on its hole) */
+.tag-art {
+  transform-origin: 167.03px 32.6px; /* the hole */
+  transition: transform 450ms ease;
+}
+
+.kr-stage[data-view="complete"] .tag-art {
+  transform: rotate(var(--fan, 0deg));
+  transition: transform 750ms cubic-bezier(0.3, 1.8, 0.5, 1) calc(300ms + var(--fan-i, 0) * 60ms);
+}
+
+/* …and in the sample, the heart charm and ribbons keep swaying gently from the ring */
+.sample-sway {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.sample-ribbons {
+  transform-origin: 701px 263.5px; /* where they go through the tags */
+}
+
+.sample-heart-wrap {
+  transform-origin: 712px 240px; /* where the string goes round the ring */
+}
+
+.kr-stage[data-view="complete"] .sample-ribbons {
+  animation: sample-sway 2.2s cubic-bezier(0.45, 0, 0.3, 1.25) 600ms infinite alternate both;
+  --sway-from: -2.5deg;
+  --sway-to: 3deg;
+}
+
+.kr-stage[data-view="complete"] .sample-heart-wrap {
+  animation: sample-sway 1.8s cubic-bezier(0.45, 0, 0.3, 1.25) 800ms infinite alternate both;
+  --sway-from: 3.5deg;
+  --sway-to: -3deg;
+}
+
+@keyframes sample-sway {
+  from {
+    transform: rotate(var(--sway-from));
+  }
+
+  to {
+    transform: rotate(var(--sway-to));
+  }
+}
+
+/* Sample finish (Figma 2539:34576): the final keyring when the deck was left undecorated.
+   Pink back tag, gradient cover with a white hand-drawn heart, red ribbons, a heart charm. */
+.kr-sample-only {
+  display: none;
+}
+
+.keyring.is-sample .kr-sample-only {
+  display: block;
+}
+
+.keyring.is-sample #charm,
+.keyring.is-sample .charm-string,
+.keyring.is-sample .accessories,
+.keyring.is-sample .tag-art > img:has(+ .kr-sample-only) {
+  display: none;
+}
+
+.keyring.is-sample .ring img {
+  filter: brightness(0.846); /* #D7D7D7 → #B6B5B5 */
+}
+
+.tag-art > img.kr-sample-only {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.sample-cover-photo {
+  position: absolute;
+  top: calc(287.37px - 398.5px);
+  left: calc(50% - 708px);
+  width: 1416px;
+  max-width: none;
+  height: 797px;
+  transform: rotate(30.18deg);
+}
+
+.sample-scribble {
+  position: absolute;
+  top: 292.18px;
+  left: -40.22px;
+  width: 397.733px;
+  max-width: none;
+  height: 272.709px;
+  transform: rotate(24.25deg);
+}
+
+.sample-ribbon {
+  position: absolute;
+  width: 26px;
+  height: 566px;
+  background: #ff6161;
+  pointer-events: none;
+}
+
+.sample-heart {
+  position: absolute;
+  width: 294.946px;
+  max-width: none;
+  height: 409.894px;
+  pointer-events: none;
+}
+
+/* Colour drop: the cover tag's fill (plain grey by default), set by dropping a swatch on it */
+.tag-fill {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.tag-fill path {
+  fill: var(--tag-colour, #b9b9b9); /* Figma 2539:34557 */
+}
+
+.kr-swatch {
+  touch-action: none;
+  cursor: grab;
+}
+
+body.is-colour-dragging,
+body.is-colour-dragging * {
+  cursor: grabbing !important;
+}
+
+/* The colour being dragged, following the pointer */
+.colour-drop-blob {
+  position: fixed;
+  z-index: 100;
+  width: 36px;
+  height: 36px;
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+/* Hovering the tag with a colour: outline it so it's clear where it will land */
+.kr-stage[data-view="cover"] .editable.is-drop-target .part-outline {
+  opacity: 1;
+}
+
+/* A little pulse when the colour lands */
+.colour-dropped .tag-fill {
+  animation: colour-drop 320ms ease-out;
+}
+
+@keyframes colour-drop {
+  40% {
+    transform: scale(1.015);
+  }
 }
 
 /* Accessory panel (Figma 1399:20170) */
@@ -1450,8 +1634,6 @@ button {
   .side-nav,
   .kr-topbar,
   .kr-complete-title,
-  .kr-reward,
-  .kr-reward img,
   .deck,
   .keyring-scene,
   .deck-track,

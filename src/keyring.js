@@ -3,12 +3,12 @@ import './keyring.css';
 /*
  * Keyring page
  * ------------
- * 1. Deck: a centre-focus carousel of keycards (click / drag a side card or use ← → to
+ * 1. Deck: a centre-focus carousel of keycards (click / drag a side card or use â† â†’ to
  *    focus it). The focused card is editable: image, title, date, caption, reaction.
- * 2. Publish → Cover: decorate the keyring. Click the cover tag or the charm to select
+ * 2. Publish â†’ Cover: decorate the keyring. Click the cover tag or the charm to select
  *    it, then draw on it (pencil / eraser, size, colour), add a photo, or hang
  *    accessories (ribbons, tassel, petals, bow) from the ring.
- * 3. Publish → Complete: the finished keyring tilts over, "card deck complete!".
+ * 3. Publish â†’ Complete: the finished keyring tilts over, "card deck complete!".
  */
 
 const ASSET = '/assets/keyring';
@@ -16,7 +16,7 @@ const stage = document.querySelector('#kr-stage');
 const view = () => stage.dataset.view;
 
 // ---------------------------------------------------------------------------
-// Responsive layout. The design is a 1366×1024 artboard: it's scaled to fit,
+// Responsive layout. The design is a 1366Ã—1024 artboard: it's scaled to fit,
 // then the stage is stretched to the window's shape so the side nav sits on the
 // left edge and the main area (everything right of it) fills the rest. The main
 // area also widens when the side nav collapses.
@@ -44,7 +44,7 @@ function layoutStage() {
   stage.style.setProperty('--nav-w', `${layout.navW}px`);
   // The keyring (and the finished title) stay centred in the main area.
   stage.style.setProperty('--scene-shift', `${mainCentre() - DESIGN_MAIN_CENTRE}px`);
-  // The photo picker is outside the stage; give it a similar scale (it's 808×712).
+  // The photo picker is outside the stage; give it a similar scale (it's 808Ã—712).
   photoModal.style.setProperty('--s', String(Math.min(1, s * 1.15, (window.innerHeight - 24) / 712)));
 }
 
@@ -61,7 +61,7 @@ sideCollapse.addEventListener('click', () => setNavCollapsed(!sideNav.classList.
 window.addEventListener('resize', layoutStage);
 
 // ---------------------------------------------------------------------------
-// Views: deck (card view) → Complete Deck → cover (decorate) → Complete Keyring → complete
+// Views: deck (card view) â†’ Complete Deck â†’ cover (decorate) â†’ Complete Keyring â†’ complete
 // ---------------------------------------------------------------------------
 
 const title = document.querySelector('#kr-title');
@@ -70,6 +70,7 @@ const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
 function setView(next) {
   stage.dataset.view = next;
+  if (next !== 'complete') document.querySelector('#keyring').classList.remove('is-sample');
   // The deck's name is edited in the card view.
   if (next === 'deck') title.setAttribute('contenteditable', 'plaintext-only');
   else title.removeAttribute('contenteditable');
@@ -91,7 +92,7 @@ title.addEventListener('keydown', (event) => {
   }
 });
 
-// ‹ goes back a step: card view → the whiteboard (draft), cover → cards, finished → cover.
+// â€¹ goes back a step: card view â†’ the whiteboard (draft), cover â†’ cards, finished â†’ cover.
 document.querySelector('#kr-back').addEventListener('click', () => {
   if (view() === 'deck') window.location.href = '/whiteboard.html';
   else setView(view() === 'cover' ? 'deck' : 'cover');
@@ -99,7 +100,7 @@ document.querySelector('#kr-back').addEventListener('click', () => {
 
 // ---------------------------------------------------------------------------
 // Card view: a row of keycards. Scroll through them (drag, wheel / trackpad,
-// ← →); click one to select it, which grows it and makes it editable.
+// â† â†’); click one to select it, which grows it and makes it editable.
 // ---------------------------------------------------------------------------
 
 const today = () =>
@@ -111,14 +112,14 @@ const cards = [
   {
     title: 'Plan the design',
     date: 'October 4, 2026',
-    caption: ['Drew a simple fish shape and picked', 'out some fabrics. I’m still figuring out', 'which colours look good together.'],
+    caption: ['Drew a simple fish shape and picked', 'out some fabrics. Iâ€™m still figuring out', 'which colours look good together.'],
     image: `${ASSET}/photo-plan.png`,
     reaction: 'frustrated',
   },
   {
     title: 'Cut the pieces',
     date: 'October 5, 2026',
-    caption: ['Cut out the fish’s body, tail, and fins.', 'The smaller pieces were a bit tricky,', 'so I took my time. It’s iffy right now.'],
+    caption: ['Cut out the fishâ€™s body, tail, and fins.', 'The smaller pieces were a bit tricky,', 'so I took my time. Itâ€™s iffy right now.'],
     image: `${ASSET}/photo-cut.png`,
     reaction: 'unsure',
   },
@@ -132,7 +133,7 @@ const cards = [
   {
     title: 'Stitch it on',
     date: 'October 6, 2026',
-    caption: ['Started sewing the fish onto my', 'shirt! My stitches aren’t very even', 'yet, but I’m getting better with it'],
+    caption: ['Started sewing the fish onto my', 'shirt! My stitches arenâ€™t very even', 'yet, but Iâ€™m getting better with it'],
     image: `${ASSET}/photo-stitch.png`,
     reaction: 'happy',
   },
@@ -145,7 +146,7 @@ const cards = [
   },
 ];
 
-// Keycard (Figma "Card" 1260:3767) is 346×642. In the row it's 0.712×; selected, 0.853×.
+// Keycard (Figma "Card" 1260:3767) is 346Ã—642. In the row it's 0.712Ã—; selected, 0.853Ã—.
 const CARD_W = 346;
 const ROW_SCALE = 0.7118;
 const SELECTED_SCALE = 0.8526;
@@ -207,7 +208,7 @@ function cardElement(card, index) {
       card.caption[i] = input.value;
     });
   });
-  // Enter moves down the card like lines on paper: title → date → caption lines.
+  // Enter moves down the card like lines on paper: title â†’ date â†’ caption lines.
   const order = [titleInput, dateInput, ...captions];
   order.forEach((input, i) => {
     input.addEventListener('keydown', (event) => {
@@ -294,7 +295,7 @@ deck.addEventListener('click', (event) => {
 // inside a card, that card handles it; otherwise it can start a drag.
 const emptyCard = () => ({ title: '', date: today(), caption: ['', '', ''], image: null, reaction: 'blank' });
 
-// ⋮ menu: add / change / remove the image, duplicate, delete (as on the whiteboard keycard)
+// â‹® menu: add / change / remove the image, duplicate, delete (as on the whiteboard keycard)
 const cardMenu = document.querySelector('#kr-card-menu');
 let menuTarget = null;
 
@@ -429,7 +430,7 @@ deck.addEventListener('scroll', () => {
 });
 
 window.addEventListener('keydown', (event) => {
-  if (view() !== 'deck' || !photoPicker.hidden || !rewardEl.hidden) return;
+  if (view() !== 'deck' || !photoPicker.hidden || celebration) return;
   if (event.target instanceof Element && event.target.closest('input, [contenteditable]')) return;
   if (event.key === 'ArrowLeft') selectCard(selectedIndex <= 0 ? 0 : selectedIndex - 1);
   else if (event.key === 'ArrowRight') selectCard(selectedIndex + 1);
@@ -510,28 +511,117 @@ function assembleKeyring() {
 }
 
 // ---------------------------------------------------------------------------
-// Complete Keyring: a reward pops up, then the finished keyring.
+// Complete Keyring: the decorated keyring itself is the reward. It lifts, grows and
+// swings from its ring like a medal while sparkles twinkle around it, then settles
+// under the big title. Click or press Esc / Enter to skip.
 // ---------------------------------------------------------------------------
 
-const rewardEl = document.querySelector('#kr-reward');
-let rewardTimer = 0;
+const completeKeyringButton = document.querySelector('#complete-keyring');
+const keyringEl = document.querySelector('#keyring');
+const sparkleLayer = document.querySelector('#kr-sparkles');
+const announcer = document.querySelector('#kr-announce');
+let celebration = null; // running animations, while celebrating
 
-function finishReward() {
-  if (rewardEl.hidden) return;
-  clearTimeout(rewardTimer);
-  rewardEl.hidden = true;
-  setView('complete');
+// The four-dash twinkle from the reward design, around the keyring (scene coordinates).
+const SPARKLES = [
+  { x: 430, y: 250, size: 54, delay: 250 },
+  { x: 965, y: 330, size: 62, delay: 450 },
+  { x: 395, y: 560, size: 36, delay: 700 },
+  { x: 1000, y: 640, size: 42, delay: 900 },
+  { x: 560, y: 150, size: 30, delay: 1050 },
+  { x: 905, y: 170, size: 40, delay: 600 },
+  { x: 470, y: 820, size: 46, delay: 1200 },
+  { x: 950, y: 860, size: 32, delay: 1350 },
+];
+const SPARKLE_SVG =
+  '<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 3v10M20 27v10M3 20h10M27 20h10" /></svg>';
+
+function sparkle({ x, y, size, delay }) {
+  const el = document.createElement('div');
+  el.className = 'kr-sparkle';
+  el.innerHTML = SPARKLE_SVG;
+  Object.assign(el.style, { left: `${x}px`, top: `${y}px`, width: `${size}px`, height: `${size}px` });
+  sparkleLayer.append(el);
+  return el.animate(
+    [
+      { transform: 'translate(-50%, -50%) scale(0) rotate(0deg)', opacity: 0 },
+      { transform: 'translate(-50%, -50%) scale(1.15) rotate(45deg)', opacity: 1, offset: 0.35 },
+      { transform: 'translate(-50%, -50%) scale(0.8) rotate(70deg)', opacity: 1, offset: 0.6 },
+      { transform: 'translate(-50%, -50%) scale(0) rotate(90deg)', opacity: 0 },
+    ],
+    { duration: 650, delay, iterations: 2, easing: 'cubic-bezier(0.3, 1.6, 0.55, 1)', fill: 'both' },
+  );
 }
 
-document.querySelector('#complete-keyring').addEventListener('click', () => {
+/** Has the person decorated anything: a photo, a tag colour, a drawing or a knick-knack? */
+function isDecorated() {
+  if (hung.length || stage.style.getPropertyValue('--tag-colour')) return true;
+  return Object.values(parts).some((el) => {
+    if (el.classList.contains('has-photo')) return true;
+    const canvas = el.querySelector('.part-canvas');
+    const data = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+    for (let i = 3; i < data.length; i += 4) if (data[i]) return true;
+    return false;
+  });
+}
+
+function finishCelebration() {
+  if (!celebration) return;
+  const running = celebration;
+  celebration = null;
+  running.forEach((a) => a.finish());
+  sparkleLayer.replaceChildren();
+  delete stage.dataset.celebrating;
+  completeKeyringButton.disabled = false;
+}
+
+completeKeyringButton.addEventListener('click', () => {
+  if (celebration) return;
+  // A deck left undecorated gets the sample finish (Figma 2539:34576), so the final always looks done.
+  keyringEl.classList.toggle('is-sample', !isDecorated());
   select(null);
   closeAccessories();
-  rewardEl.hidden = false;
-  rewardTimer = setTimeout(finishReward, 2600);
+  setView('complete'); // the keyring's resting place is the finished view
+  announcer.textContent = 'Keyring complete!';
+  // The celebration always autoplays on arrival, even with "reduce motion" on (it's the
+  // reward moment, and it can be skipped with a click, Esc or Enter).
+
+  completeKeyringButton.disabled = true;
+  stage.dataset.celebrating = '';
+  // Two quick, springy swishes from the ring (left, right) that bounce to a stop — in place.
+  const at = 'translate(38px, 45px)'; // = the finished view's resting place
+  const spring = 'cubic-bezier(0.3, 1.6, 0.55, 1)';
+  const swing = keyringEl.animate(
+    [
+      { transform: `${at} rotate(0deg)`, easing: spring },
+      { transform: `${at} rotate(-11deg)`, offset: 0.3, easing: spring },
+      { transform: `${at} rotate(8deg)`, offset: 0.62, easing: 'cubic-bezier(0.25, 1.9, 0.5, 1)' },
+      { transform: `${at} rotate(0deg)` },
+    ],
+    { duration: 1500 },
+  );
+  const glow = document.querySelector('.kr-glow').animate(
+    [
+      { opacity: 0, transform: `${at} scale(0.6)` },
+      { opacity: 1, transform: `${at} scale(1.05)`, offset: 0.3 },
+      { opacity: 1, transform: `${at} scale(1)`, offset: 0.75 },
+      { opacity: 0, transform: `${at} scale(1.1)` },
+    ],
+    { duration: 1600, easing: 'ease-out' },
+  );
+  const titleIn = completeTitle.animate(
+    [{ opacity: 0, transform: 'translateY(-14px) scale(0.96)' }, { opacity: 1, transform: 'none' }],
+    { duration: 420, delay: 1100, easing: spring, fill: 'backwards' },
+  );
+  const sparkles = SPARKLES.map((p) => sparkle({ ...p, x: p.x + 38, y: p.y + 45, delay: p.delay * 0.6 }));
+  celebration = [swing, glow, titleIn, ...sparkles];
+  swing.finished.then(finishCelebration, () => {});
 });
-rewardEl.addEventListener('click', finishReward);
+
+// Click anywhere or press Esc / Enter to skip to the end.
+window.addEventListener('pointerdown', () => finishCelebration(), true);
 window.addEventListener('keydown', (event) => {
-  if (!rewardEl.hidden && (event.key === 'Escape' || event.key === 'Enter')) finishReward();
+  if (celebration && (event.key === 'Escape' || event.key === 'Enter')) finishCelebration();
 });
 
 // ---------------------------------------------------------------------------
@@ -582,6 +672,7 @@ document.addEventListener(
 // ---------------------------------------------------------------------------
 
 const LIBRARY = [
+  { name: 'Sunset gradient', src: `${ASSET}/sample-final.jpg` },
   { name: 'Knit top', src: `${ASSET}/library-top.png` },
   { name: 'Fish shirt', src: `${ASSET}/library-fish-shirt.png` },
   { name: 'Pink glitter', src: `${ASSET}/library-pink-glitter.png` },
@@ -686,10 +777,16 @@ let selected = null;
 // (Figma 1399:20132) so the whole cover is reachable.
 const CHARM_HOME = { cx: 571.8, cy: 433.6, rot: 30.24 };
 const CHARM_ASIDE = { cx: 470, cy: 318, rot: -58 };
-const RING_KNOT = { x: 712, y: 240 }; // where the string goes round the ring
+const RING_KNOT = { x: 717.5, y: 235.8 }; // where the string goes round the ring (Figma 2539:34571)
 const CHARM_HOLE = { x: 0.5, y: -78.5 }; // the charm's hole, from its centre
 let charmPose = { ...CHARM_HOME };
 let poseAnimation = 0;
+
+// The string (Figma "Vector 520"), dashes and all, in its own coordinates: a loop from the
+// bottom tip B (through the charm's hole) up to the top T (round the ring) and back.
+const LOOP_B = { x: 30.5, y: 169 };
+const LOOP_T = { x: 40, y: 1.5 };
+const LOOP_D = 'M5.08778 47.3185C4.92402 47.9646 4.76637 48.613 4.61475 49.2635M43.8759 156.697C43.4257 157.401 42.979 158.081 42.5363 158.734M58.3531 127.878C58.6087 127.262 58.8634 126.643 59.117 126.02M13.0465 26.3259C13.3594 25.7062 13.6735 25.0995 13.9888 24.5054M3.77741 53.1856C3.52273 54.4955 3.29106 55.8127 3.08157 57.1359M2.52106 61.1049C2.3562 62.4291 2.2124 63.758 2.08888 65.0905M1.77896 69.0884C1.69546 70.4215 1.63129 71.7571 1.58567 73.0941M1.5037 77.1031C1.49437 78.4399 1.50276 79.7768 1.5281 81.1127M1.6544 85.1212C1.7131 86.4585 1.78807 87.7937 1.87853 89.1255M2.19674 93.1226C2.31839 94.4565 2.45495 95.7858 2.60562 97.1095M3.10279 101.089C3.28377 102.42 3.47847 103.743 3.68604 105.059M4.35295 109.015C4.59034 110.338 4.84025 111.652 5.10178 112.955M5.93128 116.876C6.22341 118.19 6.52688 119.491 6.84069 120.777M7.83079 124.66C8.17877 125.967 8.53692 127.257 8.90415 128.528M10.0601 132.371C10.4654 133.667 10.8795 134.939 11.3011 136.187M12.6307 139.971C13.0986 141.253 13.5736 142.503 14.0541 143.72M15.5784 147.427C16.1193 148.689 16.665 149.908 17.2132 151.08M18.9813 154.682C19.6253 155.929 20.2697 157.109 20.9112 158.215M23.0219 161.607C23.8364 162.818 24.6397 163.899 25.4245 164.837M28.257 167.662C28.8329 168.111 29.3914 168.463 29.929 168.713C30.6464 169.046 31.4439 169.083 32.3096 168.847M36.3845 166.262C37.4289 165.295 38.5253 164.087 39.6613 162.664M15.9538 20.9921C16.6608 19.7941 17.3729 18.657 18.0895 17.5792M20.4208 14.2996C21.2672 13.1892 22.1187 12.1575 22.9742 11.2018M25.7964 8.33433C26.8357 7.38079 27.8791 6.53388 28.9247 5.78938M32.3602 3.70909C33.6067 3.08417 34.8534 2.59748 36.0973 2.24191M40.0596 1.54337C41.4068 1.45143 42.7466 1.50664 44.075 1.69977M47.9756 2.66729C49.214 3.10166 50.4385 3.65256 51.6456 4.31204M55.0405 6.48228C56.0935 7.25477 57.1297 8.10898 58.1467 9.03913M60.9893 11.8896C61.8753 12.8582 62.7435 13.8847 63.5919 14.9647M65.9748 18.213C66.7204 19.2995 67.4477 20.428 68.1553 21.5951M70.1563 25.096C70.7848 26.262 71.3945 27.4594 71.9842 28.6852M73.6504 32.3487C73.9149 32.9643 74.1744 33.5858 74.429 34.2131C74.676 34.822 74.9049 35.4533 75.116 36.1061M76.1205 40.0005C76.3747 41.2681 76.5781 42.5945 76.7333 43.9744M77.0449 47.992C77.1043 49.2983 77.1279 50.6426 77.1173 52.0212M76.9961 56.0458C76.9287 57.3605 76.8343 58.7007 76.7143 60.0639M76.2959 64.0766C76.1387 65.3887 75.9603 66.7184 75.7618 68.0634M75.1242 72.0414C74.8982 73.352 74.6547 74.6746 74.3948 76.0071M73.5842 79.9524C73.3033 81.2549 73.008 82.5649 72.6992 83.8804M71.7451 87.7942C71.4175 89.0906 71.0778 90.3907 70.7268 91.6928M69.6484 95.5753C69.2801 96.864 68.9016 98.1529 68.5135 99.4406M67.3243 103.289C66.9188 104.57 66.5046 105.848 66.0824 107.122M64.7896 110.938C64.3489 112.21 63.901 113.477 63.4467 114.735M62.0546 118.514C61.579 119.779 61.0976 121.033 60.6112 122.277';
 
 function applyCharmPose(pose) {
   charmPose = pose;
@@ -697,22 +794,23 @@ function applyCharmPose(pose) {
   el.style.left = `${pose.cx - 110.5}px`;
   el.style.top = `${pose.cy - 110.5}px`;
   el.style.transform = `rotate(${pose.rot}deg)`;
-  // Dotted string: a narrow loop from the ring knot through the charm's hole.
+  // Dotted string: the Figma loop, stretched and turned so it runs from the charm's hole to the ring.
   const a = (pose.rot * Math.PI) / 180;
   const hole = {
     x: pose.cx + CHARM_HOLE.x * Math.cos(a) - CHARM_HOLE.y * Math.sin(a),
     y: pose.cy + CHARM_HOLE.x * Math.sin(a) + CHARM_HOLE.y * Math.cos(a),
   };
-  const mid = { x: (RING_KNOT.x + hole.x) / 2, y: (RING_KNOT.y + hole.y) / 2 };
-  const len = Math.hypot(hole.x - RING_KNOT.x, hole.y - RING_KNOT.y) || 1;
-  const n = { x: -(hole.y - RING_KNOT.y) / len, y: (hole.x - RING_KNOT.x) / len };
-  const bulge = Math.min(26, len * 0.17);
-  const c1 = { x: mid.x + n.x * bulge, y: mid.y + n.y * bulge };
-  const c2 = { x: mid.x - n.x * bulge, y: mid.y - n.y * bulge };
-  stringPath.setAttribute(
-    'd',
-    `M${RING_KNOT.x} ${RING_KNOT.y}Q${c1.x} ${c1.y} ${hole.x} ${hole.y}Q${c2.x} ${c2.y} ${RING_KNOT.x} ${RING_KNOT.y}`,
-  );
+  const local = { x: LOOP_T.x - LOOP_B.x, y: LOOP_T.y - LOOP_B.y };
+  const scene = { x: RING_KNOT.x - hole.x, y: RING_KNOT.y - hole.y };
+  const k = Math.hypot(scene.x, scene.y) / Math.hypot(local.x, local.y);
+  const turn = Math.atan2(scene.y, scene.x) - Math.atan2(local.y, local.x);
+  const [c, s] = [Math.cos(turn) * k, Math.sin(turn) * k];
+  const map = (p) => {
+    const dx = p.x - LOOP_B.x;
+    const dy = p.y - LOOP_B.y;
+    return `${(hole.x + dx * c - dy * s).toFixed(2)} ${(hole.y + dx * s + dy * c).toFixed(2)}`;
+  };
+  stringPath.setAttribute('d', LOOP_D.replace(/(-?[\d.]+) (-?[\d.]+)/g, (_, x, y) => map({ x: +x, y: +y })));
 }
 
 /** Swing the charm to a pose, with a little overshoot like it's hanging. */
@@ -829,7 +927,7 @@ Object.entries(parts).forEach(([name, el]) => {
   canvas.addEventListener('pointercancel', end);
 });
 
-/** Is the pointer over the charm's photo slot (153×129 at 38, 65 in the charm's art)? */
+/** Is the pointer over the charm's photo slot (153Ã—129 at 38, 65 in the charm's art)? */
 function inCharmSlot(event) {
   return event.offsetX >= 38 && event.offsetX <= 191 && event.offsetY >= 65 && event.offsetY <= 194;
 }
@@ -868,7 +966,7 @@ function setTool(tool) {
 toolButtons.forEach((b) => b.addEventListener('click', () => setTool(b.dataset.tool)));
 setTool('pencil');
 
-// Image: onto the selected part (the charm if nothing is selected — it has the "Image" slot).
+// Image: onto the selected part (the charm if nothing is selected â€” it has the "Image" slot).
 document.querySelector('#tool-image').addEventListener('click', () => {
   openPicker({ kind: 'part', part: selected || 'charm' });
 });
@@ -901,7 +999,7 @@ setRadio(swatches, swatches.find((b) => b.dataset.color === brush.color));
 // ---------------------------------------------------------------------------
 // Accessories (knick-knacks): ribbons / tassel / petals / bow, hung through the
 // tags' hole. Click one to select it: drag to move, round handle to rotate
-// (Shift snaps to 15°), corners to resize, the tiny x (or Delete) to remove.
+// (Shift snaps to 15Â°), corners to resize, the tiny x (or Delete) to remove.
 // ---------------------------------------------------------------------------
 
 const accessoryButton = document.querySelector('#tool-accessories');
@@ -1137,6 +1235,63 @@ scrollButtons.forEach((b) =>
     setTimeout(updateAccessoryScroll, 350);
   }),
 );
+
+// ---------------------------------------------------------------------------
+// Colour drop (like Procreate): drag a colour from the brush swatches and let go over the
+// cover tag to fill it. A plain click still just picks the brush colour.
+// The fill lives in --tag-colour on the stage.
+// ---------------------------------------------------------------------------
+const cover = document.querySelector('#cover');
+let colourDrag = null; // { swatch, colour, x0, y0, blob, dragging }
+
+function coverAt(x, y) {
+  // The cover's canvas is clipped to the tag's shape, so its hole and corners don't count.
+  return document.elementsFromPoint(x, y).some((el) => el.closest('#cover') && el.classList.contains('part-canvas'));
+}
+
+swatches.forEach((swatch) =>
+  swatch.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
+    colourDrag = { swatch, colour: swatch.dataset.color, x0: event.clientX, y0: event.clientY, blob: null, dragging: false };
+  }),
+);
+
+window.addEventListener('pointermove', (event) => {
+  if (!colourDrag) return;
+  if (!colourDrag.dragging) {
+    if (Math.hypot(event.clientX - colourDrag.x0, event.clientY - colourDrag.y0) < 6) return;
+    colourDrag.dragging = true;
+    const blob = document.createElement('div');
+    blob.className = 'colour-drop-blob';
+    blob.style.background = colourDrag.colour;
+    document.body.append(blob);
+    colourDrag.blob = blob;
+    document.body.classList.add('is-colour-dragging');
+  }
+  colourDrag.blob.style.left = `${event.clientX}px`;
+  colourDrag.blob.style.top = `${event.clientY}px`;
+  cover.classList.toggle('is-drop-target', coverAt(event.clientX, event.clientY));
+});
+
+function endColourDrag(event, cancelled = false) {
+  if (!colourDrag) return;
+  const { dragging, blob, colour, swatch } = colourDrag;
+  colourDrag = null;
+  if (!dragging) return; // a plain click: the swatch's click handler picks the brush colour
+  blob.remove();
+  document.body.classList.remove('is-colour-dragging');
+  cover.classList.remove('is-drop-target');
+  // Swallow the click that follows the drag so the brush colour doesn't change.
+  swatch.addEventListener('click', (e) => e.stopImmediatePropagation(), { capture: true, once: true });
+  if (!cancelled && coverAt(event.clientX, event.clientY)) {
+    stage.style.setProperty('--tag-colour', colour);
+    cover.classList.remove('colour-dropped');
+    void cover.offsetWidth; // restart the ripple
+    cover.classList.add('colour-dropped');
+  }
+}
+window.addEventListener('pointerup', (event) => endColourDrag(event));
+window.addEventListener('pointercancel', (event) => endColourDrag(event, true));
 
 window.addEventListener('keydown', (event) => {
   if (view() !== 'cover' || !photoPicker.hidden || event.key !== 'Escape') return;

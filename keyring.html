@@ -75,18 +75,33 @@
 
         <!-- The keyring. Cover tag and charm are editable (click to select, then draw / add an image). -->
         <section class="keyring-scene kr-hide-deck" id="keyring-scene" aria-label="Keyring">
+          <!-- Complete Keyring celebration: a soft glow behind, sparkles around (filled by JS) -->
+          <div class="kr-glow" aria-hidden="true"></div>
+          <div class="kr-sparkles" id="kr-sparkles" aria-hidden="true"></div>
           <div class="keyring" id="keyring">
             <div class="ring" style="left: 655.36px; top: 149.11px">
               <img src="/assets/keyring/ring-back.svg" alt="" style="left: -3.08px; width: 160.16px; height: 160.16px" />
             </div>
-            <div class="tag" style="left: 570.27px; top: 267.23px; transform: rotate(-2.65deg)"><div class="tag-art"><img src="/assets/keyring/tag-1.svg" alt="" /></div></div>
-            <div class="tag" style="left: 565.9px; top: 263.34px; transform: rotate(-0.1deg)"><div class="tag-art"><img src="/assets/keyring/tag-2.svg" alt="" /></div></div>
-            <div class="tag" style="left: 555.5px; top: 266.82px; transform: rotate(0.86deg)"><div class="tag-art"><img src="/assets/keyring/tag-3.svg" alt="" /></div></div>
-            <div class="tag" style="left: 549.6px; top: 263.83px; transform: rotate(2.69deg)"><div class="tag-art"><img src="/assets/keyring/tag-4.svg" alt="" /></div></div>
-            <div class="tag editable" id="cover" data-part="cover" style="left: 539.4px; top: 265.9px; transform: rotate(5.25deg)" role="button" tabindex="0" aria-label="Cover tag: click to edit">
+            <div class="tag" style="left: 570.27px; top: 267.23px; transform: rotate(-2.65deg); --fan: -6deg; --fan-i: 0"><div class="tag-art"><img src="/assets/keyring/tag-1.svg" alt="" /><img class="kr-sample-only" src="/assets/keyring/tag-1-pink.svg" alt="" /></div></div>
+            <div class="tag" style="left: 565.9px; top: 263.34px; transform: rotate(-0.1deg); --fan: -4deg; --fan-i: 1"><div class="tag-art"><img src="/assets/keyring/tag-2.svg" alt="" /></div></div>
+            <div class="tag" style="left: 555.5px; top: 266.82px; transform: rotate(0.86deg); --fan: -2deg; --fan-i: 2"><div class="tag-art"><img src="/assets/keyring/tag-3.svg" alt="" /></div></div>
+            <div class="tag" style="left: 549.6px; top: 263.83px; transform: rotate(2.69deg); --fan: 0deg; --fan-i: 3"><div class="tag-art"><img src="/assets/keyring/tag-4.svg" alt="" /></div></div>
+            <div class="tag editable" id="cover" data-part="cover" style="left: 539.4px; top: 265.9px; transform: rotate(5.25deg); --fan: 2.5deg; --fan-i: 4" role="button" tabindex="0" aria-label="Cover tag: click to edit">
               <div class="tag-art">
-                <img src="/assets/keyring/tag-cover.svg" alt="" />
-                <div class="part-face"><img class="part-photo" alt="" hidden /></div>
+                <!-- inline so a colour can be dropped on it (drag a swatch onto the tag) -->
+                <svg class="tag-fill" viewBox="0 0 333.538 582.278" aria-hidden="true">
+                  <defs>
+                    <filter id="cover-shadow" x="0" y="0" width="333.538" height="582.278" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+                      <feDropShadow dx="0" dy="3.76879" stdDeviation="1.88439" flood-color="#000" flood-opacity="0.23" />
+                    </filter>
+                  </defs>
+                  <path filter="url(#cover-shadow)" d="M329.769 74.8184V574.74H3.76879V74.8184L64.1389 0H269.399L329.769 74.8184ZM167.031 15.7773C157.505 15.7773 149.782 23.3096 149.782 32.6006C149.783 41.8915 157.505 49.4229 167.031 49.4229C176.558 49.4228 184.28 41.8915 184.281 32.6006C184.281 23.3096 176.558 15.7774 167.031 15.7773Z" />
+                </svg>
+                <div class="part-face">
+                  <img class="part-photo" alt="" hidden />
+                  <img class="kr-sample-only sample-cover-photo" src="/assets/keyring/sample-final.jpg" alt="" />
+                  <img class="kr-sample-only sample-scribble" src="/assets/keyring/sample-scribble.svg" alt="" />
+                </div>
                 <canvas class="part-canvas" width="667" height="1165"></canvas>
                 <svg class="part-outline" viewBox="0 0 333.538 582.278" aria-hidden="true">
                   <path d="M329.769 74.8184V574.74H3.76879V74.8184L64.1389 0H269.399L329.769 74.8184Z" />
@@ -95,6 +110,14 @@
             </div>
             <div class="ring ring-front" style="left: 655.36px; top: 149.11px">
               <img src="/assets/keyring/ring-front.svg" alt="" style="left: 0; width: 152.524px; height: 154px" />
+            </div>
+            <!-- Sample finish (Figma 2539:34576), shown on the final keyring when the deck was left undecorated -->
+            <div class="kr-sample-only sample-sway sample-ribbons">
+              <div class="sample-ribbon" style="left: 517.2px; top: 206.7px; transform: rotate(36.86deg)"></div>
+              <div class="sample-ribbon" style="left: 549.8px; top: 226.9px; transform: rotate(29.52deg)"></div>
+            </div>
+            <div class="kr-sample-only sample-sway sample-heart-wrap">
+              <img class="sample-heart" src="/assets/keyring/sample-heart-charm.svg" alt="" style="left: 461.5px; top: 215.5px; transform: rotate(35.43deg)" />
             </div>
             <div class="accessories" id="accessories"></div>
             <div class="charm editable" id="charm" data-part="charm" role="button" tabindex="0" aria-label="Charm: click to edit">
@@ -151,7 +174,7 @@
             <button class="kr-tool active" type="button" role="radio" aria-checked="true" aria-label="Medium" data-size="6"><img src="/assets/keyring/stroke-medium.svg" alt="" /></button>
             <button class="kr-tool" type="button" role="radio" aria-checked="false" aria-label="Thick" data-size="12"><img src="/assets/keyring/stroke-thick.svg" alt="" /></button>
           </div>
-          <div class="kr-swatches" role="radiogroup" aria-label="Colour">
+          <div class="kr-swatches" role="radiogroup" aria-label="Colour (drag one onto the cover tag to fill it)">
             <img src="/assets/keyring/swatches.svg" alt="" />
             <button class="kr-swatch" type="button" role="radio" aria-checked="false" aria-label="Red" data-color="#D05454" style="top: 7.6px"></button>
             <button class="kr-swatch" type="button" role="radio" aria-checked="false" aria-label="Orange" data-color="#E67F59" style="top: 49.45px"></button>
@@ -229,10 +252,7 @@
       <button type="button" data-reaction="blank" aria-label="No reaction"><img src="/assets/reaction-blank.svg" alt="" /></button>
     </div>
 
-    <!-- Reward when the keyring is completed (Figma "reward 1") -->
-    <div class="kr-reward" id="kr-reward" role="dialog" aria-label="Keyring complete!" hidden>
-      <img src="/assets/keyring/reward.gif" alt="A gold medal with sparkles" />
-    </div>
+    <p class="visually-hidden" id="kr-announce" aria-live="polite"></p>
 
     <!-- Card ⋮ menu -->
     <div class="kr-card-menu" id="kr-card-menu" role="menu" aria-label="Card options" hidden>
