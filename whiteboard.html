@@ -236,6 +236,8 @@
       </section>
 
       <canvas id="drawing-canvas" aria-label="Drawing canvas"></canvas>
+      <!-- Zoom level (scroll / pinch to zoom); click to go back to 100% -->
+      <button class="zoom-reset" id="zoom-reset" type="button" title="Back to 100% (Ctrl+0)" aria-label="Reset zoom" hidden>100%</button>
 
       <!-- Measuring line input (Figma "Input" 2482:27146): the label above is the line's
            name ("Unlabelled" until renamed — click it to type), the pill is its measurement. -->
@@ -265,6 +267,18 @@
       </div>
       <button id="ruler-remove" class="delete-selection" type="button" aria-label="Remove ruler" title="Remove ruler" hidden><img src="/assets/delete-x.svg" alt="" /></button>
       <button id="delete-selection" class="delete-selection" type="button" aria-label="Delete selection" title="Delete (Del)" hidden><img src="/assets/delete-x.svg" alt="" /></button>
+
+      <!-- Finish pop-up (Figma 1789:41405) over the dimmed board -->
+      <dialog id="finish-dialog" class="finish-dialog" aria-labelledby="finish-title" tabindex="-1">
+        <div class="finish-text">
+          <h2 id="finish-title">Congrats on finishing your draft!</h2>
+          <p>Go look at your keyrings</p>
+        </div>
+        <a class="finish-keyring" href="/keyring.html">
+          <img src="/assets/icon-keyring-tag.svg" alt="" />
+          <span>Keyring</span>
+        </a>
+      </dialog>
 
       <dialog id="camera-dialog" class="camera-dialog">
         <form method="dialog">

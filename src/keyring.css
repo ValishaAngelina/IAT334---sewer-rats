@@ -1579,11 +1579,14 @@ body.is-colour-dragging * {
 .photo-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: max-content; /* square tiles never get squashed */
+  align-content: start;
   gap: 10px;
   overflow-y: auto;
 }
 
 .photo-tile {
+  position: relative;
   display: flex;
   aspect-ratio: 1;
   align-items: center;
@@ -1595,11 +1598,17 @@ body.is-colour-dragging * {
   background: var(--kr-bg);
 }
 
+/* Photos fill their square tile edge to edge, flush with the columns (Figma 1242:3727) */
+.photo-tile:has(img) {
+  padding: 0;
+}
+
 .photo-tile img {
-  max-width: 100%;
-  max-height: 100%;
-  border-radius: 12px;
-  box-shadow: 0 4px 4px rgba(0, 0, 0, 0.25);
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
   object-fit: cover;
   transition: transform 140ms ease;
 }

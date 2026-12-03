@@ -17,6 +17,13 @@ import './whiteboard.css';
 const canvas = document.querySelector('#drawing-canvas');
 const ctx = canvas.getContext('2d');
 const workspace = document.querySelector('#drawing-workspace');
+
+// Zoom / pan: board (world) coordinates → canvas pixels are  screen = world × k + (x, y).
+const view = { x: 0, y: 0, k: 1 };
+const ZOOM_MIN = 0.25;
+const ZOOM_MAX = 4;
+const toScreen = (p) => ({ x: p.x * view.k + view.x, y: p.y * view.k + view.y });
+const toWorld = (p) => ({ x: (p.x - view.x) / view.k, y: (p.y - view.y) / view.k });
 const leftToolbar = document.querySelector('.left-toolbar');
 
 const POINT_SPACING = 2; // px between stored points; keeps the eraser precise
@@ -702,7 +709,7 @@ function positionDeleteButton(frame) {
   }
   // Just outside the top-right corner, along the frame's own axes.
   const { u, v } = frameAxes(frame);
-  const corner = framePoint(frame, 1, -1);
+  const corner = toScreen(framePoint(frame, 1, -1));
   deleteButton.style.left = `${canvas.offsetLeft + corner.x + (u.x - v.x) * DELETE_OFFSET}px`;
   deleteButton.style.top = `${canvas.offsetTop + corner.y + (u.y - v.y) * DELETE_OFFSET}px`;
   deleteButton.hidden = false;
@@ -767,6 +774,8 @@ function render() {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.restore();
+  const ratio = canvas.width / (canvas.clientWidth || 1);
+  ctx.setTransform(ratio * view.k, 0, 0, ratio * view.k, ratio * view.x, ratio * view.y);
 
   objects.filter(isVisible).forEach(drawObject);
 
@@ -931,7 +940,7 @@ function clearSelection() {
 
 function pointFromEvent(event) {
   const rect = canvas.getBoundingClientRect();
-  return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+  return toWorld({ x: event.clientX - rect.left, y: event.clientY - rect.top });
 }
 
 // ---------------------------------------------------------------------------
@@ -1167,7 +1176,8 @@ function ensureRuler() {
   if (ruler) return;
   const scale = Math.min(1, (canvas.clientHeight * 0.7) / RULER_SIZE.h);
   // Starts in the gap between the two bodice pieces.
-  ruler = { cx: canvas.clientWidth / 2, cy: canvas.clientHeight / 2 + 30, angle: 0, scale };
+  const c = toWorld({ x: canvas.clientWidth / 2, y: canvas.clientHeight / 2 });
+  ruler = { cx: c.x, cy: c.y + 30, angle: 0, scale: scale / view.k };
 }
 
 // Once placed it stays (in draft mode) whatever tool is picked, until its x is clicked.
@@ -1324,7 +1334,7 @@ function positionRulerRemove() {
   }
   const f = rulerFrame();
   const { u, v } = frameAxes(f);
-  const corner = framePoint(f, 1, -1);
+  const corner = toScreen(framePoint(f, 1, -1));
   rulerRemoveButton.style.left = `${canvas.offsetLeft + corner.x + (u.x - v.x) * DELETE_OFFSET}px`;
   rulerRemoveButton.style.top = `${canvas.offsetTop + corner.y + (u.y - v.y) * DELETE_OFFSET}px`;
   rulerRemoveButton.hidden = false;
@@ -1592,7 +1602,8 @@ let clickAddCount = 0;
 /** Centre of the visible board, nudged each time so repeated clicks don't stack exactly. */
 function boardCenter() {
   const step = (clickAddCount++ % 6) * 20;
-  return { x: canvas.clientWidth / 2 + step, y: canvas.clientHeight / 2 + step };
+  const c = toWorld({ x: canvas.clientWidth / 2, y: canvas.clientHeight / 2 });
+  return { x: c.x + step, y: c.y + step };
 }
 
 function addItem(spec, center) {
@@ -1659,7 +1670,7 @@ function cardPartAt(card, point) {
 /** Board → workspace (page) position of a point in a card's design space. */
 function cardToPage(card, x, y) {
   const local = { x: card.x + x * (card.w / CARD.w), y: card.y + y * (card.h / CARD.h) };
-  const p = card.rotation ? rotatePoint(local, rectCenter(card), card.rotation) : local;
+  const p = toScreen(card.rotation ? rotatePoint(local, rectCenter(card), card.rotation) : local);
   return { left: canvas.offsetLeft + p.x, top: canvas.offsetTop + p.y };
 }
 
@@ -1696,7 +1707,7 @@ function editCardField(card, field) {
     width: `${field === 'title' ? CARD.title.w : box.w}px`,
     height: `${box.h}px`,
     // Turned with the card (about the field's top-left corner, which cardToPage placed).
-    transform: `rotate(${card.rotation || 0}rad) scale(${cardScale(card)})`,
+    transform: `rotate(${card.rotation || 0}rad) scale(${cardScale(card) * view.k})`,
   });
   el.placeholder = CARD_PLACEHOLDER[field];
   el.value = card[field] || '';
@@ -1932,14 +1943,15 @@ function startEditingNote(note) {
   const offsetTop = canvas.offsetTop;
   const offsetLeft = canvas.offsetLeft;
   const box = noteTextBox(note);
+  const c = toScreen({ x: note.x + note.w / 2, y: note.y + note.h / 2 });
   Object.assign(noteEditor.style, {
-    left: `${note.x + offsetLeft}px`,
-    top: `${note.y + offsetTop}px`,
+    left: `${c.x - note.w / 2 + offsetLeft}px`,
+    top: `${c.y - note.h / 2 + offsetTop}px`,
     width: `${note.w}px`,
     height: `${note.h}px`,
     padding: `${box.top}px ${box.right}px 0 ${box.left}px`,
     color: noteTextColor(note),
-    transform: note.rotation ? `rotate(${note.rotation}rad)` : '', // turns about the note's centre
+    transform: `scale(${view.k}) rotate(${note.rotation || 0}rad)`, // zoomed, turned about the note's centre
   });
   noteEditor.placeholder = NOTE_PLACEHOLDER;
   noteEditor.value = note.text;
@@ -1986,8 +1998,8 @@ function addImage(src) {
       id: nextId++,
       type: 'image',
       assetId,
-      x: canvas.clientWidth / 2 - w / 2,
-      y: canvas.clientHeight / 2 - h / 2,
+      x: toWorld({ x: canvas.clientWidth / 2, y: 0 }).x - w / 2,
+      y: toWorld({ x: 0, y: canvas.clientHeight / 2 }).y - h / 2,
       w,
       h,
       flipped: false,
@@ -2318,8 +2330,14 @@ document.querySelector('#gallery-button').addEventListener('click', () => {
 });
 
 const finishButton = document.querySelector('#finish-button');
+const finishDialog = document.querySelector('#finish-dialog');
 finishButton.addEventListener('click', () => {
-  finishButton.textContent = finishButton.textContent === 'Finish' ? 'Done' : 'Finish';
+  finishDialog.showModal();
+  finishDialog.focus(); // not the button, so it shows no focus ring until tabbed to
+});
+// Click the dimmed board around the pop-up to go back to the draft (Esc works too).
+finishDialog.addEventListener('click', (event) => {
+  if (event.target === finishDialog) finishDialog.close();
 });
 
 // ---------------------------------------------------------------------------
@@ -2690,8 +2708,10 @@ function showMeasureEditorError(show) {
 
 /** Sit the editor just above the line (or below it if there's no room), inside the window. */
 function positionMeasureEditor(o) {
-  const b = objectBounds(o);
-  const a = measureAnchor(o);
+  const wb = objectBounds(o);
+  const tl = toScreen(wb);
+  const b = { x: tl.x, y: tl.y, w: wb.w * view.k, h: wb.h * view.k };
+  const a = toScreen(measureAnchor(o));
   const ws = workspace.getBoundingClientRect();
   const bar = document.querySelector('.top-toolbar').getBoundingClientRect();
   const w = measureEditor.offsetWidth;
@@ -2795,3 +2815,198 @@ window.addEventListener('resize', () => {
 resizeCanvas();
 fitPattern();
 commit();
+
+// ---------------------------------------------------------------------------
+// Zoom: scroll the mouse wheel (or pinch a trackpad) over the board, or pinch with two
+// fingers on a touchscreen. Zooms about the pointer / between the fingers; two fingers
+// also pan. The pattern, its labels and the dotted background zoom with the drawings.
+// ---------------------------------------------------------------------------
+
+const patternLayers = [...document.querySelectorAll('.pattern-layer')];
+const zoomButton = document.querySelector('#zoom-reset');
+
+function applyView() {
+  const ox = canvas.offsetLeft;
+  const oy = canvas.offsetTop;
+  patternLayers.forEach((el) => {
+    el.style.transformOrigin = `${ox}px ${oy}px`;
+    el.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.k})`;
+  });
+  workspace.style.backgroundSize = `${24 * view.k}px ${24 * view.k}px`;
+  workspace.style.backgroundPosition = `${ox + view.x + view.k * (3 - ox)}px ${oy + view.y + view.k * (2 - oy)}px`;
+  zoomButton.textContent = `${Math.round(view.k * 100)}%`;
+  zoomButton.hidden = Math.abs(view.k - 1) < 0.005 && Math.abs(view.x) < 0.5 && Math.abs(view.y) < 0.5;
+  // In-place editors would drift: close them; the measuring-line editor follows its line.
+  finishEditingNote();
+  finishCardField();
+  closeCardPopup();
+  render();
+  if (measureEdit) {
+    const o = objects.find((item) => item.id === measureEdit.id);
+    if (o) positionMeasureEditor(o);
+  }
+}
+
+function panBy(dx, dy) {
+  view.x += dx;
+  view.y += dy;
+  applyView();
+}
+
+/** Wheel notches come in big whole steps with no sideways part; trackpads send small, smooth ones. */
+let wheelIsMouse = false;
+let wheelSeenAt = 0;
+function looksLikeMouseWheel(event) {
+  if (event.deltaMode !== 0) return true; // line / page steps = a wheel
+  const now = performance.now();
+  // decide at the start of each scroll and keep that for the rest of it
+  if (now - wheelSeenAt > 250) {
+    wheelIsMouse = event.deltaX === 0 && Math.abs(event.deltaY) >= 50 && Number.isInteger(event.deltaY);
+  }
+  wheelSeenAt = now;
+  return wheelIsMouse;
+}
+
+/** Zoom to `k`, keeping the canvas point `at` (canvas pixels) still. */
+function zoomAt(at, k) {
+  const next = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, k));
+  const w = toWorld(at);
+  view.k = next;
+  view.x = at.x - w.x * next;
+  view.y = at.y - w.y * next;
+  applyView();
+}
+
+workspace.addEventListener(
+  'wheel',
+  (event) => {
+    if (!(event.target instanceof Element) || !event.target.closest('#drawing-canvas, .pattern-layer')) return;
+    event.preventDefault(); // no page zoom / scroll
+    const rect = canvas.getBoundingClientRect();
+    const lines = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? rect.height : 1;
+    const dx = event.deltaX * lines;
+    const dy = event.deltaY * lines;
+    // Mouse wheel notches (and trackpad pinches, which arrive as ctrl + wheel) zoom;
+    // a two-finger trackpad scroll (small, smooth deltas, often sideways) pans.
+    if (event.ctrlKey || looksLikeMouseWheel(event)) {
+      const speed = event.ctrlKey ? 0.01 : 0.0015;
+      zoomAt({ x: event.clientX - rect.left, y: event.clientY - rect.top }, view.k * Math.exp(-dy * speed));
+    } else {
+      panBy(event.shiftKey && !dx ? -dy : -dx, event.shiftKey && !dx ? 0 : -dy);
+    }
+  },
+  { passive: false },
+);
+
+// Two-finger pinch (touch). Runs before the drawing handlers (capture) and swallows
+// the events while pinching, so the fingers never draw.
+const touches = new Map(); // pointerId → { x, y } (canvas pixels)
+let pinch = null; // { dist, mid, view }
+
+function touchPoint(event) {
+  const rect = canvas.getBoundingClientRect();
+  return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+}
+function pinchState() {
+  const [a, b] = [...touches.values()];
+  return { dist: Math.hypot(b.x - a.x, b.y - a.y) || 1, mid: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 } };
+}
+
+canvas.addEventListener(
+  'pointerdown',
+  (event) => {
+    if (event.pointerType !== 'touch') return;
+    touches.set(event.pointerId, touchPoint(event));
+    if (touches.size !== 2) return;
+    // The first finger may have started a stroke: a pinch isn't a drawing.
+    if (gesture?.type === 'draw' || gesture?.type === 'lasso') gesture = null;
+    else if (gesture) endGesture();
+    pinch = { ...pinchState(), view: { ...view } };
+    event.stopImmediatePropagation();
+    render();
+  },
+  true,
+);
+canvas.addEventListener(
+  'pointermove',
+  (event) => {
+    if (!touches.has(event.pointerId)) return;
+    touches.set(event.pointerId, touchPoint(event));
+    if (!pinch || touches.size < 2) return;
+    event.stopImmediatePropagation();
+    const now = pinchState();
+    const k = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, pinch.view.k * (now.dist / pinch.dist)));
+    // the board point that was under the fingers' midpoint stays under it (pinch + pan)
+    const w = { x: (pinch.mid.x - pinch.view.x) / pinch.view.k, y: (pinch.mid.y - pinch.view.y) / pinch.view.k };
+    view.k = k;
+    view.x = now.mid.x - w.x * k;
+    view.y = now.mid.y - w.y * k;
+    applyView();
+  },
+  true,
+);
+function liftTouch(event) {
+  if (!touches.delete(event.pointerId)) return;
+  if (pinch) {
+    event.stopImmediatePropagation();
+    if (touches.size < 2) pinch = null;
+  }
+}
+canvas.addEventListener('pointerup', liftTouch, true);
+canvas.addEventListener('pointercancel', liftTouch, true);
+
+// Middle mouse button (wheel click): drag to move around the board.
+let midPan = null; // { x, y } last pointer position
+canvas.addEventListener(
+  'pointerdown',
+  (event) => {
+    if (event.button !== 1) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    midPan = { x: event.clientX, y: event.clientY };
+    canvas.dataset.cursor = 'grabbing';
+    try {
+      canvas.setPointerCapture(event.pointerId);
+    } catch {
+      // synthetic events
+    }
+  },
+  true,
+);
+canvas.addEventListener(
+  'pointermove',
+  (event) => {
+    if (!midPan) return;
+    event.stopImmediatePropagation();
+    panBy(event.clientX - midPan.x, event.clientY - midPan.y);
+    midPan = { x: event.clientX, y: event.clientY };
+  },
+  true,
+);
+function endMidPan(event) {
+  if (!midPan || (event.type === 'pointerup' && event.button !== 1)) return;
+  event.stopImmediatePropagation();
+  midPan = null;
+  delete canvas.dataset.cursor;
+}
+canvas.addEventListener('pointerup', endMidPan, true);
+canvas.addEventListener('pointercancel', endMidPan, true);
+// no autoscroll compass on middle-click
+canvas.addEventListener('mousedown', (event) => {
+  if (event.button === 1) event.preventDefault();
+});
+
+// The zoom level shows bottom-right once you've zoomed; click it to go back to 100%.
+zoomButton.addEventListener('click', () => {
+  view.x = 0;
+  view.y = 0;
+  view.k = 1;
+  applyView();
+});
+window.addEventListener('keydown', (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key === '0') {
+    event.preventDefault();
+    zoomButton.click();
+  }
+});
+applyView();

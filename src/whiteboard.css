@@ -37,7 +37,7 @@ button:focus-visible {
   min-height: 620px;
   overflow: hidden;
   background-color: #fefdfc;
-  background-image: radial-gradient(circle, rgba(236, 238, 240, 0.92) 1px, transparent 1.1px);
+  background-image: radial-gradient(circle, rgba(222, 225, 228, 0.95) 1.6px, transparent 1.75px);
   background-size: 24px 24px;
   background-position: 3px 2px;
 }
@@ -355,6 +355,10 @@ button:focus-visible {
 
 #drawing-canvas[data-cursor="pointer"] {
   cursor: pointer;
+}
+
+#drawing-canvas[data-cursor="grabbing"] {
+  cursor: grabbing;
 }
 
 #drawing-canvas[data-cursor="default"] {
@@ -1286,4 +1290,122 @@ body.is-dragging-item * {
 
 .measure-editor[hidden] {
   display: none;
+}
+
+/* Zoom level, bottom-right once zoomed (click: back to 100%) */
+.zoom-reset {
+  position: absolute;
+  z-index: 6;
+  right: 20px;
+  bottom: 20px;
+  min-width: 72px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 100px;
+  background: #f7f7f7;
+  box-shadow: 0 2px 10px rgba(73, 73, 73, 0.16);
+  color: #494949;
+  font: inherit;
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.zoom-reset:hover {
+  background: #eef1f3;
+}
+
+.zoom-reset[hidden] {
+  display: none;
+}
+
+/* Finish pop-up (Figma 1789:41405): congrats card over the dimmed board */
+.finish-dialog {
+  width: fit-content;
+  max-width: calc(100vw - 32px);
+  padding: 16px 20px;
+  border-radius: 12px;
+  background: #f7f7f7;
+  box-shadow: none;
+  color: #000;
+  text-align: center;
+}
+
+.finish-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  animation: finish-pop 260ms cubic-bezier(0.3, 1.5, 0.55, 1);
+}
+
+.finish-dialog:focus {
+  outline: none; /* the dialog takes focus on open, so the button shows no ring until tabbed to */
+}
+
+.finish-dialog::backdrop {
+  background: rgba(34, 34, 34, 0.76);
+  animation: finish-fade 200ms ease;
+}
+
+.finish-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.finish-text h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: 0.48px;
+  white-space: nowrap;
+}
+
+.finish-text p {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 300;
+  letter-spacing: 0.36px;
+}
+
+.finish-keyring {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 28px;
+  background: #098dff;
+  color: #fbfbfb;
+  font-size: 18px;
+  letter-spacing: 0.36px;
+  text-decoration: none;
+  transition: background-color 120ms ease;
+}
+
+.finish-keyring:focus-visible {
+  outline: 2px solid #098dff;
+  outline-offset: 2px;
+}
+
+.finish-keyring:hover {
+  background: #0a7fe6;
+}
+
+.finish-keyring img {
+  width: 32px;
+  height: 32px;
+}
+
+@keyframes finish-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+@keyframes finish-fade {
+  from {
+    opacity: 0;
+  }
 }
