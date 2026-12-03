@@ -50,9 +50,9 @@
           <button class="left-tool-button natural-icon" type="button" aria-label="Keycard" title="Add a keycard (click or drag onto the board)" data-add="card"><img src="/assets/fd901e15-3b3f-4254-926b-6e5ee8a5758e.svg" alt="" /></button>
         </div>
         <div class="left-tool-stack" data-tool-set="draft" hidden>
-          <button class="left-tool-button natural-icon active" type="button" aria-label="Pen" title="Pen (P)" data-tool="pencil" data-popup="brush-popup" aria-haspopup="dialog"><img src="/assets/259fd530-c8fd-4175-8e2e-20d659f6af5b.svg" alt="" /></button>
+          <button class="left-tool-button natural-icon active" type="button" aria-label="Measuring pen" title="Measuring pen (P): draw a measuring line" data-tool="pen" data-popup="measure-pen-popup" aria-haspopup="dialog"><img src="/assets/259fd530-c8fd-4175-8e2e-20d659f6af5b.svg" alt="" /></button>
           <button class="left-tool-button natural-icon" type="button" aria-label="Eraser" title="Eraser (E)" data-tool="eraser" data-popup="eraser-popup" aria-haspopup="dialog"><img src="/assets/71b5d9cd-4015-4351-a1c5-0a51dd3da875.svg" alt="" /></button>
-          <button class="left-tool-button natural-icon" type="button" aria-label="Ruler" data-tool="ruler"><img src="/assets/1e06a434-fb5e-428e-be28-ef24d6e9f11c.svg" alt="" /></button>
+          <button class="left-tool-button natural-icon" type="button" aria-label="Curved ruler" title="Curved ruler: drag to move, handle to rotate, corner to resize; draw along its edge" data-tool="ruler"><img src="/assets/1e06a434-fb5e-428e-be28-ef24d6e9f11c.svg" alt="" /></button>
           <button class="left-tool-button natural-icon" type="button" aria-label="Sticky note" title="Sticky note" data-popup="note-popup" aria-haspopup="dialog"><img src="/assets/8760fe5d-40a8-4fcd-a4fd-32c4295fffee.svg" alt="" /></button>
           <button class="left-tool-button natural-icon" type="button" aria-label="Keycard" title="Add a keycard (click or drag onto the board)" data-add="card"><img src="/assets/fd901e15-3b3f-4254-926b-6e5ee8a5758e.svg" alt="" /></button>
         </div>
@@ -91,6 +91,15 @@
           <button class="swatch" type="button" role="radio" aria-checked="false" aria-label="Green" data-color="#42AD69" style="top: 171px"></button>
           <button class="swatch" type="button" role="radio" aria-checked="false" aria-label="White" data-color="#FFFFFF" style="top: 204px"></button>
           <button class="swatch active" type="button" role="radio" aria-checked="true" aria-label="Black" data-color="#242424" style="top: 237px"></button>
+        </div>
+      </div>
+
+      <!-- Draft mode pen: measuring lines are always blue, so only sizes. -->
+      <div class="tool-popup" id="measure-pen-popup" role="dialog" aria-label="Measuring pen options" hidden>
+        <div class="size-options" role="radiogroup" aria-label="Line thickness" data-size-group="measure">
+          <button class="tool-button size-button" type="button" role="radio" aria-checked="false" aria-label="Thin" data-size="thin"><span class="size-icon size-icon-thin"><img src="/assets/size-thin.svg" alt="" /></span></button>
+          <button class="tool-button size-button active" type="button" role="radio" aria-checked="true" aria-label="Medium" data-size="medium"><span class="size-icon"><img src="/assets/size-medium.svg" alt="" /></span></button>
+          <button class="tool-button size-button" type="button" role="radio" aria-checked="false" aria-label="Thick" data-size="thick"><span class="size-icon"><img src="/assets/size-thick.svg" alt="" /></span></button>
         </div>
       </div>
 
@@ -144,7 +153,97 @@
       <!-- Preview that follows the pointer while dragging an item onto the board -->
       <div class="drag-ghost" id="drag-ghost" aria-hidden="true" hidden></div>
 
+      <!-- Bodice pattern (Figma "Main Design (Drawing Pattern)" 2146:23723), laid out on the
+           1366×1024 design artboard. Outlines always show; blue drafting lines, dart shading
+           and measurement labels only in draft mode. Drawn below the canvas. -->
+      <div class="pattern-layer" aria-hidden="true">
+        <div class="pattern-artboard">
+          <div class="bodice" style="left: 220px; top: 178px">
+            <img src="/assets/bodice-outline.svg" alt="" style="left: -2.163px; top: -1.806px" />
+            <img class="draft-only" src="/assets/bodice-front-lines.svg" alt="" style="left: 236.99px; top: 16px" />
+            <img class="draft-only" src="/assets/bodice-bust-line.svg" alt="" style="left: 238px; top: 235px" />
+            <img class="draft-only" src="/assets/bodice-bust-point.svg" alt="" style="left: 324.064px; top: 242.1px" />
+            <!-- Measurement lines (path data set in main.js from the outline shape) -->
+            <svg class="measure-lines draft-only" width="480.72" height="668.888" viewBox="0 0 480.72 668.888">
+              <path class="measure-line" data-line="neckline" />
+              <path class="measure-line" data-line="bust" />
+              <path class="measure-line" data-line="waist" />
+              <path class="measure-line" data-line="hip" />
+            </svg>
+          </div>
+          <div class="bodice" style="left: 789px; top: 178px">
+            <img src="/assets/bodice-outline.svg" alt="" style="left: -2.163px; top: -1.806px" />
+            <img class="draft-only" src="/assets/bodice-back-lines.svg" alt="" style="left: 236.99px; top: 9.04px" />
+          </div>
+          <img class="draft-only pattern-piece" src="/assets/bodice-shoulder-dart.svg" alt="" style="left: 555.61px; top: 193.2px" />
+          <div class="draft-only waist-dart" style="left: 510.79px; top: 648.3px">
+            <img src="/assets/bodice-waist-dart.svg" alt="" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Measurement labels (draft mode). The "?" chip (Figma 2242:9456) turns the label into
+           an input (Figma "Input" 2146:23747) and opens the context card (Figma 2238:24333). -->
+      <div class="pattern-layer pattern-labels draft-only">
+        <div class="pattern-artboard">
+          <div class="measure-label is-primary" data-measure="neckline" style="left: 414px; top: 173px">
+            <button type="button" class="measure-chip" aria-label="Neckline: enter measurement and learn more" aria-expanded="false" aria-controls="measure-card">?</button>
+            <span class="measure-name">Neckline</span>
+            <label class="measure-input" hidden>
+              <span class="measure-input-label">Neckline</span>
+              <input type="text" inputmode="decimal" placeholder="eg. 50cm" autocomplete="off" />
+              <span class="measure-error" role="alert" hidden>Enter a number, eg. 50cm</span>
+            </label>
+          </div>
+          <div class="measure-label" data-measure="bust" style="left: 400px; top: 403px">
+            <button type="button" class="measure-chip" aria-label="Bust: enter measurement and learn more" aria-expanded="false" aria-controls="measure-card">?</button>
+            <span class="measure-name">Bust</span>
+            <label class="measure-input" hidden>
+              <span class="measure-input-label">Bust</span>
+              <input type="text" inputmode="decimal" placeholder="eg. 50cm" autocomplete="off" />
+              <span class="measure-error" role="alert" hidden>Enter a number, eg. 50cm</span>
+            </label>
+          </div>
+          <div class="measure-label" data-measure="waist" style="left: 193px; top: 625px">
+            <button type="button" class="measure-chip" aria-label="Waist: enter measurement and learn more" aria-expanded="false" aria-controls="measure-card">?</button>
+            <span class="measure-name">Waist</span>
+            <label class="measure-input" hidden>
+              <span class="measure-input-label">Waist</span>
+              <input type="text" inputmode="decimal" placeholder="eg. 50cm" autocomplete="off" />
+              <span class="measure-error" role="alert" hidden>Enter a number, eg. 50cm</span>
+            </label>
+          </div>
+          <div class="measure-label" data-measure="hip" style="left: 162px; top: 830px">
+            <button type="button" class="measure-chip" aria-label="Hip: enter measurement and learn more" aria-expanded="false" aria-controls="measure-card">?</button>
+            <span class="measure-name">Hip</span>
+            <label class="measure-input" hidden>
+              <span class="measure-input-label">Hip</span>
+              <input type="text" inputmode="decimal" placeholder="eg. 50cm" autocomplete="off" />
+              <span class="measure-error" role="alert" hidden>Enter a number, eg. 50cm</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3D view + context card for the open measurement -->
+      <section class="measure-card" id="measure-card" aria-live="polite" hidden>
+        <div class="measure-card-media">
+          <img alt="" hidden />
+        </div>
+        <h2 class="measure-card-title"></h2>
+        <p class="measure-card-text"></p>
+        <span class="measure-card-resize" aria-hidden="true"></span>
+      </section>
+
       <canvas id="drawing-canvas" aria-label="Drawing canvas"></canvas>
+
+      <!-- Measuring line input (Figma "Input" 2482:27146): the label above is the line's
+           name ("Unlabelled" until renamed — click it to type), the pill is its measurement. -->
+      <div class="measure-editor measure-input" id="measure-editor" role="dialog" aria-label="Measuring line" hidden>
+        <input class="measure-name-input" type="text" name="measure-name" placeholder="Unlabelled" aria-label="Name (click to rename)" title="Click to rename" autocomplete="off" />
+        <input type="text" name="measure-value" inputmode="decimal" placeholder="eg. 50cm" aria-label="Measurement" autocomplete="off" />
+        <span class="measure-error" role="alert" hidden>Enter a number, eg. 50cm</span>
+      </div>
       <textarea id="note-editor" class="note-editor" aria-label="Sticky note text" hidden></textarea>
       <!-- Keycard: in-place editors, image picker, ⋮ menu and reaction picker (Figma 1375:27433 / 1241:2910) -->
       <input id="card-text-input" class="card-field" type="text" aria-label="Keycard text" hidden />
@@ -164,6 +263,7 @@
         <button type="button" aria-label="In love" title="In love" data-reaction="inlove"><img src="/assets/reaction-inlove.svg" alt="" /></button>
         <button type="button" aria-label="No reaction" title="No reaction" data-reaction="blank"><img src="/assets/reaction-blank.svg" alt="" /></button>
       </div>
+      <button id="ruler-remove" class="delete-selection" type="button" aria-label="Remove ruler" title="Remove ruler" hidden><img src="/assets/delete-x.svg" alt="" /></button>
       <button id="delete-selection" class="delete-selection" type="button" aria-label="Delete selection" title="Delete (Del)" hidden><img src="/assets/delete-x.svg" alt="" /></button>
 
       <dialog id="camera-dialog" class="camera-dialog">

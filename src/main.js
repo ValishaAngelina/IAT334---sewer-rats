@@ -6,6 +6,8 @@ import './styles.css';
  * Everything on the board is kept as a list of objects (back → front):
  *   stroke: { id, type: 'stroke', points: [{x, y}], color, width }
  *   image:  { id, type: 'image', assetId, x, y, w, h, flipped }
+ *   measure: { id, type: 'measure', points, width, name, value } (draft mode only:
+ *            a measuring line drawn with the pen or along the curved ruler)
  * The canvas is fully re-rendered from that list, which is what makes
  * undo/redo, layering, mirroring, duplicating, lasso selection and the
  * partial eraser possible. Image pixels live in `imageAssets` (keyed by
@@ -29,6 +31,10 @@ const BRUSH_WIDTHS = { thin: 2, medium: 4, thick: 8 };
 const ERASER_RADII = { thin: 6, medium: 12, thick: 24 };
 
 const brush = { size: 'medium', color: '#242424' };
+// Measuring lines (draft mode pen): always blue until a value is entered, then dark grey.
+const MEASURE_WIDTHS = { thin: 1.5, medium: 2.5, thick: 4 };
+const MEASURE_DEFINED = '#494949';
+let measureSize = 'medium';
 let eraserSize = 'medium';
 const eraserRadius = () => ERASER_RADII[eraserSize];
 
@@ -87,7 +93,10 @@ const todayLabel = () =>
   new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' });
 
 // Tools that actually do something on the canvas.
-const DRAW_TOOLS = new Set(['pencil', 'ruler']);
+const DRAW_TOOLS = new Set(['pencil', 'pen', 'ruler']);
+const isDraft = () => workspace.dataset.mode === 'draft';
+// Measuring lines only exist in draft mode; elsewhere they're hidden and untouchable.
+const isVisible = (o) => o.type !== 'measure' || isDraft();
 
 let objects = [];
 let selectedIds = new Set();
@@ -110,7 +119,7 @@ let editingNoteId = null; // sticky note whose text is open in the editor
 let editingCardField = null; // { id, field } of the keycard field being edited
 
 // Pointer-gesture state
-let gesture = null; // { type: 'draw' | 'ruler' | 'erase' | 'lasso' | 'move', ... }
+let gesture = null; // { type: 'draw' | 'erase' | 'lasso' | 'move' | 'resize' | 'rotate' | 'ruler-*', ... }
 let hoverPoint = null;
 
 // ---------------------------------------------------------------------------
@@ -159,7 +168,7 @@ function inRect(p, r) {
 
 // Images, stamps, sticky notes and keycards are rectangles that can be rotated
 // about their centre (`rotation`, radians). Strokes are rotated by moving their points.
-const isRect = (o) => o.type !== 'stroke';
+const isRect = (o) => o.type !== 'stroke' && o.type !== 'measure';
 
 function rotatePoint(p, c, angle) {
   const cos = Math.cos(angle);
@@ -311,6 +320,10 @@ function makeStroke(points, color = brush.color, width = BRUSH_WIDTHS[brush.size
   return { id: nextId++, type: 'stroke', points, color, width };
 }
 
+function makeMeasure(points) {
+  return { id: nextId++, type: 'measure', points, color: ACCENT, width: MEASURE_WIDTHS[measureSize], name: '', value: '' };
+}
+
 // ---------------------------------------------------------------------------
 // History (undo / redo)
 // ---------------------------------------------------------------------------
@@ -332,6 +345,7 @@ function pruneSelection() {
 }
 
 function restore(index) {
+  closeMeasureEditor({ cancel: true });
   historyIndex = index;
   objects = JSON.parse(history[index]);
   nextId = objects.reduce((max, o) => Math.max(max, o.id), 0) + 1;
@@ -595,7 +609,85 @@ function drawObject(o) {
   if (o.type === 'image') drawImageObject(o);
   else if (o.type === 'note') drawNote(o);
   else if (o.type === 'card') drawCard(o);
+  else if (o.type === 'measure') drawMeasure(o);
   else drawStroke(o);
+}
+
+// Measuring lines: solid, blue until a valid value is
+// entered (or while being edited), then dark grey. A label sits above the middle.
+const measureLabelBoxes = new Map(); // id → label rect, for clicking the label
+const MEASURE_LABEL_FONT = '"Delight", "Trebuchet MS", Arial, sans-serif';
+
+function drawMeasure(o) {
+  const editing = measureEdit?.id === o.id;
+  const color = o.value && !editing ? MEASURE_DEFINED : ACCENT;
+  drawStroke({ ...o, color });
+  // The editor replaces the label; no label while the line is still being drawn.
+  if (editing || gesture?.stroke === o) measureLabelBoxes.delete(o.id);
+  else drawMeasureLabel(o, color);
+}
+
+const measureAnchor = (o) => o.points[Math.floor(o.points.length / 2)];
+
+function drawMeasureLabel(o, color) {
+  const a = measureAnchor(o);
+  if (!a) return;
+  const name = o.name || 'Unlabelled';
+  const value = o.value ? ` ${o.value}` : '';
+  ctx.save();
+  ctx.font = `300 16px ${MEASURE_LABEL_FONT}`;
+  const nameW = ctx.measureText(name).width;
+  ctx.font = `600 16px ${MEASURE_LABEL_FONT}`;
+  const valueW = value ? ctx.measureText(value).width : 0;
+  // Once measured, the "?" goes: the label + value itself is clicked to edit.
+  const chip = value ? 0 : 22;
+  const gap = value ? 0 : 5;
+  const h = 26;
+  const w = chip + gap + nameW + valueW + 6;
+  const x = a.x - w / 2;
+  const y = a.y - 10 - h;
+  // Soft backdrop so the text reads over pattern lines.
+  ctx.fillStyle = 'rgba(254, 253, 252, 0.88)';
+  ctx.beginPath();
+  ctx.roundRect(x + chip + gap - 3, y + 1, nameW + valueW + 9, h - 2, 4);
+  ctx.fill();
+  ctx.textBaseline = 'middle';
+  if (chip) {
+    // "?" chip, like the pattern's own measurement labels.
+    ctx.beginPath();
+    ctx.arc(x + chip / 2, y + h / 2, chip / 2, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = '#ffffff';
+    ctx.stroke();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `300 16px ${MEASURE_LABEL_FONT}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('?', x + chip / 2, y + h / 2 + 0.5);
+  }
+  ctx.textAlign = 'left';
+  ctx.fillStyle = o.name ? '#222222' : '#727272';
+  ctx.font = `300 16px ${MEASURE_LABEL_FONT}`;
+  ctx.fillText(name, x + chip + gap, y + h / 2 + 0.5);
+  if (value) {
+    ctx.fillStyle = MEASURE_DEFINED;
+    ctx.font = `600 16px ${MEASURE_LABEL_FONT}`;
+    ctx.fillText(value, x + chip + gap + nameW, y + h / 2 + 0.5);
+  }
+  ctx.restore();
+  measureLabelBoxes.set(o.id, { x, y, w, h });
+}
+
+/** The measuring line whose label is under `point`, if any. */
+function measureLabelAt(point) {
+  if (!isDraft()) return null;
+  for (let i = objects.length - 1; i >= 0; i -= 1) {
+    const o = objects[i];
+    const box = o.type === 'measure' && measureLabelBoxes.get(o.id);
+    if (box && inRect(point, { x: box.x - 3, y: box.y - 3, w: box.w + 6, h: box.h + 6 })) return o;
+  }
+  return null;
 }
 
 // Delete "x" that rides along at the top-right of the selection box, just
@@ -676,12 +768,14 @@ function render() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.restore();
 
-  objects.forEach(drawObject);
+  objects.filter(isVisible).forEach(drawObject);
 
-  // In-progress pencil / ruler stroke
-  if (gesture && (gesture.type === 'draw' || gesture.type === 'ruler')) {
-    drawStroke(gesture.stroke);
-  }
+  // Curved ruler (draft mode, ruler tool) sits on top of the board.
+  if (rulerShown()) drawRuler();
+  positionRulerRemove();
+
+  // In-progress pencil / pen / ruler line
+  if (gesture?.type === 'draw') drawObject(gesture.stroke);
 
   // Selection box
   const frame = selectionFrame();
@@ -724,10 +818,21 @@ function render() {
 
 function eraseAt(center) {
   const radius = eraserRadius();
+  if (isDraft()) {
+    // Draft mode: touching a measuring line removes all of it. Drawings,
+    // notes, keycards and the pattern itself are left alone.
+    const before = objects.length;
+    objects = objects.filter(
+      (o) => o.type !== 'measure' || !o.points.some((p) => dist(p, center) <= radius + o.width / 2 + 2),
+    );
+    if (objects.length === before) return false;
+    pruneSelection();
+    return true;
+  }
   let changed = false;
   const next = [];
   objects.forEach((o) => {
-    if (isRect(o)) {
+    if (isRect(o) || o.type === 'measure') {
       next.push(o);
       return;
     }
@@ -892,7 +997,7 @@ function scaledObject(o, anchor, { u, v }, sx, sy) {
   return {
     ...o,
     points: o.points.map(map),
-    width: Math.max(0.5, o.width * Math.sqrt(sx * sy)),
+    width: o.type === 'measure' ? o.width : Math.max(0.5, o.width * Math.sqrt(sx * sy)),
   };
 }
 
@@ -955,7 +1060,12 @@ function applyRotate(g, point, shiftKey) {
 function updateCursor(point) {
   let cursor = 'crosshair';
   const handle = point && handleAt(point);
+  const rulerPart = gesture?.type?.startsWith('ruler-') ? gesture.type.slice(6) : point && rulerPartAt(point);
   if (activeTool === 'eraser') cursor = 'eraser';
+  else if (rulerPart === 'rotate') cursor = 'rotate';
+  else if (rulerPart === 'resize') cursor = 'nwse';
+  else if (rulerPart === 'move') cursor = 'move';
+  else if (point && !gesture && measureLabelAt(point)) cursor = 'pointer';
   else if (gesture?.type === 'rotate' || (point && onRotateHandle(point))) cursor = 'rotate';
   else if (handle) {
     // Pick the diagonal cursor that matches the handle's on-screen direction.
@@ -967,23 +1077,303 @@ function updateCursor(point) {
   canvas.dataset.cursor = cursor;
 }
 
+// ---------------------------------------------------------------------------
+// Hold to straighten: pause at the end of a freehand line (without letting go)
+// and it snaps into a straight line from where it started; keep dragging to
+// aim it. Works for the pencil and the draft pen.
+// ---------------------------------------------------------------------------
+
+const STRAIGHTEN_DELAY = 550; // ms held still
+const HOLD_TOLERANCE = 4; // px of hand jitter that still counts as "still"
+
+function armStraighten(g, point) {
+  clearTimeout(g.timer);
+  g.holdAt = point;
+  g.timer = setTimeout(() => {
+    const pts = g.stroke.points;
+    if (gesture !== g || g.snap || g.straight || dist(pts[0], g.holdAt) < 12) return;
+    g.straight = true;
+    g.stroke.points = resampleLine(pts[0], g.holdAt);
+    render();
+  }, STRAIGHTEN_DELAY);
+}
+
+// ---------------------------------------------------------------------------
+// Curved ruler (Figma "Curved RUler" 2273:25915), draft mode. Drag its body to
+// move it, the round handle to rotate (Shift snaps 15°), a corner to resize.
+// Drawing that starts near its edge follows the edge, like tracing a real one.
+// ---------------------------------------------------------------------------
+
+// The artwork's size and its outer edge, in its own SVG coordinates.
+const RULER_SIZE = { w: 278.549, h: 657.602 };
+const RULER_EDGE =
+  'M118.954 0.00742606C173.932 0.0075204 217.914 29.997 243.903 81.9781C284.887 163.949 281.888 309.896 251.9 479.835' +
+  'C241.405 539.313 224.911 606.788 215.915 643.775C214.116 651.172 213.416 651.172 207.918 645.774' +
+  'C189.925 628.108 182.928 607.788 182.928 582.797C182.928 552.808 190.925 511.823 197.922 463.84' +
+  'C208.418 391.866 216.415 314.894 215.415 264.412C214.415 213.93 199.921 174.345 170.383 145.055' +
+  'C155.939 130.733 137.946 120.164 125.951 118.964C120.953 118.465 119.454 119.964 118.454 125.962' +
+  'C115.455 143.955 108.408 155.501 94.3037 163.098C80.1994 170.696 64.4756 171.696 51.9307 168.027' +
+  'C26.9907 160.735 4 130.96 4 99.9713C4.00005 48.9897 56.979 0.00742606 118.954 0.00742606Z';
+const RULER_MIN_SCALE = 0.3;
+const RULER_MAX_SCALE = 2;
+const RULER_SNAP_DIST = 28; // px from the edge where a line "catches" the ruler
+const RULER_TRACK_WINDOW = 30; // edge samples searched either side while tracing
+
+const rulerImg = new Image();
+rulerImg.onload = () => render();
+rulerImg.src = '/assets/curved-ruler.svg';
+
+/** Sample the edge (M + cubic C commands) every ~2 units, with outward normals. */
+const RULER_OUTLINE = (() => {
+  const nums = RULER_EDGE.match(/-?\d*\.?\d+(?:e-?\d+)?/gi).map(Number);
+  let [x, y] = nums;
+  const raw = [{ x, y }];
+  for (let i = 2; i + 5 < nums.length; i += 6) {
+    const [x1, y1, x2, y2, x3, y3] = nums.slice(i, i + 6);
+    for (let t = 1; t <= 40; t += 1) {
+      const u = t / 40;
+      const m = 1 - u;
+      raw.push({
+        x: m * m * m * x + 3 * m * m * u * x1 + 3 * m * u * u * x2 + u * u * u * x3,
+        y: m * m * m * y + 3 * m * m * u * y1 + 3 * m * u * u * y2 + u * u * u * y3,
+      });
+    }
+    [x, y] = [x3, y3];
+  }
+  const pts = [raw[0]];
+  raw.forEach((p) => {
+    if (dist(p, pts[pts.length - 1]) >= 2) pts.push(p);
+  });
+  return pts.map((p, i) => {
+    const a = pts[(i - 1 + pts.length) % pts.length];
+    const b = pts[(i + 1) % pts.length];
+    const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
+    let nx = -(b.y - a.y) / len;
+    let ny = (b.x - a.x) / len;
+    if (pointInPolygon({ x: p.x + nx * 1.5, y: p.y + ny * 1.5 }, pts)) {
+      nx = -nx;
+      ny = -ny;
+    }
+    return { x: p.x, y: p.y, nx, ny };
+  });
+})();
+
+let ruler = null; // { cx, cy, angle, scale } while it's on the board
+let rulerSelected = false; // selected = frame, handles and the remove x show
+
+/** The ruler tool puts the ruler on the board (if it isn't already) and selects it. */
+function ensureRuler() {
+  rulerSelected = true;
+  if (ruler) return;
+  const scale = Math.min(1, (canvas.clientHeight * 0.7) / RULER_SIZE.h);
+  // Starts in the gap between the two bodice pieces.
+  ruler = { cx: canvas.clientWidth / 2, cy: canvas.clientHeight / 2 + 30, angle: 0, scale };
+}
+
+// Once placed it stays (in draft mode) whatever tool is picked, until its x is clicked.
+const rulerShown = () => !!ruler && isDraft();
+
+const rulerFrame = () => ({
+  cx: ruler.cx,
+  cy: ruler.cy,
+  w: RULER_SIZE.w * ruler.scale,
+  h: RULER_SIZE.h * ruler.scale,
+  rot: ruler.angle,
+});
+
+function rulerToBoard(p) {
+  const lx = (p.x - RULER_SIZE.w / 2) * ruler.scale;
+  const ly = (p.y - RULER_SIZE.h / 2) * ruler.scale;
+  const cos = Math.cos(ruler.angle);
+  const sin = Math.sin(ruler.angle);
+  return { x: ruler.cx + lx * cos - ly * sin, y: ruler.cy + lx * sin + ly * cos };
+}
+
+function boardToRuler(q) {
+  const dx = q.x - ruler.cx;
+  const dy = q.y - ruler.cy;
+  const cos = Math.cos(ruler.angle);
+  const sin = Math.sin(ruler.angle);
+  return {
+    x: (dx * cos + dy * sin) / ruler.scale + RULER_SIZE.w / 2,
+    y: (-dx * sin + dy * cos) / ruler.scale + RULER_SIZE.h / 2,
+  };
+}
+
+/** Point `i` of the edge (any integer; wraps around) on the board, pushed `offset` px outward. */
+function rulerEdgePoint(i, offset = 0) {
+  const n = RULER_OUTLINE.length;
+  const e = RULER_OUTLINE[((i % n) + n) % n];
+  const p = rulerToBoard(e);
+  const cos = Math.cos(ruler.angle);
+  const sin = Math.sin(ruler.angle);
+  return { x: p.x + (e.nx * cos - e.ny * sin) * offset, y: p.y + (e.nx * sin + e.ny * cos) * offset };
+}
+
+function nearestEdgeIndex(point, from, to) {
+  let best = from;
+  let bestD = Infinity;
+  for (let i = from; i <= to; i += 1) {
+    const d = dist(rulerEdgePoint(i), point);
+    if (d < bestD) {
+      bestD = d;
+      best = i;
+    }
+  }
+  return { i: best, d: bestD };
+}
+
+const insideRuler = (p) => pointInPolygon(boardToRuler(p), RULER_OUTLINE);
+
+function segmentHitsRuler(a, b) {
+  const steps = Math.ceil(dist(a, b) / 3);
+  for (let i = 1; i < steps; i += 1) {
+    const t = i / steps;
+    if (insideRuler({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t })) return true;
+  }
+  return false;
+}
+
+/**
+ * The ruler is a rigid body. When a measuring line runs into it, the pen stops
+ * at the edge on the side it came from and slides along that edge (even if the
+ * pointer carries on through or past the ruler). It lets go once the way from
+ * the pen to the pointer is clear again. Adjusts g.stroke.points[from…] in place.
+ */
+function keepOutsideRuler(g, from) {
+  if (!rulerShown()) return;
+  const pts = g.stroke.points;
+  const offset = g.stroke.width / 2 + 1.5;
+  for (let k = Math.max(1, from); k < pts.length; k += 1) {
+    const prev = pts[k - 1];
+    const p = pts[k];
+    if (!insideRuler(p) && !segmentHitsRuler(prev, p)) {
+      g.contact = null; // free again
+      continue;
+    }
+    // First contact: the edge point nearest where the pen was (its side).
+    if (g.contact == null) g.contact = nearestEdgeIndex(prev, 0, RULER_OUTLINE.length - 1).i;
+    // Slide along that edge toward the pointer, never jumping across.
+    g.contact = nearestEdgeIndex(p, g.contact - RULER_TRACK_WINDOW, g.contact + RULER_TRACK_WINDOW).i;
+    pts[k] = rulerEdgePoint(g.contact, offset);
+  }
+}
+
+function rulerSnapStart(point) {
+  if (!rulerShown()) return null;
+  const { i, d } = nearestEdgeIndex(point, 0, RULER_OUTLINE.length - 1);
+  return d <= RULER_SNAP_DIST ? { start: i, cur: i } : null;
+}
+
+function rulerSnapMove(snap, point) {
+  // Only look near where the pen already is, so it slides along the edge
+  // instead of jumping across the ruler.
+  snap.cur = nearestEdgeIndex(point, snap.cur - RULER_TRACK_WINDOW, snap.cur + RULER_TRACK_WINDOW).i;
+}
+
+/** The traced line: the edge from where it started to where the pen is now, just outside it. */
+function rulerEdgePath(snap, width) {
+  const offset = width / 2 + 1.5;
+  const step = snap.cur >= snap.start ? 1 : -1;
+  const pts = [];
+  for (let i = snap.start; i !== snap.cur + step; i += step) pts.push(rulerEdgePoint(i, offset));
+  return pts;
+}
+
+/** Which part of the ruler is under `point`: 'rotate' | 'resize' | 'move' | null. */
+function rulerPartAt(point) {
+  if (!rulerShown()) return null;
+  const f = rulerFrame();
+  if (rulerSelected) {
+    if (dist(point, rotateHandlePoint(f)) <= ROTATE_HANDLE_R + 5) return 'rotate';
+    const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => framePoint(f, sx, sy));
+    if (corners.some((c) => dist(point, c) <= HANDLE_HIT * 1.3)) return 'resize';
+  }
+  if (pointInPolygon(boardToRuler(point), RULER_OUTLINE)) return 'move';
+  return null;
+}
+
+function startRulerGesture(part, point) {
+  const c = { x: ruler.cx, y: ruler.cy };
+  if (part === 'rotate') {
+    return { type: 'ruler-rotate', angle: ruler.angle, startAngle: Math.atan2(point.y - c.y, point.x - c.x) };
+  }
+  if (part === 'resize') return { type: 'ruler-resize', scale: ruler.scale, startDist: Math.max(1, dist(point, c)) };
+  return { type: 'ruler-move', last: point };
+}
+
+function drawRuler() {
+  const f = rulerFrame();
+  ctx.save();
+  ctx.translate(ruler.cx, ruler.cy);
+  ctx.rotate(ruler.angle);
+  ctx.scale(ruler.scale, ruler.scale);
+  ctx.globalAlpha = 0.92; // a touch see-through, like acrylic
+  if (rulerImg.complete) ctx.drawImage(rulerImg, -RULER_SIZE.w / 2, -RULER_SIZE.h / 2, RULER_SIZE.w, RULER_SIZE.h);
+  ctx.restore();
+  if (rulerSelected) drawSelectionFrame(f);
+}
+
+// Tiny x at the top-right of the selected ruler takes it off the board.
+const rulerRemoveButton = document.querySelector('#ruler-remove');
+
+function positionRulerRemove() {
+  if (!rulerShown() || !rulerSelected) {
+    rulerRemoveButton.hidden = true;
+    return;
+  }
+  const f = rulerFrame();
+  const { u, v } = frameAxes(f);
+  const corner = framePoint(f, 1, -1);
+  rulerRemoveButton.style.left = `${canvas.offsetLeft + corner.x + (u.x - v.x) * DELETE_OFFSET}px`;
+  rulerRemoveButton.style.top = `${canvas.offsetTop + corner.y + (u.y - v.y) * DELETE_OFFSET}px`;
+  rulerRemoveButton.hidden = false;
+}
+
+rulerRemoveButton.addEventListener('click', () => {
+  ruler = null;
+  rulerSelected = false;
+  render();
+});
+
 canvas.addEventListener('pointerdown', (event) => {
   if (event.button !== 0) return;
   const point = pointFromEvent(event);
 
+  // Clicking a measuring line's label (any tool but the eraser) re-opens its editor.
+  const label = activeTool !== 'eraser' && measureLabelAt(point);
+  if (label) {
+    event.preventDefault();
+    openMeasureEditor(label);
+    return;
+  }
+
   const handle = handleAt(point);
+  const rulerPart = activeTool !== 'eraser' && rulerPartAt(point);
+  if (rulerSelected && !rulerPart) rulerSelected = false; // clicking off deselects (it stays put)
   if (onRotateHandle(point)) {
     gesture = startRotate(point);
   } else if (handle) {
     // Images, buttons and fabrics keep their proportions; notes and drawings stretch freely.
     const keepRatio = selectedObjects().some((o) => o.type === 'image' || o.type === 'card');
     gesture = startResize(handle, keepRatio);
-  } else if (activeTool === 'pencil') {
+  } else if (rulerPart) {
     clearSelection();
-    gesture = { type: 'draw', stroke: makeStroke([point]) };
-  } else if (activeTool === 'ruler') {
+    rulerSelected = true;
+    gesture = startRulerGesture(rulerPart, point);
+  } else if (DRAW_TOOLS.has(activeTool)) {
     clearSelection();
-    gesture = { type: 'ruler', start: point, stroke: makeStroke([point]) };
+    // Design pencil draws ink; the draft pen and ruler draw measuring lines,
+    // which follow the ruler's edge when started next to it.
+    const stroke = activeTool === 'pencil' ? makeStroke([point]) : makeMeasure([point]);
+    gesture = { type: 'draw', stroke, start: point };
+    const snap = stroke.type === 'measure' && rulerSnapStart(point);
+    if (snap) {
+      gesture.snap = snap;
+      stroke.points = rulerEdgePath(snap, stroke.width);
+    } else {
+      armStraighten(gesture, point);
+    }
   } else if (activeTool === 'eraser') {
     gesture = { type: 'erase', last: point, changed: eraseAt(point) };
   } else if (activeTool === 'lasso') {
@@ -1032,12 +1422,44 @@ canvas.addEventListener('pointermove', (event) => {
   }
 
   switch (gesture.type) {
-    case 'draw':
-      appendResampled(gesture.stroke.points, point);
+    case 'draw': {
+      const g = gesture;
+      if (g.snap) {
+        // Along the ruler: the line follows its edge as the pointer slides.
+        rulerSnapMove(g.snap, point);
+        g.stroke.points = rulerEdgePath(g.snap, g.stroke.width);
+      } else if (g.straight) {
+        // Held still → straightened: now the end follows the pointer in a straight line.
+        g.stroke.points = resampleLine(g.stroke.points[0], point);
+        if (g.stroke.type === 'measure') {
+          g.contact = null;
+          keepOutsideRuler(g, 1);
+        }
+      } else {
+        const from = g.stroke.points.length;
+        appendResampled(g.stroke.points, point);
+        // The ruler is solid: a measuring line can't cross it, it slides along its edge.
+        if (g.stroke.type === 'measure') keepOutsideRuler(g, from);
+        if (dist(point, g.holdAt) > HOLD_TOLERANCE) armStraighten(g, point);
+      }
       break;
-    case 'ruler':
-      gesture.stroke.points = resampleLine(gesture.start, point);
+    }
+    case 'ruler-move':
+      ruler.cx += point.x - gesture.last.x;
+      ruler.cy += point.y - gesture.last.y;
+      gesture.last = point;
       break;
+    case 'ruler-rotate': {
+      let angle = gesture.angle + Math.atan2(point.y - ruler.cy, point.x - ruler.cx) - gesture.startAngle;
+      if (event.shiftKey) angle = Math.round(angle / ROTATE_SNAP) * ROTATE_SNAP;
+      ruler.angle = angle;
+      break;
+    }
+    case 'ruler-resize': {
+      const ratio = dist(point, { x: ruler.cx, y: ruler.cy }) / gesture.startDist;
+      ruler.scale = Math.min(RULER_MAX_SCALE, Math.max(RULER_MIN_SCALE, gesture.scale * ratio));
+      break;
+    }
     case 'erase':
       gesture.changed = eraseAlong(gesture.last, point) || gesture.changed;
       gesture.last = point;
@@ -1071,17 +1493,29 @@ function endGesture() {
   gesture = null;
 
   switch (g.type) {
-    case 'draw':
-    case 'ruler':
+    case 'draw': {
+      clearTimeout(g.timer);
+      const pts = g.stroke.points;
+      const length = pts.reduce((sum, p, i) => (i ? sum + dist(pts[i - 1], p) : 0), 0);
+      if (g.stroke.type === 'measure') {
+        // A click (no real line) isn't a measurement.
+        if (length < 6) break;
+        objects.push(g.stroke);
+        commit();
+        render();
+        openMeasureEditor(g.stroke); // name it and enter the measurement straight away
+        return;
+      }
       objects.push(g.stroke);
       commit();
       break;
+    }
     case 'erase':
       if (g.changed) commit();
       break;
     case 'lasso':
       if (g.path.length > 2) {
-        selectedIds = new Set(objects.filter((o) => hitByLasso(o, g.path)).map((o) => o.id));
+        selectedIds = new Set(objects.filter((o) => isVisible(o) && hitByLasso(o, g.path)).map((o) => o.id));
       }
       updateToolbar();
       break;
@@ -1117,6 +1551,12 @@ function endGesture() {
 
 // Double-click a sticky note (with any tool) to edit its text.
 canvas.addEventListener('dblclick', (event) => {
+  const hit = objectAt(pointFromEvent(event));
+  if (hit?.type === 'measure') {
+    gesture = null;
+    openMeasureEditor(hit);
+    return;
+  }
   const note = noteAt(pointFromEvent(event));
   if (!note) return;
   gesture = null;
@@ -1466,6 +1906,7 @@ window.addEventListener('pointercancel', () => {
 function objectAt(point) {
   for (let i = objects.length - 1; i >= 0; i -= 1) {
     const o = objects[i];
+    if (!isVisible(o)) continue;
     if (isRect(o)) {
       if (inObject(o, point)) return o;
     } else if (o.points.some((p) => dist(p, point) <= o.width / 2 + 4)) {
@@ -1697,6 +2138,7 @@ document.querySelectorAll('[data-size-group]').forEach((group) => {
     button.addEventListener('click', () => {
       setRadio(group, button);
       if (group.dataset.sizeGroup === 'brush') brush.size = button.dataset.size;
+      else if (group.dataset.sizeGroup === 'measure') measureSize = button.dataset.size;
       else eraserSize = button.dataset.size;
       render();
     });
@@ -1746,14 +2188,18 @@ function selectTool(button) {
   });
   button.classList.add('active');
   activeTool = tool;
+  if (tool === 'ruler') ensureRuler();
   if (tool !== 'lasso') clearSelection();
   updateCursor(hoverPoint);
   render();
 }
 
 function selectToolByName(name) {
+  const set = currentToolSet();
   const button =
-    name === 'lasso' ? lassoButton : currentToolSet().querySelector(`[data-tool="${name}"]`);
+    name === 'lasso'
+      ? lassoButton
+      : set.querySelector(`[data-tool="${name}"]`) || (name === 'pencil' && set.querySelector('[data-tool="pen"]'));
   if (!button) return;
   closePopup();
   selectTool(button);
@@ -1786,7 +2232,11 @@ Object.entries(actionButtons).forEach(([name, button]) => {
 
 function setMode(mode) {
   closePopup();
+  closeMeasureEditor();
   workspace.dataset.mode = mode;
+  // Measuring lines hide outside draft mode, so they can't stay selected.
+  selectedIds = new Set(selectedObjects().filter(isVisible).map((o) => o.id));
+  updateToolbar();
   document.querySelectorAll('.mode-button[data-mode]').forEach((item) => {
     const isActive = item.dataset.mode === mode;
     item.classList.toggle('active', isActive);
@@ -1800,6 +2250,7 @@ function setMode(mode) {
     const current = set.querySelector('[data-tool].active') || set.querySelector('[data-tool]');
     selectTool(current);
   }
+  render(); // measuring lines show / hide with the mode
 }
 
 document.querySelectorAll('.mode-button[data-mode]').forEach((button) => {
@@ -1865,6 +2316,476 @@ finishButton.addEventListener('click', () => {
   finishButton.textContent = finishButton.textContent === 'Finish' ? 'Done' : 'Finish';
 });
 
-window.addEventListener('resize', resizeCanvas);
+// ---------------------------------------------------------------------------
+// Bodice pattern: fit the 1366×1024 design artboard into the window, and let
+// the "?" chips explain each measurement.
+// ---------------------------------------------------------------------------
+
+function fitPattern() {
+  const scale = Math.min(1, window.innerWidth / 1366, window.innerHeight / 1024);
+  workspace.style.setProperty('--pattern-scale', String(scale));
+}
+
+// What each measurement means (Figma "3D VIEW + CONTEXT"). Only Bust has a
+// 3D view in the design so far; the others show title + text.
+const MEASUREMENTS = {
+  bust: {
+    title: 'Bust',
+    media: '/assets/measure-bust.gif',
+    text: 'The distance around the fullest part of your chest. In sewing, this is the main measurement for fitting tops, dresses, and jackets.',
+  },
+  neckline: {
+    title: 'Neckline',
+    text: 'The distance around the base of your neck, where a necklace would rest. In sewing, it sets the size of the neck opening and collar.',
+  },
+  waist: {
+    title: 'Waist',
+    text: 'The distance around the narrowest part of your torso, usually just above the belly button. In sewing, it sets where skirts, trousers, and fitted tops sit.',
+  },
+  hip: {
+    title: 'Hip',
+    text: 'The distance around the fullest part of your hips and seat. In sewing, it makes sure skirts, trousers, and dresses have room to move.',
+  },
+};
+
+const measureValues = {}; // key → what the person typed, e.g. "50cm"
+const measureCard = document.querySelector('#measure-card');
+const measureCardImg = measureCard.querySelector('img');
+let openMeasure = null; // the open .measure-label
+
+function showMeasureValue(label) {
+  const name = label.querySelector('.measure-name');
+  const key = label.dataset.measure;
+  name.textContent = MEASUREMENTS[key].title;
+  if (measureValues[key]) {
+    const value = document.createElement('span');
+    value.className = 'measure-value';
+    value.textContent = measureValues[key];
+    name.append(value);
+  }
+}
+
+/**
+ * Sit the open input just above its measuring line (above the whole curve
+ * for the neckline), nudged sideways if it would collide with the top toolbar.
+ */
+function placeMeasureInput(label) {
+  const field = label.querySelector(".measure-input");
+  const line = measureLine(label.dataset.measure);
+  if (!field || field.hidden || !line) return;
+  field.style.transform = "";
+  const input = field.querySelector("input");
+  const inputRect = input.getBoundingClientRect();
+  const fieldRect = field.getBoundingClientRect();
+  const lineRect = line.getBoundingClientRect();
+  const scale = inputRect.height / input.offsetHeight || 1; // the pattern artboard is scaled
+  const GAP = 8;
+  const dy = lineRect.top - GAP - inputRect.bottom;
+  let dx = 0;
+  const bar = document.querySelector(".top-toolbar")?.getBoundingClientRect();
+  const top = fieldRect.top + dy;
+  const bottom = fieldRect.bottom + dy;
+  if (bar && top < bar.bottom + GAP && bottom > bar.top && fieldRect.right > bar.left - GAP && fieldRect.left < bar.right) {
+    dx = bar.left - GAP - fieldRect.right;
+  }
+  field.style.transform = `translate(${dx / scale}px, ${dy / scale}px)`;
+}
+
+/** Keep the card fully inside the workspace (and below the top toolbar). */
+function clampMeasureCard() {
+  const ws = workspace.getBoundingClientRect();
+  const bar = document.querySelector(".top-toolbar")?.getBoundingClientRect();
+  const minTop = bar ? bar.bottom - ws.top + 10 : 77;
+  const maxW = Math.max(240, ws.width - 20);
+  if (measureCard.offsetWidth > maxW) measureCard.style.width = `${maxW}px`;
+  const left = Math.min(Math.max(measureCard.offsetLeft, 10), ws.width - measureCard.offsetWidth - 10);
+  const top = Math.min(Math.max(measureCard.offsetTop, minTop), Math.max(minTop, ws.height - measureCard.offsetHeight - 10));
+  measureCard.style.left = `${left}px`;
+  measureCard.style.top = `${top}px`;
+}
+
+// The 3D view card can be dragged anywhere and resized from its corner grip.
+// Its size is remembered between measurements; its position resets when a
+// different measurement opens it.
+let cardGesture = null;
+measureCard.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0) return;
+  event.preventDefault(); // keep focus in the measurement input
+  const resizing = event.target.closest(".measure-card-resize");
+  cardGesture = {
+    mode: resizing ? "resize" : "move",
+    id: event.pointerId,
+    x: event.clientX,
+    y: event.clientY,
+    left: measureCard.offsetLeft,
+    top: measureCard.offsetTop,
+    width: measureCard.offsetWidth,
+  };
+  try { measureCard.setPointerCapture(event.pointerId); } catch {}
+  if (!resizing) measureCard.classList.add("is-dragging");
+});
+measureCard.addEventListener("pointermove", (event) => {
+  if (!cardGesture || event.pointerId !== cardGesture.id) return;
+  const dx = event.clientX - cardGesture.x;
+  const dy = event.clientY - cardGesture.y;
+  if (cardGesture.mode === "move") {
+    measureCard.style.left = `${cardGesture.left + dx}px`;
+    measureCard.style.top = `${cardGesture.top + dy}px`;
+  } else {
+    // Height follows the width, since the 3D view keeps its aspect ratio.
+    const ws = workspace.getBoundingClientRect();
+    const maxW = Math.min(720, ws.width - cardGesture.left - 10);
+    const width = Math.min(Math.max(cardGesture.width + Math.max(dx, dy), 240), maxW);
+    measureCard.style.width = `${width}px`;
+  }
+  clampMeasureCard();
+});
+const endCardGesture = (event) => {
+  if (!cardGesture || event.pointerId !== cardGesture.id) return;
+  cardGesture = null;
+  measureCard.classList.remove("is-dragging");
+};
+measureCard.addEventListener("pointerup", endCardGesture);
+measureCard.addEventListener("pointercancel", endCardGesture);
+
+function positionMeasureCard(label) {
+  const ws = workspace.getBoundingClientRect();
+  const field = label.querySelector(".measure-input");
+  const r = (field && !field.hidden ? field : label).getBoundingClientRect();
+  const cardW = measureCard.offsetWidth;
+  const cardH = measureCard.offsetHeight;
+  // To the right of the input; flip to the left if there's no room.
+  let left = r.right - ws.left + 16;
+  if (left + cardW > ws.width - 10) left = r.left - ws.left - cardW - 16;
+  // Stay clear of the top toolbar.
+  const bar = document.querySelector(".top-toolbar")?.getBoundingClientRect();
+  const minTop = bar ? bar.bottom - ws.top + 10 : 77;
+  const top = Math.min(Math.max(r.top - ws.top - 20, minTop), ws.height - cardH - 10);
+  measureCard.style.left = `${Math.max(10, left)}px`;
+  measureCard.style.top = `${top}px`;
+  clampMeasureCard();
+}
+
+/**
+ * A valid measurement is a positive number with an optional unit
+ * (cm by default; mm and inches also accepted), eg. "50", "50cm", "19.5 in".
+ * Returns the tidy value ("50 cm") or null if it isn't valid.
+ */
+function parseMeasurement(text) {
+  const m = text.trim().match(/^(\d+(?:[.,]\d+)?)\s*(cm|mm|in|inch|inches|")?$/i);
+  if (!m) return null;
+  const n = Number(m[1].replace(',', '.'));
+  if (!(n > 0)) return null;
+  const unit = (m[2] || 'cm').toLowerCase();
+  return `${n} ${unit === 'mm' || unit === 'cm' ? unit : 'in'}`;
+}
+
+const measureLine = (key) => document.querySelector(`.measure-line[data-line="${key}"]`);
+
+// Where each measurement runs on the front bodice (bodice coordinates, traced
+// from the outline artwork). Each path starts at its label's side so the
+// highlight extends out from the label.
+const MEASURE_PATHS = {
+  neckline:
+    'M156 2 L166 14 L174 22 L182 28 L190 34 L198 38 L206 41 L214 44 L222 45 L230 46 L238 47 ' +
+    'L246 47 L254 46 L262 45 L270 42 L278 39 L286 36 L294 31 L302 25 L310 17 L318 8 L324 2',
+  bust: 'M1 236 L480 236',
+  waist: 'M47 457 L435 457',
+  hip: 'M0 667.5 L480.7 667.5',
+};
+// The visible line is dashed, so it can't animate its own dash offset to grow.
+// Instead each line is masked by a solid copy of the path that "draws" itself.
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const measureReveal = (key) => document.getElementById(`measure-reveal-${key}`);
+Object.entries(MEASURE_PATHS).forEach(([key, d]) => {
+  const line = measureLine(key);
+  if (!line) return;
+  line.setAttribute('d', d);
+  const svg = line.ownerSVGElement;
+  let defs = svg.querySelector('defs');
+  if (!defs) defs = svg.insertBefore(document.createElementNS(SVG_NS, 'defs'), svg.firstChild);
+  const mask = document.createElementNS(SVG_NS, 'mask');
+  mask.id = `measure-mask-${key}`;
+  // Default mask bounds are the path's bounding box, which is zero-height for straight lines.
+  mask.setAttribute('maskUnits', 'userSpaceOnUse');
+  mask.setAttribute('x', '-20');
+  mask.setAttribute('y', '-20');
+  mask.setAttribute('width', '540');
+  mask.setAttribute('height', '720');
+  const reveal = document.createElementNS(SVG_NS, 'path');
+  reveal.id = `measure-reveal-${key}`;
+  reveal.setAttribute('class', 'measure-reveal');
+  reveal.setAttribute('d', d);
+  reveal.setAttribute('pathLength', '1');
+  mask.appendChild(reveal);
+  defs.appendChild(mask);
+  line.setAttribute('mask', `url(#${mask.id})`);
+});
+
+/** Toggle a state class on a measurement's line and its reveal mask together. */
+function setLineState(key, cls, on) {
+  measureLine(key)?.classList.toggle(cls, on);
+  measureReveal(key)?.classList.toggle(cls, on);
+}
+
+/** Reflect a measurement's state on its label and line: blue until defined, then dark grey. */
+function syncMeasureState(label) {
+  const key = label.dataset.measure;
+  const defined = !!measureValues[key];
+  label.classList.toggle('is-defined', defined);
+  // Defined: the "?" is hidden and the label + value is the button that re-opens it.
+  const name = label.querySelector('.measure-name');
+  if (defined) {
+    name.setAttribute('role', 'button');
+    name.tabIndex = 0;
+    name.setAttribute('aria-label', `${MEASUREMENTS[key].title} ${measureValues[key]}: edit measurement`);
+  } else {
+    name.removeAttribute('role');
+    name.removeAttribute('tabindex');
+    name.removeAttribute('aria-label');
+  }
+  setLineState(key, 'is-defined', defined);
+  showMeasureValue(label);
+}
+
+function setMeasureError(label, show) {
+  label.querySelector('.measure-error').hidden = !show;
+  const input = label.querySelector('input');
+  input.classList.remove('is-invalid');
+  if (show) {
+    void input.offsetWidth; // restart the shake
+    input.classList.add('is-invalid');
+  }
+}
+
+/**
+ * Close the open measurement. `commit` = the person confirmed (Enter): an
+ * invalid value keeps the field open with an error. Otherwise (click away /
+ * Esc) an invalid edit is simply discarded.
+ */
+function closeMeasure({ commit = false } = {}) {
+  if (!openMeasure) return true;
+  const label = openMeasure;
+  const key = label.dataset.measure;
+  const raw = label.querySelector('input').value;
+  const parsed = parseMeasurement(raw);
+  if (raw.trim() === '') {
+    delete measureValues[key];
+  } else if (parsed) {
+    measureValues[key] = parsed;
+  } else if (commit) {
+    setMeasureError(label, true);
+    return false;
+  }
+  openMeasure = null;
+  setMeasureError(label, false);
+  label.classList.remove('is-open');
+  label.querySelector('.measure-input').hidden = true;
+  label.querySelector('.measure-chip').setAttribute('aria-expanded', 'false');
+  setLineState(key, 'is-active', false);
+  syncMeasureState(label);
+  measureCard.hidden = true;
+  return true;
+}
+
+function openMeasureLabel(label) {
+  closeMeasure();
+  const info = MEASUREMENTS[label.dataset.measure];
+  openMeasure = label;
+  label.classList.add('is-open');
+  label.querySelector('.measure-chip').setAttribute('aria-expanded', 'true');
+  const field = label.querySelector('.measure-input');
+  field.hidden = false;
+  const input = field.querySelector('input');
+  input.value = measureValues[label.dataset.measure] || '';
+  setMeasureError(label, false);
+
+  // Highlight the measurement on the pattern: the blue line extends out from the label.
+  const key = label.dataset.measure;
+  setLineState(key, 'is-active', false);
+  void measureLine(key)?.getBoundingClientRect(); // restart the extend animation
+  setLineState(key, 'is-active', true);
+
+  measureCard.querySelector('.measure-card-title').textContent = info.title;
+  measureCard.querySelector('.measure-card-text').textContent = info.text;
+  measureCard.classList.toggle('no-media', !info.media);
+  if (info.media) {
+    // The 3D view is a large animated GIF, so it's only loaded when first needed.
+    if (measureCardImg.getAttribute('src') !== info.media) measureCardImg.src = info.media;
+    measureCardImg.alt = `${info.title} measurement on a 3D figure`;
+    measureCardImg.hidden = false;
+  } else {
+    measureCardImg.hidden = true;
+  }
+  measureCard.hidden = false;
+  placeMeasureInput(label);
+  positionMeasureCard(label);
+  input.focus();
+}
+
+document.querySelectorAll('.measure-label').forEach((label) => {
+  label.querySelector('.measure-chip').addEventListener('click', () => openMeasureLabel(label));
+  const name = label.querySelector('.measure-name');
+  name.addEventListener('click', () => {
+    if (label.classList.contains('is-defined')) openMeasureLabel(label);
+  });
+  name.addEventListener('keydown', (event) => {
+    if (label.classList.contains('is-defined') && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      openMeasureLabel(label);
+    }
+  });
+  const input = label.querySelector('input');
+  input.addEventListener('keydown', (event) => {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      closeMeasure({ commit: true });
+    } else if (event.key === 'Escape') {
+      event.preventDefault();
+      input.value = measureValues[label.dataset.measure] || ''; // cancel the edit
+      closeMeasure();
+    }
+  });
+  input.addEventListener('input', () => setMeasureError(label, false));
+});
+
+// Clicking anywhere except the open input or its card closes it.
+document.addEventListener('pointerdown', (event) => {
+  if (!openMeasure) return;
+  if (openMeasure.contains(event.target) || measureCard.contains(event.target)) return;
+  closeMeasure();
+});
+
+// Leaving draft mode hides the labels, so close any open one.
+document.querySelectorAll('.mode-button[data-mode]').forEach((button) => {
+  button.addEventListener('click', closeMeasure);
+});
+
+// ---------------------------------------------------------------------------
+// Measuring-line editor: name the line (blank = "Unlabelled") and enter its
+// measurement. Same states as the pattern's measurements: blue until a valid
+// value is entered, then dark grey; an invalid value shows an error.
+// ---------------------------------------------------------------------------
+
+const measureEditor = document.querySelector('#measure-editor');
+const measureEditorName = measureEditor.querySelector('[name="measure-name"]');
+const measureEditorValue = measureEditor.querySelector('[name="measure-value"]');
+const measureEditorError = measureEditor.querySelector('.measure-error');
+let measureEdit = null; // { id } of the measuring line being edited
+
+function showMeasureEditorError(show) {
+  measureEditorError.hidden = !show;
+  measureEditorValue.classList.remove('is-invalid');
+  if (show) {
+    void measureEditorValue.offsetWidth; // restart the shake
+    measureEditorValue.classList.add('is-invalid');
+  }
+}
+
+/** Sit the editor just above the line (or below it if there's no room), inside the window. */
+function positionMeasureEditor(o) {
+  const b = objectBounds(o);
+  const a = measureAnchor(o);
+  const ws = workspace.getBoundingClientRect();
+  const bar = document.querySelector('.top-toolbar').getBoundingClientRect();
+  const w = measureEditor.offsetWidth;
+  const h = measureEditor.offsetHeight;
+  const minTop = bar.bottom - ws.top + 10;
+  let top = canvas.offsetTop + b.y - 10 - h;
+  if (top < minTop) top = canvas.offsetTop + b.y + b.h + 10;
+  top = Math.min(Math.max(top, minTop), ws.height - h - 10);
+  const left = Math.min(Math.max(canvas.offsetLeft + a.x - w / 2, 10), ws.width - w - 10);
+  measureEditor.style.left = `${left}px`;
+  measureEditor.style.top = `${top}px`;
+}
+
+function openMeasureEditor(o) {
+  closeMeasureEditor();
+  closeMeasure();
+  measureEdit = { id: o.id };
+  measureEditorName.value = o.name;
+  measureEditorValue.value = o.value;
+  showMeasureEditorError(false);
+  measureEditor.hidden = false;
+  positionMeasureEditor(o);
+  render();
+  measureEditorValue.focus();
+}
+
+/**
+ * Close the editor. `confirm` = Enter: an invalid value keeps it open with an
+ * error. Clicking away saves the name and drops an invalid value; `cancel`
+ * (Esc) drops every change.
+ */
+function closeMeasureEditor({ confirm = false, cancel = false } = {}) {
+  if (!measureEdit) return true;
+  const o = objects.find((item) => item.id === measureEdit.id);
+  if (o && !cancel) {
+    const raw = measureEditorValue.value;
+    const parsed = parseMeasurement(raw);
+    let { value } = o;
+    if (raw.trim() === '') value = '';
+    else if (parsed) value = parsed;
+    else if (confirm) {
+      showMeasureEditorError(true);
+      return false;
+    }
+    const name = measureEditorName.value.trim();
+    if (name !== o.name || value !== o.value) {
+      objects = objects.map((item) => (item.id === o.id ? { ...item, name, value } : item));
+      measureEdit = null;
+      commit();
+    }
+  }
+  measureEdit = null;
+  measureEditor.hidden = true;
+  showMeasureEditorError(false);
+  render();
+  return true;
+}
+
+measureEditorName.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    measureEditorValue.focus(); // renamed: on to the measurement
+  } else if (event.key === 'Escape') {
+    event.preventDefault();
+    closeMeasureEditor({ cancel: true });
+  }
+});
+measureEditorValue.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') {
+    event.preventDefault();
+    closeMeasureEditor({ confirm: true });
+  } else if (event.key === 'Escape') {
+    event.preventDefault();
+    closeMeasureEditor({ cancel: true });
+  }
+});
+measureEditorValue.addEventListener('input', () => showMeasureEditorError(false));
+
+// Clicking anywhere else closes it (capture, so a click that opens another
+// line's editor closes this one first).
+document.addEventListener(
+  'pointerdown',
+  (event) => {
+    if (measureEdit && !measureEditor.contains(event.target)) closeMeasureEditor();
+  },
+  true,
+);
+
+window.addEventListener('resize', () => {
+  resizeCanvas();
+  fitPattern();
+  if (measureEdit) {
+    const o = objects.find((item) => item.id === measureEdit.id);
+    if (o) positionMeasureEditor(o);
+  }
+  if (openMeasure) {
+    placeMeasureInput(openMeasure);
+    clampMeasureCard(); // keep wherever it was moved, just inside the window
+  }
+});
 resizeCanvas();
+fitPattern();
 commit();

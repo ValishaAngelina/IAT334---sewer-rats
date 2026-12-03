@@ -353,6 +353,10 @@ button:focus-visible {
   cursor: nesw-resize;
 }
 
+#drawing-canvas[data-cursor="pointer"] {
+  cursor: pointer;
+}
+
 #drawing-canvas[data-cursor="default"] {
   cursor: default;
 }
@@ -867,4 +871,419 @@ body.is-dragging-item * {
 
 .reaction-picker img {
   display: block;
+}
+
+/* ---------------------------------------------------------------------------
+   Bodice pattern (Figma 2146:23723)
+   --------------------------------------------------------------------------- */
+
+/* Full-screen layers holding the 1366×1024 design artboard, centred like the
+   top bar and scaled down by JS (--pattern-scale) to fit smaller windows. */
+.pattern-layer {
+  position: absolute;
+  z-index: 1; /* under the drawing canvas (z-index 2) */
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.pattern-labels {
+  z-index: 3; /* above the drawings, below toolbars and popups */
+}
+
+.pattern-artboard {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 1366px;
+  height: 1024px;
+  transform: translateX(-50%) scale(var(--pattern-scale, 1));
+  transform-origin: top center;
+}
+
+.bodice {
+  position: absolute;
+  width: 480.72px;
+  height: 668.888px;
+}
+
+.bodice img,
+.pattern-piece {
+  position: absolute;
+  display: block;
+}
+
+.waist-dart {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 98.701px;
+  height: 196.938px;
+}
+
+.waist-dart img {
+  display: block;
+  flex: none;
+  transform: rotate(-13.03deg);
+}
+
+/* Blue drafting lines, darts and labels only appear in draft mode. */
+.drawing-workspace:not([data-mode="draft"]) .draft-only {
+  display: none;
+}
+
+/* Measurement labels: "?" chip + name. */
+.measure-label {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+/* Figma 2242:9456: blue chip, white border and "?" (16px minimum for legibility). */
+.measure-chip {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid #fbfbfb;
+  border-radius: 34px;
+  background: #539eff;
+  color: #fbfbfb;
+  font-size: 16px;
+  font-weight: 300;
+  letter-spacing: 0.24px;
+  pointer-events: auto;
+  transition: transform 120ms ease;
+}
+
+.measure-chip:hover {
+  transform: scale(1.1);
+}
+
+.measure-name {
+  color: #000;
+  font-family: Inter, Arial, sans-serif;
+  font-size: 16px;
+  white-space: nowrap;
+}
+
+.measure-label.is-primary .measure-name {
+  color: #222;
+  font-family: "Delight", "Trebuchet MS", Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 300;
+  letter-spacing: 0.32px;
+}
+
+.measure-name .measure-value {
+  margin-left: 4px;
+  color: #098dff;
+}
+
+/* Open state: chip + name become the Figma "Input" (136×62). */
+.measure-label.is-open .measure-chip,
+.measure-label.is-open .measure-name {
+  display: none;
+}
+
+.measure-input {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 135.876px;
+  pointer-events: auto;
+}
+
+.measure-input[hidden] {
+  display: none;
+}
+
+.measure-input-label {
+  padding-left: 3px;
+  color: #323232;
+  font-size: 16px;
+  font-weight: 300;
+  letter-spacing: 0.24px;
+}
+
+.measure-input input {
+  width: 100%;
+  height: 45px;
+  margin: 0;
+  padding: 10px 16px;
+  border: 1px solid #dadada;
+  border-radius: 44px;
+  outline: none;
+  background: #f7f7f7;
+  color: #494949;
+  font: 400 18px "Delight", "Trebuchet MS", Arial, sans-serif;
+  letter-spacing: 0.36px;
+}
+
+.measure-input input::placeholder {
+  color: #494949;
+}
+
+.measure-input input:focus {
+  border-color: #539eff;
+}
+
+/* Figma "3D VIEW + CONTEXT" (2238:24333): 374×447 card. */
+.measure-card {
+  position: absolute;
+  z-index: 20;
+  width: 374px;
+  min-width: 240px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #f7f7f7;
+  box-shadow: 0 8px 24px rgba(73, 73, 73, 0.12);
+}
+
+.measure-card[hidden] {
+  display: none;
+}
+
+.measure-card.is-dragging {
+  cursor: grabbing;
+  box-shadow: 0 14px 32px rgba(73, 73, 73, 0.2);
+}
+
+/* Bottom-right grip: drag to resize (the 3D view keeps its proportions). */
+.measure-card-resize {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 22px;
+  height: 22px;
+  cursor: nwse-resize;
+  background:
+    linear-gradient(135deg, transparent 0 55%, #a8a8a8 55% 61%, transparent 61% 72%, #a8a8a8 72% 78%, transparent 78%);
+}
+
+.measure-card-media {
+  position: relative;
+  width: calc(100% - 32px);
+  aspect-ratio: 342 / 361;
+  margin: 12px 16px 0;
+  overflow: hidden;
+  border-radius: 12px;
+  background: #e6ebee;
+}
+
+.measure-card-media img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.measure-card-title {
+  position: absolute;
+  top: 21px;
+  left: 22px;
+  right: 22px;
+  margin: 0;
+  color: #222;
+  font-size: 32px;
+  font-weight: 600;
+  line-height: normal;
+}
+
+.measure-card-text {
+  margin: 17px 22px 20px;
+  color: #494949;
+  font-size: 16px;
+  font-weight: 300;
+  line-height: normal;
+  letter-spacing: 0.24px;
+}
+
+/* Measurements without a 3D view yet: title and text only. */
+.measure-card.no-media .measure-card-media {
+  display: none;
+}
+
+.measure-card.no-media .measure-card-title {
+  position: static;
+  margin: 20px 22px 0;
+}
+
+.measure-card.no-media .measure-card-text {
+  margin-top: 10px;
+}
+
+
+/* ---------------------------------------------------------------------------
+   Measurement lines, CAD-style (like Onshape sketch dimensions):
+   blue = not yet defined / being edited, dark grey = defined by a valid value.
+   --------------------------------------------------------------------------- */
+
+.measure-lines {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+}
+
+.measure-line {
+  fill: none;
+  stroke: #539eff;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  /* Dashed, like a CAD dimension / construction line. */
+  stroke-dasharray: 7 6;
+  opacity: 0;
+  transition: stroke 200ms ease, stroke-width 200ms ease, opacity 150ms ease;
+}
+
+/* The dashed blue line is temporary: it only shows while its input is open.
+   When you're done it goes, unless a valid value was entered (see below). */
+.measure-line.is-active {
+  opacity: 1;
+}
+
+/* Done with a valid value: the line stays, solid dark grey. */
+.measure-line.is-defined:not(.is-active) {
+  opacity: 1;
+  stroke: #494949;
+  stroke-width: 2;
+  stroke-dasharray: none;
+}
+
+/* Bust: only the half that's drawn on the pattern (centre front at x 238 → side
+   seam), not the full-width line shown while editing. The path runs x 1 → 480,
+   so: one 243-long dash starting 237 along it. */
+.measure-line[data-line="bust"].is-defined:not(.is-active) {
+  stroke-dasharray: 243 1000;
+  stroke-dashoffset: -237;
+}
+
+/* Solid mask path that reveals the dashed line, so it extends out from the label. */
+.measure-reveal {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 12;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+}
+
+.measure-reveal.is-active {
+  animation: measure-extend 450ms ease-out forwards;
+}
+
+.measure-reveal.is-defined:not(.is-active) {
+  stroke-dashoffset: 0; /* fully revealed */
+}
+
+@keyframes measure-extend {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Defined measurement: dark grey chip, value in dark grey. */
+/* Measured: no "?" — the label + value itself opens the input and 3D view again. */
+.measure-label.is-defined .measure-chip {
+  display: none;
+}
+
+.measure-label.is-defined .measure-name {
+  pointer-events: auto;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+
+.measure-label.is-defined .measure-name:hover,
+.measure-label.is-defined .measure-name:focus-visible {
+  outline: none;
+  background: #e6ebee;
+}
+
+.measure-label.is-defined .measure-name .measure-value {
+  color: #494949;
+  font-weight: 600;
+}
+
+/* Invalid entry (not a positive number): red, like a CAD error state. */
+.measure-input input.is-invalid {
+  border-color: #d05454;
+  animation: measure-shake 240ms ease;
+}
+
+.measure-error {
+  padding: 1px 4px 1px 3px;
+  border-radius: 4px;
+  background: rgba(254, 253, 252, 0.9); /* readable over pattern lines */
+  color: #d05454;
+  font-size: 16px;
+  line-height: 1.2;
+}
+
+.measure-error[hidden] {
+  display: none;
+}
+
+@keyframes measure-shake {
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
+}
+
+/* Keep label text readable where it crosses pattern lines. */
+.measure-name {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(254, 253, 252, 0.88);
+}
+
+/* ---------------------------------------------------------------------------
+   Draft mode: editor for a drawn measuring line (name + measurement).
+   --------------------------------------------------------------------------- */
+
+.measure-editor {
+  position: absolute;
+  z-index: 21;
+}
+
+/* The label line doubles as the name field: looks like plain label text
+   ("Unlabelled" in light grey) until clicked. */
+.measure-input input.measure-name-input {
+  height: auto;
+  padding: 0 0 0 3px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #323232;
+  font: 300 16px "Delight", "Trebuchet MS", Arial, sans-serif;
+  letter-spacing: 0.24px;
+  cursor: text;
+}
+
+.measure-input input.measure-name-input::placeholder {
+  color: rgba(189, 189, 189, 0.74);
+}
+
+.measure-input input.measure-name-input:hover,
+.measure-input input.measure-name-input:focus {
+  background: rgba(230, 235, 238, 0.7);
+}
+
+.measure-editor[hidden] {
+  display: none;
 }
