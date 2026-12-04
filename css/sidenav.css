@@ -83,7 +83,7 @@
   height: 52px;
   padding: 8px 10px;
   border: 2px solid var(--card, #f7f7f7);
-  border-radius: 32px;
+  border-radius: var(--radius-2, 8px); /* same corners as the active page, so hover matches it */
   color: var(--text-muted, #494949);
   white-space: nowrap;
 }
@@ -100,7 +100,7 @@
 
 .nav-item--profile {
   width: 100%;
-  border-radius: 12px;
+  border-radius: var(--radius-2, 8px);
 }
 
 .nav-avatar {
