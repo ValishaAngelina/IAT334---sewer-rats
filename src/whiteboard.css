@@ -1503,3 +1503,67 @@ body.is-dragging-item * {
 .gallery-button:hover { background: #dce3e7; }
 .finish-button:hover { filter: brightness(0.93); }
 .gallery-button:active, .finish-button:active { transform: scale(0.97); }
+
+/* ---------------------------------------------------------------------------
+   Tool tutorial popup (Figma 2638:23534): a card next to a toolbar tool, with
+   an arrow pointing at it, playing a short clip of the tool. Shown on hover,
+   or press and hold on touch screens. Placed by whiteboard.js.
+   --------------------------------------------------------------------------- */
+
+.tool-tip {
+  position: fixed;
+  z-index: 30;
+  top: 0;
+  left: 0;
+  width: min(400px, calc(100vw - 120px)); /* design is 1131 x 945, shown at 400px wide */
+  opacity: 0;
+  transform: translateX(-6px);
+  transition: opacity 0.16s ease, transform 0.16s ease;
+}
+
+.tool-tip.is-shown {
+  opacity: 1;
+  transform: none;
+}
+
+.tool-tip[hidden] {
+  display: none;
+}
+
+/* Grey arrow pointing left at the tool (Polygon 1, turned to point left).
+   Its base tucks under the card's border. */
+.tool-tip-arrow {
+  position: absolute;
+  z-index: 0;
+  left: -18px;
+  top: var(--arrow-y, 50%);
+  width: 26px;
+  height: 19.4px;
+  transform: translateY(-50%) rotate(-90deg);
+  transform-origin: center;
+  pointer-events: none;
+}
+
+/* The clip: 3px #dadada border, 6px corners. A picture only, nothing to click. */
+.tool-tip-card {
+  position: relative;
+  z-index: 1;
+  display: block;
+  aspect-ratio: 1131 / 945;
+  overflow: hidden;
+  border: 3px solid #dadada;
+  border-radius: 6px;
+  background: #f7f7f7;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.tool-tip-card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tool-tip { transition: none; }
+}

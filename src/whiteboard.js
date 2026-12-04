@@ -2285,6 +2285,121 @@ document.querySelectorAll('[data-tool], [data-popup]').forEach((button) => {
   });
 });
 
+// ---------------------------------------------------------------------------
+// Tool tutorials (Figma 2638:23534): hover a tool (or press and hold it on a
+// touch screen, or tab to it) and a card pops up beside it, its arrow pointing
+// at the tool, playing a short clip of what the tool does. Any tool with
+// data-tip-image gets one; data-tip-gif is the clip (loaded on first show, the
+// still image shows until it's ready). The card is only a picture: nothing on it is clickable.
+// ---------------------------------------------------------------------------
+
+const tipPanel = document.querySelector('#tool-tip');
+const tipImage = document.querySelector('#tool-tip-image');
+const TIP_HOVER_DELAY = 400; // ms of hovering before it shows
+const TIP_HOLD_DELAY = 450; // ms of holding (touch) before it shows
+const TIP_HIDE_DELAY = 250; // time to move the mouse from the tool onto the card
+const TIP_GAP = 22; // from the toolbar's edge to the card (room for the arrow)
+const loadedClips = new Set(); // clips already downloaded
+let tipFor = null; // the tool the card is showing
+let tipShowTimer = null;
+let tipHideTimer = null;
+
+/** Put the card beside the toolbar, its arrow level with the tool's middle. */
+function placeTip(tool) {
+  const t = tool.getBoundingClientRect();
+  const bar = tool.closest('.left-toolbar')?.getBoundingClientRect() || t;
+  const h = tipPanel.offsetHeight;
+  const middle = t.top + t.height / 2;
+  const top = Math.min(Math.max(8, middle - h * 0.566), window.innerHeight - h - 8); // arrow sits 56.6% down in the design
+  tipPanel.style.left = `${bar.right + TIP_GAP}px`;
+  tipPanel.style.top = `${top}px`;
+  tipPanel.style.setProperty('--arrow-y', `${Math.min(Math.max(16, middle - top), h - 16)}px`);
+}
+
+function showTip(tool) {
+  clearTimeout(tipShowTimer);
+  clearTimeout(tipHideTimer);
+  if (tipFor === tool) return;
+  tipFor = tool;
+  const { tipImage: still, tipGif: clip, tipAlt } = tool.dataset;
+  tipImage.src = clip && loadedClips.has(clip) ? clip : still;
+  tipImage.alt = tipAlt || '';
+  if (clip && !loadedClips.has(clip)) {
+    // The clip is big: fetch it in the background and swap it in when it's ready
+    const pre = new Image();
+    pre.onload = () => {
+      loadedClips.add(clip);
+      if (tipFor === tool) tipImage.src = clip;
+    };
+    pre.src = clip;
+  }
+  tipPanel.hidden = false;
+  placeTip(tool);
+  requestAnimationFrame(() => requestAnimationFrame(() => tipPanel.classList.add('is-shown')));
+}
+
+function hideTip() {
+  clearTimeout(tipShowTimer);
+  clearTimeout(tipHideTimer);
+  if (!tipFor) return;
+  tipFor = null;
+  tipPanel.classList.remove('is-shown');
+  const done = () => { if (!tipFor) tipPanel.hidden = true; };
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) done();
+  else setTimeout(done, 180); // after the fade
+}
+
+const hideTipSoon = () => {
+  clearTimeout(tipHideTimer);
+  tipHideTimer = setTimeout(hideTip, TIP_HIDE_DELAY);
+};
+
+window.addEventListener('resize', () => { if (tipFor) placeTip(tipFor); });
+
+document.querySelectorAll('[data-tip-image]').forEach((tool) => {
+  let heldOpen = false; // a long press opened the tip: don't also open the tool's popup
+
+  tool.addEventListener('pointerenter', (event) => {
+    if (event.pointerType !== 'mouse') return;
+    clearTimeout(tipHideTimer);
+    if (tipFor && tipFor !== tool) showTip(tool); // already showing one: switch straight away
+    else if (!tipFor) tipShowTimer = setTimeout(() => showTip(tool), TIP_HOVER_DELAY);
+  });
+  tool.addEventListener('pointerleave', (event) => {
+    if (event.pointerType !== 'mouse') return;
+    clearTimeout(tipShowTimer);
+    hideTipSoon();
+  });
+
+  // Touch / pen: press and hold
+  tool.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'mouse') return;
+    heldOpen = false;
+    tipShowTimer = setTimeout(() => { heldOpen = true; showTip(tool); }, TIP_HOLD_DELAY);
+  });
+  ['pointerup', 'pointercancel'].forEach((type) => tool.addEventListener(type, () => clearTimeout(tipShowTimer)));
+  tool.addEventListener('contextmenu', (event) => { if (heldOpen) event.preventDefault(); });
+  // Runs before the tool's own click handler (capture), so a long press doesn't open the popup
+  tool.addEventListener('click', (event) => {
+    if (heldOpen) { heldOpen = false; event.stopImmediatePropagation(); }
+  }, true);
+
+  // Keyboard
+  tool.addEventListener('focus', () => { if (tool.matches(':focus-visible')) showTip(tool); });
+  tool.addEventListener('blur', (event) => { if (!tipPanel.contains(event.relatedTarget)) hideTipSoon(); });
+});
+
+// Moving onto the panel (to press Learn more) keeps it open
+tipPanel.addEventListener('pointerenter', () => clearTimeout(tipHideTimer));
+tipPanel.addEventListener('pointerleave', (event) => { if (event.pointerType === 'mouse') hideTipSoon(); });
+tipPanel.addEventListener('focusout', (event) => { if (!tipPanel.contains(event.relatedTarget) && event.relatedTarget !== tipFor) hideTipSoon(); });
+
+// Touch: tapping anywhere else closes it. Escape closes it too.
+document.addEventListener('pointerdown', (event) => {
+  if (tipFor && !tipPanel.contains(event.target) && !tipFor.contains(event.target)) hideTip();
+});
+document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && tipFor) hideTip(); });
+
 const actions = {
   undo,
   redo,
