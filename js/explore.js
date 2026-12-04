@@ -265,10 +265,16 @@
   function closePanel() {
     if (!panel.open) return;
     closing = true;          // closing hands focus back to the search box; don't reopen
-    panel.close();
+    panel.close();           // finishes after its zoom-out (js/dialog-motion.js), then "close" below
     searchEl.blur();         // and put the iPad keyboard away
-    closing = false;
   }
+
+  // Once it has really closed (focus is back on the search box), put the
+  // keyboard away again and allow reopening
+  panel.addEventListener("close", () => {
+    searchEl.blur();
+    closing = false;
+  });
 
   searchEl.addEventListener("focus", openPanel);
   searchEl.addEventListener("pointerdown", (e) => { e.preventDefault(); openPanel(); });

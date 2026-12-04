@@ -1,0 +1,52 @@
+/* ==========================================================================
+   Page transitions (loaded on every page)
+   Going to another page fades the old content out and slides the new one
+   up into place, while the side nav stays put, so the app feels like one
+   place instead of separate pages. Uses the browser's own page transitions
+   (Safari 18.2+, Chrome / Edge 126+); it works on the hosted site
+   (Vercel), not on files opened from a folder. Browsers that don't support
+   it just change pages normally.
+   Off for anyone with Reduce Motion turned on.
+   ========================================================================== */
+
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+
+  /* Side nav: same on most pages, so it stays put instead of sliding
+     (it still fades out when you open the Draft Board, which has no nav) */
+  .sidenav { view-transition-name: sidenav; }
+  ::view-transition-group(sidenav) { animation: none; }
+
+  /* Rest of the page: the old and new pages cross-fade at the same time (no
+     blank flash in between) and the new one drifts up a little, eased out */
+  ::view-transition-old(root) { animation: pt-out 0.3s ease both; }
+  ::view-transition-new(root) { animation: pt-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+  /* Browsers without page transitions: the new page still eases in */
+  @supports not (view-transition-name: none) {
+    main { animation: pt-in 0.42s cubic-bezier(0.22, 1, 0.36, 1) both; }
+  }
+}
+
+/* Pop-ups closing (js/dialog-motion.js adds .is-closing just before a
+   dialog closes): the reverse of how they open, shrinking back to 95%
+   while fading out, with the dimmed background fading too. */
+dialog.is-closing[open] { animation: popup-out 0.2s cubic-bezier(0.4, 0, 1, 1) forwards; }
+dialog.is-closing::backdrop { animation: popup-fade-out 0.2s ease forwards; }
+
+@keyframes popup-out {
+  to { opacity: 0; transform: scale(0.95); }
+}
+
+@keyframes popup-fade-out {
+  to { opacity: 0; }
+}
+
+@keyframes pt-out {
+  to { opacity: 0; }
+}
+
+@keyframes pt-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}

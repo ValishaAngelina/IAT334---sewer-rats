@@ -567,6 +567,8 @@ dialog:where(:not(.photo-picker)) button {
   width: min(560px, calc(100vw - 32px));
 }
 
+.camera-dialog[open] { animation: finish-pop 240ms cubic-bezier(0.16, 1, 0.3, 1); }
+
 .camera-dialog video {
   display: block;
   width: 100%;
@@ -1397,7 +1399,7 @@ body.is-dragging-item * {
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  animation: finish-pop 260ms cubic-bezier(0.3, 1.5, 0.55, 1);
+  animation: finish-pop 240ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .finish-dialog:focus {
@@ -1458,11 +1460,17 @@ body.is-dragging-item * {
   height: 32px;
 }
 
+/* Pop-up zoom (same as the app's other pop-ups): grows from 95% to full
+   size while fading in. Also used by the camera dialog. */
 @keyframes finish-pop {
-  from {
-    opacity: 0;
-    transform: scale(0.92);
-  }
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* Same zoom for panels that open from a button */
+@keyframes panel-pop {
+  from { opacity: 0; transform: scale(0.95); }
+  to   { opacity: 1; transform: none; }
 }
 
 @keyframes finish-fade {
@@ -1609,6 +1617,13 @@ body.is-dragging-item * {
 }
 
 .tutorials-panel[hidden] { display: none; }
+
+/* Zooms open out of the Tutorials button */
+.tutorials-panel:not([hidden]) { animation: panel-pop 200ms cubic-bezier(0.16, 1, 0.3, 1); transform-origin: bottom left; }
+
+@media (prefers-reduced-motion: reduce) {
+  .finish-dialog[open], .camera-dialog[open], .tutorials-panel:not([hidden]) { animation: none; }
+}
 
 .tutorials-head {
   display: flex;

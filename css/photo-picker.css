@@ -31,8 +31,9 @@
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
 
+/* Opens like a zoom: grows from 95% to full size while fading in, no bounce */
 @keyframes pp-in {
-  from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+  from { opacity: 0; transform: scale(0.95); }
   to   { opacity: 1; transform: none; }
 }
 @keyframes pp-fade { from { opacity: 0; } to { opacity: 1; } }
@@ -52,7 +53,7 @@
   overflow: hidden;
 }
 
-.photo-picker[open] { display: flex; gap: 20px; animation: pp-in 0.22s cubic-bezier(0.22, 0.61, 0.36, 1); }
+.photo-picker[open] { display: flex; gap: 20px; animation: pp-in 0.24s cubic-bezier(0.16, 1, 0.3, 1); }
 
 /* Light dim: over the New Post pop-up the page is already dimmed */
 .photo-picker::backdrop { background: rgba(0, 0, 0, 0.25); animation: pp-fade 0.22s ease; }
