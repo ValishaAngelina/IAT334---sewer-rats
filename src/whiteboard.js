@@ -46,10 +46,21 @@ const eraserRadius = () => ERASER_RADII[eraserSize];
 
 // Items added from the Buttons / Fabric swatches popups, at their Figma sizes.
 // Placed items are image objects whose assetId is the key below.
+// `cover`: the photo is centre-cropped to the w × h shape (like CSS object-fit: cover).
 const STAMPS = {
-  button: { src: 'assets/stamp-button.svg', w: 30, h: 30 }, // as in the toolbar popup
+  button: { src: 'assets/stamp-button.svg', w: 30, h: 30 }, // old grey button, kept for boards that already have it
+  // Sewing buttons (Figma 2614:22379, 22377, 22388, 22376, 22382), same size as the old button
+  'button-pink': { src: 'assets/buttons/button-pink.png', w: 30, h: 30, cover: true },
+  'button-black': { src: 'assets/buttons/button-black.png', w: 30, h: 30, cover: true },
+  'button-blue': { src: 'assets/buttons/button-blue.png', w: 30, h: 30, cover: true },
+  'button-green': { src: 'assets/buttons/button-green.png', w: 30, h: 30, cover: true },
+  'button-white': { src: 'assets/buttons/button-white.png', w: 30, h: 30, cover: true },
   'fabric-herringbone': { src: 'assets/fabric-herringbone.png', w: 259.412, h: 389.495 },
   'fabric-pink': { src: 'assets/fabric-pink.png', w: 325.534, h: 311.528 },
+  // More swatches (Figma 2614:22396 denim, 2614:22393 cream, 2614:22391 rust)
+  'fabric-denim': { src: 'assets/fabric-denim.png', w: 259.412, h: 389.495 },
+  'fabric-cream': { src: 'assets/fabric-cream.png', w: 325.534, h: 311.528 },
+  'fabric-rust': { src: 'assets/fabric-rust.png', w: 325.534, h: 311.528 },
 };
 
 // Sticky note (Figma "Sticky Note": 264×264, radius 4, Delight Light 18 / tracking 0.36,
@@ -128,12 +139,33 @@ let nextAssetId = 1;
 
 // Stamp artwork is loaded up front and shared by every placed stamp
 // (placed stamps are image objects whose assetId is the stamp key).
-Object.entries(STAMPS).forEach(([key, { src }]) => {
+Object.entries(STAMPS).forEach(([key, spec]) => {
   const img = new Image();
-  img.onload = () => render();
-  img.src = src;
-  imageAssets.set(key, img);
+  img.onload = () => {
+    // Cropped (and shrunk, so big photos stay quick to draw) once, when it loads
+    if (spec.cover) imageAssets.set(key, coverCrop(img, spec.w / spec.h));
+    render();
+  };
+  img.src = spec.src;
+  if (!spec.cover) imageAssets.set(key, img);
 });
+
+/** The middle of `img` cut to the given width / height ratio, at most 240px wide. */
+function coverCrop(img, aspect) {
+  const nw = img.naturalWidth;
+  const nh = img.naturalHeight;
+  let sw = nw;
+  let sh = nh;
+  if (nw / nh > aspect) sw = nh * aspect;
+  else sh = nw / aspect;
+  const c = document.createElement('canvas');
+  c.width = Math.round(Math.min(sw, 240));
+  c.height = Math.round(c.width / aspect);
+  const g = c.getContext('2d');
+  g.imageSmoothingQuality = 'high';
+  g.drawImage(img, (nw - sw) / 2, (nh - sh) / 2, sw, sh, 0, 0, c.width, c.height);
+  return c;
+}
 
 let editingNoteId = null; // sticky note whose text is open in the editor
 let editingCardField = null; // { id, field } of the keycard field being edited

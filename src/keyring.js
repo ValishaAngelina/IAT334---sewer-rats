@@ -2,12 +2,12 @@
 /*
  * Keyring page
  * ------------
- * 1. Deck: a centre-focus carousel of keycards (click / drag a side card or use â† â†’ to
+ * 1. Deck: a centre-focus carousel of keycards (click / drag a side card or use ← → to
  *    focus it). The focused card is editable: image, title, date, caption, reaction.
- * 2. Publish â†’ Cover: decorate the keyring. Click the cover tag or the charm to select
+ * 2. Publish → Cover: decorate the keyring. Click the cover tag or the charm to select
  *    it, then draw on it (pencil / eraser, size, colour), add a photo, or hang
  *    accessories (ribbons, tassel, petals, bow) from the ring.
- * 3. Publish â†’ Complete: the finished keyring tilts over, "card deck complete!".
+ * 3. Publish → Complete: the finished keyring tilts over, "card deck complete!".
  */
 
 const ASSET = 'assets/keyring';
@@ -15,7 +15,7 @@ const stage = document.querySelector('#kr-stage');
 const view = () => stage.dataset.view;
 
 // ---------------------------------------------------------------------------
-// Responsive layout. The design is a 1366Ã—1024 artboard: it's scaled to fit,
+// Responsive layout. The design is a 1366×1024 artboard: it's scaled to fit,
 // then the stage is stretched to the window's shape so the side nav sits on the
 // left edge and the main area (everything right of it) fills the rest. The main
 // area also widens when the side nav collapses.
@@ -45,7 +45,7 @@ function layoutStage() {
   stage.style.setProperty('--nav-w', `${layout.navW}px`);
   // The keyring (and the finished title) stay centred in the main area.
   stage.style.setProperty('--scene-shift', `${mainCentre() - DESIGN_MAIN_CENTRE}px`);
-  // The photo picker is outside the stage; give it a similar scale (it's 808Ã—712).
+  // The photo picker is outside the stage; give it a similar scale (it's 808×712).
   photoModal.style.setProperty('--s', String(Math.min(1, s * 1.15, (window.innerHeight - 24) / 712)));
 }
 
@@ -55,7 +55,7 @@ new MutationObserver(layoutStage).observe(sideNav, { attributes: true, attribute
 window.addEventListener('resize', layoutStage);
 
 // ---------------------------------------------------------------------------
-// Views: deck (card view) â†’ Complete Deck â†’ cover (decorate) â†’ Complete Keyring â†’ complete
+// Views: deck (card view) → Complete Deck → cover (decorate) → Complete Keyring → complete
 // ---------------------------------------------------------------------------
 
 const title = document.querySelector('#kr-title');
@@ -84,7 +84,7 @@ title.addEventListener('keydown', (event) => {
   }
 });
 
-// â€¹ goes back a step: card view â†’ the whiteboard (draft), cover â†’ cards, finished â†’ cover.
+// ‹ goes back a step: card view → the whiteboard (draft), cover → cards, finished → cover.
 document.querySelector('#kr-back').addEventListener('click', () => {
   // Someone else's keyring: back to wherever you opened it from (their post)
   if (krOwnerId) { if (window.history.length > 1) window.history.back(); else window.location.href = 'index.html'; return; }
@@ -94,7 +94,7 @@ document.querySelector('#kr-back').addEventListener('click', () => {
 
 // ---------------------------------------------------------------------------
 // Card view: a row of keycards. Scroll through them (drag, wheel / trackpad,
-// â† â†’); click one to select it, which grows it and makes it editable.
+// ← →); click one to select it, which grows it and makes it editable.
 // ---------------------------------------------------------------------------
 
 const today = () =>
@@ -113,14 +113,14 @@ const EXAMPLE_DECK = [
   {
     title: 'Plan the design',
     date: 'October 4, 2026',
-    caption: ['Drew a simple fish shape and picked', 'out some fabrics. Iâ€™m still figuring out', 'which colours look good together.'],
+    caption: ['Drew a simple fish shape and picked', 'out some fabrics. I’m still figuring out', 'which colours look good together.'],
     image: `${ASSET}/photo-plan.png`,
     reaction: 'frustrated',
   },
   {
     title: 'Cut the pieces',
     date: 'October 5, 2026',
-    caption: ['Cut out the fishâ€™s body, tail, and fins.', 'The smaller pieces were a bit tricky,', 'so I took my time. Itâ€™s iffy right now.'],
+    caption: ['Cut out the fish’s body, tail, and fins.', 'The smaller pieces were a bit tricky,', 'so I took my time. It’s iffy right now.'],
     image: `${ASSET}/photo-cut.png`,
     reaction: 'unsure',
   },
@@ -134,7 +134,7 @@ const EXAMPLE_DECK = [
   {
     title: 'Stitch it on',
     date: 'October 6, 2026',
-    caption: ['Started sewing the fish onto my', 'shirt! My stitches arenâ€™t very even', 'yet, but Iâ€™m getting better with it'],
+    caption: ['Started sewing the fish onto my', 'shirt! My stitches aren’t very even', 'yet, but I’m getting better with it'],
     image: `${ASSET}/photo-stitch.png`,
     reaction: 'happy',
   },
@@ -153,7 +153,7 @@ const cards = [
   ...EXAMPLE_DECK.map((c) => ({ ...c, caption: [...c.caption] })),
 ];
 
-// Keycard (Figma "Card" 1260:3767) is 346Ã—642. In the row it's 0.712Ã—; selected, 0.853Ã—.
+// Keycard (Figma "Card" 1260:3767) is 346×642. In the row it's 0.712×; selected, 0.853×.
 const CARD_W = 346;
 const ROW_SCALE = 0.7118;
 const SELECTED_SCALE = 0.8526;
@@ -215,7 +215,7 @@ function cardElement(card, index) {
       card.caption[i] = input.value;
     });
   });
-  // Enter moves down the card like lines on paper: title â†’ date â†’ caption lines.
+  // Enter moves down the card like lines on paper: title → date → caption lines.
   const order = [titleInput, dateInput, ...captions];
   order.forEach((input, i) => {
     input.addEventListener('keydown', (event) => {
@@ -302,7 +302,7 @@ deck.addEventListener('click', (event) => {
 // inside a card, that card handles it; otherwise it can start a drag.
 const emptyCard = () => ({ title: '', date: today(), caption: ['', '', ''], image: null, reaction: 'blank' });
 
-// â‹® menu: add / change / remove the image, duplicate, delete (as on the whiteboard keycard)
+// ⋮ menu: add / change / remove the image, duplicate, delete (as on the whiteboard keycard)
 const cardMenu = document.querySelector('#kr-card-menu');
 let menuTarget = null;
 
@@ -935,7 +935,7 @@ Object.entries(parts).forEach(([name, el]) => {
   canvas.addEventListener('pointercancel', end);
 });
 
-/** Is the pointer over the charm's photo slot (153Ã—129 at 38, 65 in the charm's art)? */
+/** Is the pointer over the charm's photo slot (153×129 at 38, 65 in the charm's art)? */
 function inCharmSlot(event) {
   return event.offsetX >= 38 && event.offsetX <= 191 && event.offsetY >= 65 && event.offsetY <= 194;
 }
@@ -974,7 +974,7 @@ function setTool(tool) {
 toolButtons.forEach((b) => b.addEventListener('click', () => setTool(b.dataset.tool)));
 setTool('pencil');
 
-// Image: onto the selected part (the charm if nothing is selected â€” it has the "Image" slot).
+// Image: onto the selected part (the charm if nothing is selected — it has the "Image" slot).
 document.querySelector('#tool-image').addEventListener('click', () => {
   openPicker({ kind: 'part', part: selected || 'charm' });
 });
@@ -1007,7 +1007,7 @@ setRadio(swatches, swatches.find((b) => b.dataset.color === brush.color));
 // ---------------------------------------------------------------------------
 // Accessories (knick-knacks): ribbons / tassel / petals / bow, hung through the
 // tags' hole. Click one to select it: drag to move, round handle to rotate
-// (Shift snaps to 15Â°), corners to resize, the tiny x (or Delete) to remove.
+// (Shift snaps to 15°), corners to resize, the tiny x (or Delete) to remove.
 // ---------------------------------------------------------------------------
 
 const accessoryButton = document.querySelector('#tool-accessories');
@@ -1356,7 +1356,9 @@ if (madeKeyring) {
 // in js/data.js). A keyring with no draft board starts with one empty card;
 // the examples without one keep the sample deck.
 const savedDeck = Boards.keyring(krId)?.deck;
-let startDeck = savedDeck || (krDraft ? deckFromDraft(krDraft) : madeKeyring ? null : []);
+// No draft board (plain keyring.html): keep the starting deck above, the empty
+// card to fill in followed by the example deck.
+let startDeck = savedDeck || (krDraft ? deckFromDraft(krDraft) : null);
 // An example keyring (yours or someone else's) without a saved deck: its draft
 // board's cards first, then the example deck up to its card count (data.js).
 if (!savedDeck && isExampleKeyring) {
