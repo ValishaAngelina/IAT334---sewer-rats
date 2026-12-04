@@ -100,9 +100,16 @@ document.querySelector('#kr-back').addEventListener('click', () => {
 const today = () =>
   new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
 
-// Card 1 is the empty card to fill in; the rest are the example deck.
-const cards = [
-  { title: '', date: '', caption: ['', '', ''], image: null, reaction: 'blank' },
+// The example deck (Figma "Deck Carousel / Center focus" 1371:33387): a patch
+// project told step by step. Example keyrings fill their deck up with these.
+const EXAMPLE_DECK = [
+  {
+    title: 'Gather materials',
+    date: 'October 4, 2026',
+    caption: ['Gathered some fabric scraps and etc', 'and needle for this project. I’m trying', 'to make a little patch for an old shirt.'],
+    image: `${ASSET}/photo-gather.png`,
+    reaction: 'unsure',
+  },
   {
     title: 'Plan the design',
     date: 'October 4, 2026',
@@ -132,12 +139,18 @@ const cards = [
     reaction: 'happy',
   },
   {
-    title: 'Patchwork',
-    date: 'October 16, 2026',
+    title: 'Finished patch',
+    date: 'October 8, 2026',
     caption: ['Very happy with how this patchwork', 'turned out! I blended a ton of extra', 'fabric I had, what a cute lil guy :)'],
-    image: `${ASSET}/library-fish-shirt.png`,
+    image: `${ASSET}/photo-finished.png`,
     reaction: 'happy',
   },
+];
+
+// Card 1 is the empty card to fill in; the rest are the example deck.
+const cards = [
+  { title: '', date: '', caption: ['', '', ''], image: null, reaction: 'blank' },
+  ...EXAMPLE_DECK.map((c) => ({ ...c, caption: [...c.caption] })),
 ];
 
 // Keycard (Figma "Card" 1260:3767) is 346Ã—642. In the row it's 0.712Ã—; selected, 0.853Ã—.
@@ -1343,7 +1356,17 @@ if (madeKeyring) {
 // in js/data.js). A keyring with no draft board starts with one empty card;
 // the examples without one keep the sample deck.
 const savedDeck = Boards.keyring(krId)?.deck;
-const startDeck = savedDeck || (krDraft ? deckFromDraft(krDraft) : madeKeyring ? null : []);
+let startDeck = savedDeck || (krDraft ? deckFromDraft(krDraft) : madeKeyring ? null : []);
+// An example keyring (yours or someone else's) without a saved deck: its draft
+// board's cards first, then the example deck up to its card count (data.js).
+if (!savedDeck && isExampleKeyring) {
+  const target = Math.max(getKeyring(krId)?.cards || 0, EXAMPLE_DECK.length);
+  startDeck = [...(startDeck || [])];
+  for (const card of EXAMPLE_DECK) {
+    if (startDeck.length >= target) break;
+    startDeck.push(card);
+  }
+}
 if (startDeck) {
   const fresh = startDeck.map((c) => ({ ...c, caption: [...c.caption] }));
   cards.splice(0, cards.length, ...(fresh.length ? fresh : [emptyCard()]));
