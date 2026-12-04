@@ -604,6 +604,8 @@ const Store = (() => {
   state.following = state.following || [];
   state.userPosts = state.userPosts || [];
   state.recentSearches = state.recentSearches || [];
+  state.postEdits = state.postEdits || {};     // { postId: { projectTitle, body } } for your own posts
+  state.deletedPosts = state.deletedPosts || [];
 
   const MAX_RECENT = 6;
 
@@ -650,6 +652,15 @@ const Store = (() => {
       try { localStorage.setItem(KEY, JSON.stringify(state)); return true; }
       catch (e) { state.userPosts.shift(); return false; }
     },
+    /** Edits to your own posts (title, project title, description), from the post page's ... menu. */
+    postEdit: (id) => state.postEdits[id] || null,
+    editPost(id, changes) { state.postEdits[id] = { ...state.postEdits[id], ...changes }; save(); },
+    isDeleted: (id) => state.deletedPosts.includes(id),
+    deletePost(id) {
+      if (!state.deletedPosts.includes(id)) state.deletedPosts.push(id);
+      state.userPosts = state.userPosts.filter((p) => p.id !== id);
+      save();
+    },
     commentsFor: (postId) => (state.newComments[postId] || []).slice(),
     addComment(postId, comment) {
       (state.newComments[postId] = state.newComments[postId] || []).push(comment);
@@ -669,6 +680,12 @@ function hydrateUserPost(p) {
 
 // Posts you made show up everywhere: Explore, My Posts, the post page.
 Store.userPosts().forEach((p) => POSTS.unshift(hydrateUserPost(p)));
+// ...with any edits applied, and deleted ones gone
+for (let i = POSTS.length - 1; i >= 0; i--) {
+  if (Store.isDeleted(POSTS[i].id)) { POSTS.splice(i, 1); continue; }
+  const edit = Store.postEdit(POSTS[i].id);
+  if (edit) Object.assign(POSTS[i], edit);
+}
 
 const getPost = (id) => POSTS.find((p) => p.id === id);
 const getUser = (id) => USERS[id] || { name: id, handle: "@" + id, avatar: IMG + "avatar-strawberry.jpg", banner: "#8bbdff" };

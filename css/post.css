@@ -35,13 +35,13 @@
 
 .post__author {
   display: flex;
-  align-items: flex-end;
+  align-items: center; /* name and date centred on the avatar */
   gap: 12px;
 }
 
 .post__author-name {
   display: flex;
-  align-items: flex-end;
+  align-items: center; /* name and date centred on the avatar */
   gap: 8px;
   color: var(--text-primary);
 }
@@ -314,3 +314,88 @@
 .pill-btn--primary:not(:disabled):hover { background: var(--blue); filter: brightness(0.95); }
 .gallery__dot:not(.is-active):hover::before { background: var(--text-tertiary); }
 .post__author-name:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* ---------- Your own post: ... button (top right) + edit / delete menu ---------- */
+
+.post-options {
+  position: absolute;
+  top: 24px;
+  right: 16px;
+  z-index: 5;
+}
+
+.post-options__btn {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-2);
+}
+
+.post-options__btn img { width: 32px; height: 32px; }
+.post-options__btn[hidden] { display: none; }
+.post-options__btn:hover,
+.post-options__btn[aria-expanded="true"] { background: rgba(0, 0, 0, 0.05); }
+
+.post-options__menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 180px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+  animation: menu-pop 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: top right;
+}
+
+.post-options__menu[hidden] { display: none; }
+
+.post-options__menu li {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-2);
+  color: var(--text-muted);
+  cursor: pointer;
+  outline: none;
+}
+
+.post-options__menu li:hover,
+.post-options__menu li:focus-visible { background: var(--bg); color: var(--text-primary); }
+.post-options__menu .post-options__danger { color: #d93025; }
+.post-options__menu .post-options__danger:hover,
+.post-options__menu .post-options__danger:focus-visible { background: #fdecea; color: #d93025; }
+
+@media (prefers-reduced-motion: reduce) { .post-options__menu { animation: none; } }
+
+/* Leave room so a long title never runs under the ... button */
+.post:has(.post-options) .post__meta { padding-right: 52px; }
+
+/* Edit mode: title and description become fields in place */
+.post-edit__title,
+.post-edit__body {
+  width: 100%;
+  padding: 8px 16px;
+  border: 1px solid var(--text-muted);
+  border-radius: var(--radius-2);
+  background: #fff;
+  font-family: inherit;
+  color: var(--text-primary);
+}
+
+.post-edit__title { flex: 1; min-width: 0; }
+.post-edit__body { color: var(--text-secondary); resize: none; overflow: hidden; min-height: 96px; }
+.post-edit__title:focus,
+.post-edit__body:focus { outline: 2px solid var(--blue); outline-offset: -1px; border-color: transparent; }
+.post__title-row:has(.post-edit__title) { align-items: center; }
+
+/* Comment names are links: hovering the name or the profile picture underlines the name */
+.comment__who:hover,
+.comment__head:has(.comment__who-link:hover) .comment__who { text-decoration: underline; text-underline-offset: 3px; }

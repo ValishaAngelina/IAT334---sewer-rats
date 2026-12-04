@@ -14,7 +14,7 @@ function renderSidenav() {
   // Someone else's profile isn't one of the nav's pages: nothing highlighted
   const otherUser = new URLSearchParams(location.search).get("user");
   const onOtherProfile = /profile(\.html)?$/.test(location.pathname) && otherUser && otherUser !== CURRENT_USER.id;
-  const active = onOtherProfile ? "" : el.dataset.active;
+  const active = onOtherProfile ? "" : el.dataset.active === "from" ? navFromBack() : el.dataset.active;
   const item = (key, href, icon, label) => `
     <a class="nav-item t-subheader ${active === key ? "is-active" : ""}" href="${href}" ${active === key ? 'aria-current="page"' : ""}>
       <img src="${ICON + icon}" alt="" />
@@ -83,6 +83,22 @@ function rememberPage() {
 /** Where a back button should go: the last remembered list page, else `fallback`. */
 function backTarget(fallback) {
   try { return sessionStorage.getItem(BACK_KEY) || fallback; } catch (e) { return fallback; }
+}
+
+/** data-active="from" (the post page): highlight the nav page the post was
+    opened from. Explore -> Explore, your profile (My Posts, Favourites) ->
+    Profile, someone else's profile -> nothing (like that profile page).
+    Opened directly: Profile for your own post, else Explore. */
+function navFromBack() {
+  let from = "";
+  try { from = sessionStorage.getItem(BACK_KEY) || ""; } catch (e) {}
+  if (/^explore/.test(from)) return "explore";
+  if (/^profile/.test(from)) {
+    const user = new URLSearchParams(from.split("?")[1] || "").get("user");
+    return !user || user === CURRENT_USER.id ? "profile" : "";
+  }
+  const post = typeof getPost === "function" && getPost(new URLSearchParams(location.search).get("id"));
+  return post && post.author === CURRENT_USER.id ? "profile" : "explore";
 }
 
 /* ---------- Toggle icons (like / save / flag) ----------

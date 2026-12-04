@@ -115,7 +115,19 @@
     return thread;
   }
 
+  const isMine = post.author === CURRENT_USER.id;
+
   root.innerHTML = `
+    ${isMine ? `
+    <div class="post-options">
+      <button class="post-options__btn" type="button" id="post-options-btn" aria-label="Post options" aria-haspopup="menu" aria-expanded="false">
+        <img src="assets/card-ellipsis.svg" alt="" />
+      </button>
+      <ul class="post-options__menu t-subheader" id="post-options-menu" role="menu" hidden>
+        <li role="menuitem" tabindex="-1" data-option="edit">Edit post</li>
+        <li role="menuitem" tabindex="-1" data-option="delete" class="post-options__danger">Delete post</li>
+      </ul>
+    </div>` : ""}
     <div class="post__top">
       <div class="post__intro">
         <div class="post__meta">
@@ -418,6 +430,98 @@
     anchor.style.position = "relative";
     anchor.appendChild(tip);
     setTimeout(() => tip.remove(), 1400);
+  }
+
+  /* ---------- Your own post: ... menu (edit / delete) ----------
+     Edit turns the title and description into fields in place, with
+     Cancel / Save underneath. Changes are saved in this browser (Store). */
+
+  if (isMine) {
+    const optBtn = document.getElementById("post-options-btn");
+    const optMenu = document.getElementById("post-options-menu");
+    const items = [...optMenu.querySelectorAll("li")];
+
+    const setMenu = (open) => {
+      optMenu.hidden = !open;
+      optBtn.setAttribute("aria-expanded", String(open));
+      if (open) items[0].focus();
+    };
+    optBtn.addEventListener("click", () => setMenu(optMenu.hidden));
+    document.addEventListener("pointerdown", (e) => {
+      if (!optMenu.hidden && !optMenu.contains(e.target) && !optBtn.contains(e.target)) setMenu(false);
+    }, true);
+    optMenu.addEventListener("keydown", (e) => {
+      const i = items.indexOf(document.activeElement);
+      if (e.key === "Escape") { setMenu(false); optBtn.focus(); }
+      else if (e.key === "ArrowDown" || e.key === "ArrowUp") {
+        e.preventDefault();
+        items[(i + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length].focus();
+      } else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); document.activeElement.click(); }
+    });
+    optMenu.addEventListener("click", (e) => {
+      const li = e.target.closest("li[data-option]");
+      if (!li) return;
+      setMenu(false);
+      if (li.dataset.option === "edit") startEdit();
+      else if (confirm("Delete this post? This can't be undone.")) {
+        Store.deletePost(post.id);
+        location.href = backTarget(ROUTES.profile);
+      }
+    });
+
+    function startEdit() {
+      if (root.querySelector(".post-edit")) return;
+      const titleEl = root.querySelector(".post__title-row h2");
+      const bodyEl = root.querySelector(".post__body");
+      const titleInput = document.createElement("input");
+      titleInput.className = "post-edit__title t-label";
+      titleInput.value = post.projectTitle;
+      titleInput.maxLength = 80;
+      titleInput.setAttribute("aria-label", "Project title");
+      const bodyInput = document.createElement("textarea");
+      bodyInput.className = "post-edit__body t-primary";
+      bodyInput.value = post.body;
+      bodyInput.maxLength = 2000;
+      bodyInput.setAttribute("aria-label", "Description");
+      const actions = document.createElement("div");
+      actions.className = "post-edit comment-form__actions";
+      actions.innerHTML = `
+        <button class="pill-btn t-subheader" type="button" data-cancel>Cancel</button>
+        <button class="pill-btn pill-btn--primary t-subheader" type="button" data-save>Save</button>`;
+
+      titleEl.replaceWith(titleInput);
+      bodyEl.replaceWith(bodyInput);
+      bodyInput.after(actions);
+      optBtn.hidden = true;
+      const fit = () => { bodyInput.style.height = "auto"; bodyInput.style.height = bodyInput.scrollHeight + "px"; };
+      fit();
+      bodyInput.addEventListener("input", fit);
+      const save = actions.querySelector("[data-save]");
+      const check = () => { save.disabled = !titleInput.value.trim() || !bodyInput.value.trim(); };
+      titleInput.addEventListener("input", check);
+      bodyInput.addEventListener("input", check);
+      titleInput.focus();
+
+      const finish = () => {
+        titleEl.textContent = post.projectTitle;
+        bodyEl.textContent = post.body;
+        titleInput.replaceWith(titleEl);
+        bodyInput.replaceWith(bodyEl);
+        actions.remove();
+        optBtn.hidden = false;
+        optBtn.focus();
+      };
+      actions.querySelector("[data-cancel]").addEventListener("click", finish);
+      save.addEventListener("click", () => {
+        const changes = { projectTitle: titleInput.value.trim(), body: bodyInput.value.trim() };
+        // Posts made in the app use the project title as the feed title too
+        if (post.title === post.projectTitle) changes.title = changes.projectTitle;
+        Store.editPost(post.id, changes);
+        Object.assign(post, changes);
+        document.title = `${post.projectTitle}: Forum`;
+        finish();
+      });
+    }
   }
 
   /* ---------- Comments ---------- */
