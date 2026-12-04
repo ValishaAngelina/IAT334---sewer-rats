@@ -149,6 +149,7 @@ function smallIconSet(post) {
   const liked = Store.isLiked(post.id);
   const fav = Store.isFavourite(post.id);
   const keyringHref = postKeyringHref(post); // tag icon: this project's keyring (none: no icon)
+  const draft = getDraft(post.draft);        // draft board icon: this project's board (none: no icon)
   return `
     <div class="icon-set icon-set--sm">
       <button class="icon-btn ${liked ? "is-on" : ""}" type="button" data-action="like" aria-pressed="${liked}" aria-label="Like">
@@ -164,6 +165,11 @@ function smallIconSet(post) {
       ${keyringHref ? `
       <a class="icon-btn icon-link" href="${keyringHref}" aria-label="Open the keyring for this project" title="Keyring">
         <img src="${ICON}tag-sm.svg" alt="" />
+      </a>` : ""}
+      ${draft ? `
+      <a class="icon-btn icon-link icon-moodboard icon-moodboard--sm" href="${ROUTES.draft(draft.id)}" title="Draft board: ${escapeHTML(draft.title)}"
+        aria-label="Open the draft board for this project: ${escapeHTML(draft.title)}">
+        <img src="${ICON}moodboard.svg" alt="" />
       </a>` : ""}
       <button class="icon-btn ${Store.isFlagged(post.id) ? "is-on" : ""}" type="button" data-action="flag" aria-label="Report" aria-pressed="${Store.isFlagged(post.id)}">
         ${toggleIcon("flag-sm", Store.isFlagged(post.id))}

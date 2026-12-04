@@ -115,8 +115,14 @@ title.addEventListener('keydown', (event) => {
 document.querySelector('#kr-back').addEventListener('click', () => {
   // Looking through the keycards: back to the keyring
   if (browsingCards && view() === 'deck') { setView('complete'); return; }
-  // Someone else's keyring: back to wherever you opened it from (their post)
-  if (krOwnerId) { if (window.history.length > 1) window.history.back(); else window.location.href = 'index.html'; return; }
+  // Opened from a post (keyring icon), or someone else's keyring: straight back
+  // to where you came from (that post / the feed), not into the edit views
+  const fromPost = new URLSearchParams(location.search).get('from');
+  if (fromPost || krOwnerId) {
+    if (window.history.length > 1) window.history.back();
+    else window.location.href = fromPost ? ROUTES.post(fromPost) : 'index.html';
+    return;
+  }
   if (view() === 'deck') window.location.href = draftHref(); // this keyring's draft board (see the end)
   else setView(view() === 'cover' ? 'deck' : 'cover');
 });
@@ -1461,5 +1467,6 @@ function saveMadeKeyring() {
   if (!Boards.saveKeyring(rec)) {
     Boards.saveKeyring({ ...rec, deck: rec.deck.map((c) => ({ ...c, image: c.image && c.image.length > 300000 ? null : c.image })) });
   }
-  window.history.replaceState(null, '', `?id=${encodeURIComponent(krId)}`);
+  const from = krParams.get('from'); // keep "opened from a post" so ‹ still goes back to it
+  window.history.replaceState(null, '', `?id=${encodeURIComponent(krId)}${from ? `&from=${encodeURIComponent(from)}` : ''}`);
 }

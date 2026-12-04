@@ -1,14 +1,17 @@
 /* ==========================================================================
    Delight, the design font (files in assets/font/delight).
    Loaded on every page. Browsers only download the weights a page uses.
+   The everyday weights (300-600) are preloaded in each page's <head>, so they
+   arrive with the page, and font-display: block shows the text in Delight
+   straight away instead of flashing a fallback font first.
    ========================================================================== */
 
-@font-face { font-family: "Delight"; font-weight: 100; font-style: normal; font-display: swap; src: url("../assets/font/delight/delight-thin.otf") format("opentype"); }
-@font-face { font-family: "Delight"; font-weight: 200; font-style: normal; font-display: swap; src: url("../assets/font/delight/delight-extralight.otf") format("opentype"); }
-@font-face { font-family: "Delight"; font-weight: 300; font-style: normal; font-display: swap; src: url("../assets/font/delight/delight-light.otf") format("opentype"); }
-@font-face { font-family: "Delight"; font-weight: 400; font-style: normal; font-display: swap; src: url("../assets/font/delight/delight-regular.otf") format("opentype"); }
-@font-face { font-family: "Delight"; font-weight: 500; font-style: normal; font-display: swap; src: url("../assets/font/delight/delight-medium.otf") format("opentype"); }
-@font-face { font-family: "Delight"; font-weight: 600; font-style: normal; font-display: swap; src: url("../assets/font/delight/delight-semibold.otf") format("opentype"); }
-@font-face { font-family: "Delight"; font-weight: 700; font-style: normal; font-display: swap; src: url("../assets/font/delight/delight-bold.otf") format("opentype"); }
-@font-face { font-family: "Delight"; font-weight: 800; font-style: normal; font-display: swap; src: url("../assets/font/delight/delight-extrabold.otf") format("opentype"); }
-@font-face { font-family: "Delight"; font-weight: 900; font-style: normal; font-display: swap; src: url("../assets/font/delight/delight-black.otf") format("opentype"); }
+@font-face { font-family: "Delight"; font-weight: 100; font-style: normal; font-display: block; src: url("../assets/font/delight/delight-thin.otf") format("opentype"); }
+@font-face { font-family: "Delight"; font-weight: 200; font-style: normal; font-display: block; src: url("../assets/font/delight/delight-extralight.otf") format("opentype"); }
+@font-face { font-family: "Delight"; font-weight: 300; font-style: normal; font-display: block; src: url("../assets/font/delight/delight-light.otf") format("opentype"); }
+@font-face { font-family: "Delight"; font-weight: 400; font-style: normal; font-display: block; src: url("../assets/font/delight/delight-regular.otf") format("opentype"); }
+@font-face { font-family: "Delight"; font-weight: 500; font-style: normal; font-display: block; src: url("../assets/font/delight/delight-medium.otf") format("opentype"); }
+@font-face { font-family: "Delight"; font-weight: 600; font-style: normal; font-display: block; src: url("../assets/font/delight/delight-semibold.otf") format("opentype"); }
+@font-face { font-family: "Delight"; font-weight: 700; font-style: normal; font-display: block; src: url("../assets/font/delight/delight-bold.otf") format("opentype"); }
+@font-face { font-family: "Delight"; font-weight: 800; font-style: normal; font-display: block; src: url("../assets/font/delight/delight-extrabold.otf") format("opentype"); }
+@font-face { font-family: "Delight"; font-weight: 900; font-style: normal; font-display: block; src: url("../assets/font/delight/delight-black.otf") format("opentype"); }

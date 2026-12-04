@@ -57,6 +57,9 @@
     const liked = Store.isLiked(post.id);
     const fav = Store.isFavourite(post.id);
     const flagged = Store.isFlagged(post.id);
+    // Straight to this project's keyring / draft board, without opening the post
+    const keyringHref = postKeyringHref(post);
+    const draft = getDraft(post.draft);
     return `
       <div class="icon-set icon-set--lg">
         <button class="icon-btn ${liked ? "is-on" : ""}" type="button" data-action="like" aria-pressed="${liked}" aria-label="Like">
@@ -69,6 +72,15 @@
           aria-label="${fav ? "Remove from favourites" : "Save to favourites"}">
           ${toggleIcon("bookmark", fav)}<span>${saves(post)}</span>
         </button>
+        ${keyringHref ? `
+        <a class="icon-btn icon-link" href="${keyringHref}" title="Keyring" aria-label="Open the keyring for this project">
+          <img src="${ICON}tag.svg" alt="" />
+        </a>` : ""}
+        ${draft ? `
+        <a class="icon-moodboard icon-link" href="${ROUTES.draft(draft.id)}" title="Draft board: ${escapeHTML(draft.title)}"
+          aria-label="Open the draft board for this project: ${escapeHTML(draft.title)}">
+          <img src="${ICON}moodboard.svg" alt="" />
+        </a>` : ""}
         <button class="icon-btn ${flagged ? "is-on" : ""}" type="button" data-action="flag" aria-pressed="${flagged}" aria-label="Report">
           ${toggleIcon("flag", flagged)}
         </button>

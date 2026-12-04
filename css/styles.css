@@ -38,8 +38,8 @@
   --radius: 12px;
   --radius-2: 8px;
 
-  /* "Delight" is the design font. If the team has the font files, add
-     @font-face rules for them; until then Figtree is the fallback. */
+  /* "Delight" is the design font (css/fonts.css, preloaded in each page).
+     The others only show if it ever fails to load. */
   --font: "Delight", "Figtree", system-ui, sans-serif;
 }
 
@@ -228,6 +228,10 @@ p, h1, h2, h3 { margin: 0; }
 }
 
 .icon-moodboard img { width: 24px !important; height: 20px !important; flex: none; }
+
+/* Draft board icon on post cards: sized to the small icon set (26px) */
+.icon-moodboard--sm { width: 26px; height: 26px; padding: 4px 2px; }
+.icon-moodboard--sm img { width: 22px !important; height: 18px !important; }
 
 /* Empty state */
 .empty {

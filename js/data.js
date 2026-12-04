@@ -81,6 +81,8 @@ const OTHER_DRAFTS = [
     notes: ["Try every stitch on one cotton scrap", "Label each row with the stitch number"] },
   { id: "draft-harry-gift", owner: "harrypark", private: true, title: "Birthday gift (secret)", time: "4 hrs", image: IMG + "ov-sewing-hands.webp",
     notes: ["Don't post this one yet!", "Wrap by Friday"] },
+  { id: "draft-patch-3", owner: "patchwork_pal", title: "Hexie quilt (EPP)", time: "40 hrs", image: IMG + "ov-quilt-hexagon.webp",
+    notes: ["Baste each hexie over a paper template", "Whip stitch with tiny bites so it doesn't show", "Pop the papers out once a hexie is surrounded"] },
   { id: "draft-mochi-2", owner: "mochistitches", title: "Lined tote bag", time: "3 hrs", image: IMG + "ov-bag-red.webp",
     notes: ["Interface the outer panels", "Leave a gap in the lining to turn it"] },
 ];
@@ -91,6 +93,7 @@ const OTHER_KEYRINGS = [
   { id: "keyring-san-1", owner: "sanakasio", title: "Boro-style patched jacket", cards: 7, time: "18 hrs", hue: 220 },
   { id: "keyring-san-2", owner: "sanakasio", private: true, title: "Sashiko coasters", cards: 3, time: "2 hrs", hue: 40 },
   { id: "keyring-mochi-2", owner: "mochistitches", draft: "draft-mochi-2", title: "Lined tote bag", cards: 4, time: "3 hrs", hue: 0 },
+  { id: "keyring-patch-3", owner: "patchwork_pal", draft: "draft-patch-3", title: "Hexie quilt (EPP)", cards: 5, time: "40 hrs", hue: 140 },
 ].map((k) => ({ image: IMG + "keyring.png", ...k }));
 
 /** Someone else's draft boards / keyrings that they've made public (shown on their profile). */
@@ -440,6 +443,7 @@ const POSTS = [
   /* ---- More posts (photos: Openverse, CC0 / public domain; see assets/images/CREDITS.md) ---- */
   {
     id: "post-patch-3", author: "patchwork_pal", title: "Hexagon quilt by hand (EPP)", cover: IMG + "ov-quilt-hexagon.webp",
+    draft: "draft-patch-3", keyring: "keyring-patch-3", // top of Explore: shows the draft board + keyring buttons straight away
     projectTitle: "Hexie Quilt", timeSpent: "40h spent", date: "December 1, 2026",
     body: "English paper piecing is slow but so satisfying. Every hexagon is basted over a paper template and whip stitched to its neighbours. This is about a third of the quilt top. Pop the papers out once a hexie is surrounded on all sides!",
     tags: [T.advanced], gallery: [IMG + "ov-quilt-hexagon.webp", IMG + "ov-quilt-diamond.webp", IMG + "ov-quilt-stars.webp", IMG + "cover-patchwork.jpg", IMG + "ov-sewing-notions.jpg", IMG + "ov-sewing-hands.webp", IMG + "cover-pincushion.jpg"],
@@ -795,8 +799,11 @@ function boardOwner(id) {
     null when there's nothing to open (no icon is shown). */
 function postKeyringHref(post) {
   const id = (getKeyring(post.keyring) && post.keyring) || (post.draft && keyringIdForDraft(post.draft));
-  if (id) return ROUTES.keyring(id);
-  if (post.draft && post.author === CURRENT_USER.id) return `keyring.html?draft=${encodeURIComponent(post.draft)}`;
+  // &from=: the keyring's back button returns to this post (or the list you
+  // opened it from) instead of stepping into the keyring's own edit views
+  const from = `&from=${encodeURIComponent(post.id)}`;
+  if (id) return ROUTES.keyring(id) + from;
+  if (post.draft && post.author === CURRENT_USER.id) return `keyring.html?draft=${encodeURIComponent(post.draft)}${from}`;
   return null;
 }
 

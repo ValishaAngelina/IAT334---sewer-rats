@@ -251,8 +251,13 @@ button {
   background: none;
 }
 
+/* Same hover / press tint as the forum post's back button (.back-btn in css/styles.css) */
 .kr-back:hover {
-  background: rgba(247, 247, 247, 0.8);
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.kr-back:active {
+  background: rgba(0, 0, 0, 0.09);
 }
 
 .kr-back img {
