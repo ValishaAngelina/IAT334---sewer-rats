@@ -1431,6 +1431,12 @@ if (!savedDeck && isExampleKeyring) {
     startDeck.push(card);
   }
 }
+// Your own new draft board with nothing on it yet (Keycard Gallery from the
+// whiteboard): a row like the design (Figma 2327:21651), an empty card to fill
+// in first, then the example deck as a sample.
+if (!savedDeck && !isExampleKeyring && krDraft && startDeck && !startDeck.length) {
+  startDeck = [emptyCard(), ...EXAMPLE_DECK];
+}
 if (startDeck) {
   const fresh = startDeck.map((c) => ({ ...c, caption: [...c.caption] }));
   cards.splice(0, cards.length, ...(fresh.length ? fresh : [emptyCard()]));
