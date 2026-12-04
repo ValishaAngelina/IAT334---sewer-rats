@@ -272,7 +272,7 @@ button {
   padding: 2px 4px;
   border-radius: 6px;
   color: var(--kr-text);
-  font-size: calc(18px / var(--s)); /* 18px on screen, like the buttons (the stage is scaled) */
+  font-size: calc(24px / var(--s)); /* 24px on screen at any window size (the stage is scaled) */
   font-weight: 500;
   letter-spacing: 0.48px;
   outline: none;
