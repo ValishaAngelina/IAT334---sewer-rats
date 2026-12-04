@@ -3,6 +3,8 @@
    Page-specific styles live in css/profile.css, css/post.css, etc.
    ========================================================================== */
 
+@import "sidenav.css";
+
 :root {
   /* Main UI */
   --bg: #e6ebee;               /* Main Ui/bg Color */
@@ -85,8 +87,7 @@ p, h1, h2, h3 { margin: 0; }
 
 /* The side nav is fixed to the left edge, full height, and stays put while
    the page scrolls. Content starts 64px to the right of it (x = 336 in Figma). */
-:root { --nav-w: 272px; }
-:root.nav-collapsed { --nav-w: 92px; }
+/* Nav width (272 open, 92 collapsed) lives in css/sidenav.css. */
 
 .app {
   display: flex;
@@ -110,123 +111,6 @@ p, h1, h2, h3 { margin: 0; }
   display: flex;
   flex-direction: column;
 }
-
-/* ==========================================================================
-   Side nav
-   ========================================================================== */
-
-.sidenav {
-  position: fixed;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  z-index: 10;
-  width: var(--nav-w);
-  height: 100vh;
-  height: 100dvh;                    /* iPad Safari: excludes the toolbar */
-  overflow-y: auto;
-  padding: 32px 18px;
-  background: var(--card);
-  border-radius: 0 var(--radius) var(--radius) 0;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  align-items: center;
-  transition: width 0.2s ease;
-}
-
-.sidenav__top {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 24px;
-}
-
-.sidenav__logo { width: 40px; height: 40px; }
-
-.sidenav__body {
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-}
-
-.sidenav__collapse {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  color: var(--text-muted);
-  text-align: left;
-  white-space: nowrap;
-}
-
-.sidenav__collapse img { width: 32px; height: 32px; transition: transform 0.2s ease; }
-
-.sidenav__group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
-
-.sidenav__group-label { color: var(--text-inactive); }
-
-.nav-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 52px;
-  padding: 8px 10px;
-  border: 2px solid var(--card);
-  border-radius: 32px;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-.nav-item img { width: 32px; height: 32px; flex: none; }
-
-/* Active page: light blue rounded rectangle (no pill, no border) */
-.nav-item.is-active {
-  background: var(--blue-light);
-  border-color: transparent;
-  border-radius: var(--radius-2);
-  color: var(--blue);
-}
-
-.nav-item--profile {
-  width: 100%;
-  border-radius: 12px;
-}
-
-.nav-avatar {
-  position: relative;
-  width: 32px;
-  height: 32px;
-  flex: none;
-}
-
-.nav-avatar span {
-  position: absolute;
-  inset: 4px;
-  border-radius: 16px;
-  overflow: hidden;
-}
-
-.nav-avatar span img {
-  position: absolute;
-  width: 143%;
-  height: 143%;
-  max-width: none;
-  left: -21.5%;
-  top: -21.5%;
-}
-
-/* Collapsed state (width comes from --nav-w on :root.nav-collapsed) */
-.sidenav.is-collapsed .nav-label,
-.sidenav.is-collapsed .sidenav__group-label { display: none; }
-.sidenav.is-collapsed .sidenav__collapse img { transform: rotate(180deg); }
-.sidenav.is-collapsed .sidenav__top,
-.sidenav.is-collapsed .sidenav__body,
-.sidenav.is-collapsed .sidenav__group { align-items: center; }
-.sidenav.is-collapsed .sidenav__collapse { gap: 0; }
 
 /* ==========================================================================
    Forum post card (used for "My Posts" and "My Favourites")
@@ -419,6 +303,39 @@ p, h1, h2, h3 { margin: 0; }
   object-fit: cover;
   object-position: 50% 47%;
 }
+
+/* A board with no photo on it yet: the draft board's dotted paper */
+.draft-card__blank {
+  position: absolute;
+  inset: 0;
+  background: #fdfdfb radial-gradient(circle, #dee1e4 1.4px, transparent 1.6px) 3px 2px / 18px 18px;
+}
+
+/* Private draft boards / keyrings: padlock (+ "Private" on draft cards) */
+.private-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-muted);
+  vertical-align: middle;
+}
+
+.private-badge svg { flex: none; }
+
+.draft-card__private {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  height: 34px;
+  padding: 0 12px 0 10px;
+  border-radius: 17px;
+  background: rgba(50, 50, 50, 0.85);
+  color: var(--text-white);
+  font-size: 14px;
+  letter-spacing: 0.28px;
+}
+
+.keyring-card__lock { margin-left: 6px; }
 
 .draft-card__badge {
   position: absolute;

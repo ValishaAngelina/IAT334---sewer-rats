@@ -10,7 +10,8 @@
 
 (function () {
   /* Whose profile is this? profile.html is your own; profile.html?user=<id>
-     is someone else's, where only their public posts are shown. */
+     is someone else's: their posts plus the draft boards and keyrings they've
+     made public (publicDraftsOf / publicKeyringsOf in js/data.js). */
   const requested = new URLSearchParams(location.search).get("user");
   const viewingId = requested && requested !== CURRENT_USER.id && USERS[requested] ? requested : CURRENT_USER.id;
   const isOwn = viewingId === CURRENT_USER.id;
@@ -18,19 +19,24 @@
 
   const TABS = isOwn
     ? {
-        drafts:     { title: "My Moodboards",      render: renderDrafts },
+        drafts:     { title: "My Draft Boards",      render: renderDrafts },
         posts:      { title: "My Posts",           render: renderMyPosts },
         keyrings:   { title: "Keyring collection", render: renderKeyrings },
         favourites: { title: "My Favourites",      render: renderFavourites },
       }
-    : { posts: { title: `${viewing.name}'s Posts`, render: renderMyPosts } };
+    : {
+        // Someone else's: only what they've made public (their favourites stay private)
+        drafts:   { title: `${viewing.name}'s Draft Boards`, render: () => renderDrafts(publicDraftsOf(viewingId)) },
+        posts:    { title: `${viewing.name}'s Posts`,        render: renderMyPosts },
+        keyrings: { title: `${viewing.name}'s Keyrings`,     render: () => renderKeyrings(publicKeyringsOf(viewingId)) },
+      };
   const DEFAULT_TAB = isOwn ? "drafts" : "posts";
 
   const titleEl = document.getElementById("panel-title");
   const contentEl = document.getElementById("panel-content");
   const tabButtons = [...document.querySelectorAll(".profile-tab")].filter((b) => {
     if (TABS[b.dataset.tab]) return true;
-    b.remove(); // other people's drafts, keyrings and favourites are private
+    b.remove(); // other people's favourites are private
     return false;
   });
 
@@ -70,17 +76,20 @@
     actionBtn.addEventListener("click", () => { Store.toggleFollow(viewingId); renderFollow(); });
   }
 
-  function renderDrafts() {
-    return `<div class="draft-grid">${DRAFTS.map(draftCard).join("")}</div>`;
+  const emptyNote = (what) => `<p class="empty t-primary">${escapeHTML(viewing.name)} hasn't shared any ${what} yet.</p>`;
+
+  function renderDrafts(list = allDrafts()) {
+    return `<div class="draft-grid">${list.length ? list.map(draftCard).join("") : emptyNote("draft boards")}</div>`;
   }
 
-  function renderKeyrings() {
-    return `<div class="keyring-grid">${KEYRINGS.map((k) => `
+  function renderKeyrings(list = allKeyrings()) {
+    if (!list.length) return `<div class="keyring-grid">${emptyNote("keyrings")}</div>`;
+    return `<div class="keyring-grid">${list.map((k) => `
       <a class="keyring-card" href="${ROUTES.keyring(k.id)}">
         <img class="keyring-card__img" src="${k.image}" alt="${escapeHTML(k.title)} keyring" loading="lazy"
           style="${k.hue ? `filter: hue-rotate(${k.hue}deg)` : ""}" />
         <div class="keyring-card__meta">
-          <p class="keyring-card__title">${escapeHTML(k.title)}</p>
+          <p class="keyring-card__title">${escapeHTML(k.title)}${k.private ? privateBadge("keyring-card__lock") : ""}</p>
           <div class="keyring-card__sub t-subtext">
             <span>${k.cards} Cards</span>
             <img src="${ICON}dot.svg" alt="" />

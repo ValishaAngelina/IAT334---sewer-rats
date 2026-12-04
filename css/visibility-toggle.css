@@ -1,0 +1,71 @@
+/* Public / Private toggle (js/visibility-toggle.js). Same size as the other
+   top-bar pills on the draft board and keyring pages. */
+.vis-toggle {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 43px;
+  padding: 8px 20px 8px 14px;
+  border: 2px solid #494949;
+  border-radius: 28px;
+  background: transparent;
+  color: #494949;
+  font: inherit;
+  font-size: 18px;
+  letter-spacing: 0.36px;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+
+.vis-toggle svg { flex: none; }
+.vis-toggle:hover { background: rgba(247, 247, 247, 0.8); }
+.vis-toggle:active { transform: scale(0.97); }
+.vis-toggle:focus-visible { outline: 3px solid #539eff; outline-offset: 2px; }
+
+/* Private: dark pill so it's clear at a glance */
+.vis-toggle.is-private { border-color: #323232; background: #323232; color: #fbfbfb; }
+.vis-toggle.is-private:hover { background: #222; }
+
+@media (max-width: 700px) {
+  .vis-toggle span { display: none; }
+  .vis-toggle { width: 43px; padding: 0; }
+}
+
+/* "By user" pill on someone else's draft board / keyring (view only) */
+.owner-chip {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 43px;
+  padding: 0 20px 0 6px;
+  border: 2px solid #494949;
+  border-radius: 28px;
+  color: #494949;
+  font-size: 18px;
+  letter-spacing: 0.36px;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: background-color 120ms ease;
+}
+
+.owner-chip img {
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  object-fit: cover;
+  flex: none;
+}
+
+.owner-chip:hover { background: rgba(247, 247, 247, 0.8); }
+.owner-chip:focus-visible { outline: 3px solid #539eff; outline-offset: 2px; }
+
+@media (max-width: 700px) {
+  .owner-chip span { display: none; }
+  .owner-chip { width: 43px; padding: 0; justify-content: center; }
+}

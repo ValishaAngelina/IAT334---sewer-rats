@@ -21,7 +21,7 @@ function renderSidenav() {
   el.className = "sidenav";
   el.innerHTML = `
     <div class="sidenav__top">
-      <a href="${ROUTES.home}" aria-label="Home"><img class="sidenav__logo" src="${ICON}app-icon.svg" alt="" /></a>
+      <a href="${ROUTES.home}" aria-label="Home"><img class="sidenav__logo" src="${ICON}logo-rat.svg" alt="" /></a>
       <div class="sidenav__body">
         <button class="sidenav__collapse t-subheader" type="button" aria-expanded="true">
           <img src="${ICON}collapse.svg" alt="" />
@@ -30,7 +30,7 @@ function renderSidenav() {
         <nav class="sidenav__group" aria-label="Main">
           <p class="sidenav__group-label t-subheader">Main</p>
           ${item("home", ROUTES.home, active === "home" ? "home-active.svg" : "home.svg", "Home")}
-          ${item("drafts", ROUTES.drafts, "draft.svg", "Draft")}
+          ${item("drafts", ROUTES.drafts, "draft.svg", "Draft Board")}
           ${item("explore", ROUTES.explore, active === "explore" ? "explore-active.svg" : "explore.svg", "Explore")}
         </nav>
       </div>
@@ -144,10 +144,11 @@ function timeAgo(date, now = new Date()) {
   return unit(Math.round(days / 365), "year");
 }
 
-/** Small icon set used on post cards: like, comment, save (favourite), tag, flag. */
+/** Small icon set used on post cards: like, comment, save (favourite), keyring (tag), flag. */
 function smallIconSet(post) {
   const liked = Store.isLiked(post.id);
   const fav = Store.isFavourite(post.id);
+  const keyringHref = postKeyringHref(post); // tag icon: this project's keyring (none: no icon)
   return `
     <div class="icon-set icon-set--sm">
       <button class="icon-btn ${liked ? "is-on" : ""}" type="button" data-action="like" aria-pressed="${liked}" aria-label="Like">
@@ -160,20 +161,32 @@ function smallIconSet(post) {
         aria-label="${fav ? "Remove from favourites" : "Save to favourites"}">
         ${toggleIcon("bookmark-sm", fav)}<span>${post.saves + (fav ? 1 : 0)}</span>
       </button>
-      <span class="icon-btn" aria-hidden="true"><img src="${ICON}tag-sm.svg" alt="" /></span>
+      ${keyringHref ? `
+      <a class="icon-btn icon-link" href="${keyringHref}" aria-label="Open the keyring for this project" title="Keyring">
+        <img src="${ICON}tag-sm.svg" alt="" />
+      </a>` : ""}
       <button class="icon-btn ${Store.isFlagged(post.id) ? "is-on" : ""}" type="button" data-action="flag" aria-label="Report" aria-pressed="${Store.isFlagged(post.id)}">
         ${toggleIcon("flag-sm", Store.isFlagged(post.id))}
       </button>
     </div>`;
 }
 
-/** Draft moodboard card (Home and the Profile Draft tab). Opens the
-    teammate's Draft page. */
+/** Padlock, for draft boards / keyrings set to private. `withLabel` adds the word "Private". */
+const LOCK_SVG = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>`;
+function privateBadge(cls, withLabel = false) {
+  return `<span class="private-badge ${cls}" title="Private: only you can see this">${LOCK_SVG}${withLabel ? "<span>Private</span>" : `<span class="visually-hidden">Private</span>`}</span>`;
+}
+
+/** Draft board card (Home and the Profile Draft Boards tab). Opens that
+    draft board. */
 function draftCard(d) {
   return `
     <a class="draft-card" href="${ROUTES.draft(d.id)}">
       <div class="draft-card__media">
-        <img src="${d.image}" alt="${escapeHTML(d.title)}" loading="lazy" />
+        ${d.image
+          ? `<img src="${d.image}" alt="${escapeHTML(d.title)}" loading="lazy" />`
+          : `<span class="draft-card__blank" aria-hidden="true"></span>`}
+        ${d.private ? privateBadge("draft-card__private", true) : ""}
         <span class="draft-card__badge"><img src="${ICON}tag-white.svg" alt="" /></span>
       </div>
       <div class="draft-card__footer">

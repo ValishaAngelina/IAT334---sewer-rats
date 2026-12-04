@@ -1,0 +1,330 @@
+/* ==========================================================================
+   Photo picker ("Ipad Photo Input Poopuup" in Figma), shared by the New Post
+   pop-up (Explore) and the draft board's Import image button. Drawn by
+   js/photo-picker.js.
+   808 x 752 card: library sidebar (268px) on the left, photo grid on the
+   right. The draft board doesn't load css/styles.css, so the colours and the
+   few base styles the picker needs are set here too.
+   ========================================================================== */
+
+.photo-picker {
+  --pp-card: var(--card, #f7f7f7);
+  --pp-bg: var(--bg, #e6ebee);
+  --pp-text: var(--text-secondary, #323232);
+  --pp-muted: var(--text-muted, #494949);
+  --pp-tertiary: var(--text-tertiary, #727272);
+  --pp-blue: var(--blue, #098dff);
+  --pp-radius: var(--radius, 12px);
+  --pp-radius-2: var(--radius-2, 8px);
+  font-family: var(--font, "Delight", "Figtree", system-ui, sans-serif);
+  -webkit-font-smoothing: antialiased;
+}
+:where(.photo-picker) *, :where(.photo-picker) *::before, :where(.photo-picker) *::after { box-sizing: border-box; }
+:where(.photo-picker) img { display: block; max-width: 100%; }
+:where(.photo-picker) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:where(.photo-picker) p, :where(.photo-picker) h2 { margin: 0; }
+:where(.photo-picker) .t-subheader { font-size: 18px; font-weight: 400; letter-spacing: 0.36px; line-height: normal; }
+:where(.photo-picker) .t-secondary { font-size: 16px; font-weight: 300; letter-spacing: 0.32px; line-height: normal; }
+:where(.photo-picker) .t-primary { font-size: 18px; font-weight: 300; letter-spacing: 0.36px; line-height: normal; }
+.photo-picker .visually-hidden {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+@keyframes pp-in {
+  from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes pp-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.photo-picker {
+  width: 808px;
+  height: 752px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 12px;
+  border: 0;
+  border-radius: var(--pp-radius);
+  background: var(--pp-card);
+  color: var(--pp-text);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+}
+
+.photo-picker[open] { display: flex; gap: 20px; animation: pp-in 0.22s cubic-bezier(0.22, 0.61, 0.36, 1); }
+
+/* Light dim: over the New Post pop-up the page is already dimmed */
+.photo-picker::backdrop { background: rgba(0, 0, 0, 0.25); animation: pp-fade 0.22s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-picker[open], .photo-picker::backdrop { animation: none; }
+}
+
+/* ---------- Sidebar ---------- */
+
+.pp-side {
+  flex: none;
+  width: 268px;
+  padding: 16px;
+  border-radius: var(--pp-radius);
+  background: var(--pp-bg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.pp-close {
+  width: 40px;
+  height: 40px;
+  /* The × lines up with the row icons below it (their 32px box sits 8px in)
+     and leaves an 8px gap above the first row, as in Figma. The 40px tap
+     area hangs 4px past the icon on each side. */
+  margin: -4px 0 4px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+}
+
+.pp-close:hover, .pp-close:focus-visible { background: rgba(255, 255, 255, 0.6); }
+
+.pp-list { margin: 0; padding: 0; list-style: none; }
+.pp-list[hidden] { display: none; }
+
+/* Sidebar Row: 8px padding, 32px icon box, 8px gap, Subheader text */
+.pp-row {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: var(--pp-radius-2);
+  color: var(--pp-text);
+  font-size: 18px;
+  letter-spacing: 0.36px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pp-row img {
+  flex: none;
+  width: 32px;                     /* icon box; the icon keeps its own shape */
+  height: 22px;
+  object-fit: contain;
+}
+
+.pp-row--plain { padding-left: 12px; }
+.pp-row:hover { background: rgba(255, 255, 255, 0.5); }
+.pp-row[aria-current="true"] { background: var(--pp-card); }
+
+/* Section Header: 21 / 12 / 11 padding, chevron on the right */
+.pp-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 21px 12px 11px;
+  color: var(--pp-text);
+  font-size: 18px;
+  letter-spacing: 0.36px;
+  text-align: left;
+}
+
+.pp-head img { flex: none; transition: transform 0.2s ease; }
+.pp-head[aria-expanded="false"] img { transform: rotate(-90deg); }
+
+.pp-section--line { border-bottom: 1px solid var(--pp-muted); }
+
+.pp-none { margin: 0; padding: 0 12px 12px; color: var(--pp-tertiary); }
+.pp-none[hidden] { display: none; }
+.pp-section--line .pp-list { padding-bottom: 8px; }
+
+/* ---------- Photos column ---------- */
+
+.pp-main {
+  flex: 1;
+  min-width: 0;
+  container-type: inline-size;    /* the grid sizes its square rows from this width */
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pp-title { margin: 0; color: var(--pp-text); white-space: nowrap; }
+
+/* Search Field: 300px pill, bg colour, 11px padding */
+.pp-search {
+  width: 300px;
+  min-width: 0;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 0 11px;
+  border-radius: 100px;
+  background: var(--pp-bg);
+  cursor: text;
+}
+
+.pp-search > img { flex: none; }
+
+.pp-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: none;
+  outline: none;
+  color: var(--pp-text);
+  font-family: inherit;
+}
+
+.pp-search input::placeholder { color: var(--pp-text); opacity: 1; }
+.pp-search input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+.pp-search:focus-within { outline: 2px solid var(--pp-blue); }
+
+.pp-mic {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+}
+
+.pp-mic:hover { background: rgba(255, 255, 255, 0.6); }
+
+/* 3 square tiles across with 10px gaps */
+.pp-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: calc((100cqw - 20px) / 3);   /* square tiles (aspect-ratio collapses in a scrolling grid) */
+  align-content: start;
+  gap: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.pp-tile {
+  position: relative;
+  border-radius: var(--pp-radius);
+  background: var(--pp-bg);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.pp-tile--blank { cursor: default; }
+
+.pp-tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.15s ease;
+}
+
+.pp-tile:active img { transform: scale(0.97); }
+
+/* Picked: blue ring + numbered badge (order you tapped them in) */
+.pp-tile[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px var(--pp-blue);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.pp-check {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+  border-radius: 14px;
+  background: var(--pp-blue);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.pp-tile[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+.pp-tile:focus-visible { outline: 2px solid var(--pp-blue); outline-offset: 2px; }
+
+.pp-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--pp-tertiary);
+}
+
+/* Selection bar under the grid */
+.pp-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--pp-tertiary);
+}
+
+.pp-bar[hidden] { display: none; }
+.pp-add {
+  flex: none;
+  height: 43px;
+  min-width: 140px;
+  padding: 0 20px;
+  border-radius: 28px;
+  background: var(--pp-blue);
+  color: #fbfbfb;
+  font-size: 18px;
+  letter-spacing: 0.36px;
+}
+
+/* ---------- Smaller screens ---------- */
+
+@media (max-width: 860px) {
+  .pp-side { width: 220px; padding: 12px; }
+  .pp-search { width: 240px; }
+}
+
+/* Narrow: the sidebar becomes a swipeable row of views across the top */
+@media (max-width: 640px) {
+  .photo-picker[open] { flex-direction: column; gap: 12px; }
+  .pp-side {
+    width: auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .pp-close { margin: 0; flex: none; }
+  .pp-side .pp-list, .pp-side .pp-section { display: contents; }
+  .pp-head, .pp-none, #pp-media { display: none !important; }
+  #pp-utilities[hidden] { display: contents; }
+  .pp-row { width: auto; flex: none; white-space: nowrap; min-height: 40px; padding: 4px 10px 4px 4px; font-size: 16px; }
+  .pp-row--plain { padding-left: 10px; }
+  .pp-section--line { border: 0; }
+  .pp-top { flex-wrap: wrap; }
+  .pp-search { width: 100%; order: 2; }
+}

@@ -110,6 +110,20 @@ let activeTool = 'pencil';
 let nextId = 1;
 
 const imageAssets = new Map(); // assetId → HTMLImageElement
+// Where each photo came from, so a saved board can load it again. Photos from
+// the device (blob: URLs) are copied into a smaller JPEG, since blob URLs
+// only last until the page closes.
+const assetSrc = new Map(); // assetId → URL or data URL
+function rememberAsset(assetId, img) {
+  const src = img.currentSrc || img.src;
+  if (!src.startsWith('blob:')) { assetSrc.set(assetId, src); return; }
+  const s = Math.min(1, 1000 / Math.max(img.naturalWidth, img.naturalHeight));
+  const c = document.createElement('canvas');
+  c.width = Math.round(img.naturalWidth * s);
+  c.height = Math.round(img.naturalHeight * s);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  assetSrc.set(assetId, c.toDataURL('image/jpeg', 0.8));
+}
 let nextAssetId = 1;
 
 // Stamp artwork is loaded up front and shared by every placed stamp
@@ -343,6 +357,7 @@ function commit() {
   if (history.length > HISTORY_LIMIT) history.shift();
   historyIndex = history.length - 1;
   updateToolbar();
+  boardChanged(); // saves the board (see "Saving draft boards" at the end)
 }
 
 function pruneSelection() {
@@ -699,7 +714,7 @@ function measureLabelAt(point) {
 // Delete "x" that rides along at the top-right of the selection box, just
 // outside the corner so it doesn't cover the resize handle.
 const deleteButton = document.querySelector('#delete-selection');
-const DELETE_OFFSET = 12;
+const DELETE_OFFSET = 18; // room for the 24px x so it clears the corner handle
 
 function positionDeleteButton(frame) {
   if (!frame) {
@@ -1758,6 +1773,7 @@ cardImageInput.addEventListener('change', () => {
   img.onload = () => {
     const assetId = nextAssetId++;
     imageAssets.set(assetId, img);
+    rememberAsset(assetId, img);
     updateCard(id, { imageAssetId: assetId });
   };
   img.src = URL.createObjectURL(file);
@@ -1985,11 +2001,13 @@ noteEditor.addEventListener('keydown', (event) => {
 // Images (camera / import)
 // ---------------------------------------------------------------------------
 
-function addImage(src) {
+// `nudge` offsets each of several images added at once, so they don't stack exactly.
+function addImage(src, nudge = 0) {
   const img = new Image();
   img.onload = () => {
     const assetId = nextAssetId++;
     imageAssets.set(assetId, img);
+    rememberAsset(assetId, img);
     const scale = Math.min(1, MAX_IMAGE_SIZE / img.naturalWidth, MAX_IMAGE_SIZE / img.naturalHeight);
     const w = img.naturalWidth * scale;
     const h = img.naturalHeight * scale;
@@ -1997,8 +2015,8 @@ function addImage(src) {
       id: nextId++,
       type: 'image',
       assetId,
-      x: toWorld({ x: canvas.clientWidth / 2, y: 0 }).x - w / 2,
-      y: toWorld({ x: 0, y: canvas.clientHeight / 2 }).y - h / 2,
+      x: toWorld({ x: canvas.clientWidth / 2 + nudge * 40, y: 0 }).x - w / 2,
+      y: toWorld({ x: 0, y: canvas.clientHeight / 2 + nudge * 40 }).y - h / 2,
       w,
       h,
       flipped: false,
@@ -2014,9 +2032,16 @@ function addImage(src) {
 }
 
 const fileInput = document.querySelector('#image-file-input');
-document.querySelector('#import-button').addEventListener('click', () => {
+// Import opens the app's photo picker (js/photo-picker.js, the same one as
+// New Post). Its "Import from device…" row still opens the device's own chooser.
+const importButton = document.querySelector('#import-button');
+importButton.addEventListener('click', () => {
   closePopup();
-  fileInput.click();
+  PhotoPicker.open({
+    returnFocus: importButton,
+    onAdd: (srcs) => srcs.forEach((src, i) => addImage(src, i)),
+    onFiles: (files) => files.forEach((file, i) => addImage(URL.createObjectURL(file), i)),
+  });
 });
 fileInput.addEventListener('change', () => {
   const file = fileInput.files[0];
@@ -2318,19 +2343,24 @@ window.addEventListener('keydown', (event) => {
 // Other UI
 // ---------------------------------------------------------------------------
 
-// Home goes to the keyring (card deck) page.
-document.querySelector('.home-button').addEventListener('click', () => {
-  window.location.href = 'keyring.html';
+// Back (same arrow as the post page): wherever you came from, or Home if
+// the board was opened directly.
+document.querySelector('.back-button').addEventListener('click', () => {
+  if (window.history.length > 1) window.history.back();
+  else window.location.href = 'index.html';
 });
 
-// Keycard Gallery opens the keyring (card deck) page.
+// Keycard Gallery opens this draft board's keyring (keyringHref, at the end).
 document.querySelector('#gallery-button').addEventListener('click', () => {
-  window.location.href = 'keyring.html';
+  window.location.href = keyringHref();
 });
 
 const finishButton = document.querySelector('#finish-button');
 const finishDialog = document.querySelector('#finish-dialog');
 finishButton.addEventListener('click', () => {
+  // Finishing saves the board as done, and the Keyring button opens its keyring.
+  saveBoardNow({ finished: true });
+  finishDialog.querySelector('.finish-keyring').href = keyringHref();
   finishDialog.showModal();
   finishDialog.focus(); // not the button, so it shows no focus ring until tabbed to
 });
@@ -2338,6 +2368,7 @@ finishButton.addEventListener('click', () => {
 finishDialog.addEventListener('click', (event) => {
   if (event.target === finishDialog) finishDialog.close();
 });
+document.querySelector('#finish-close').addEventListener('click', () => finishDialog.close());
 
 // ---------------------------------------------------------------------------
 // Bodice pattern: fit the 1366×1024 design artboard into the window, and let
@@ -3009,3 +3040,174 @@ window.addEventListener('keydown', (event) => {
   }
 });
 applyView();
+
+// ---------------------------------------------------------------------------
+// Saving draft boards (Boards in js/data.js)
+// whiteboard.html?id=… opens that board: what you saved last time, or one of
+// the example drafts laid out with its photo, sticky notes and a keycard.
+// Without an id it's a new board; it gets an id straight away so it can be saved.
+// Every change saves (a moment later), so the board you touched last is first
+// on Home and in Profile → Draft Boards, finished or not.
+// ---------------------------------------------------------------------------
+
+var boardReady = false; // `var`: commit() can run before this line, and must not save yet
+let saveTimer = null;
+let warnedFull = false;
+
+let boardId = new URLSearchParams(location.search).get('id');
+if (!boardId) {
+  boardId = `board-${Date.now().toString(36)}`;
+  window.history.replaceState(null, '', `?id=${boardId}`); // `history` here is the undo list
+}
+const exampleDraft = getDraft(boardId);
+const savedBoard = Boards.board(boardId);
+const boardOpenedAt = Date.now();
+const boardBaseMinutes = savedBoard ? savedBoard.minutes || 0 : exampleDraft ? minutesOf(exampleDraft.time) : 0;
+
+/** This board's keyring: the finished one if there is one, otherwise a new deck for it. */
+function keyringHref() {
+  const id = keyringIdForDraft(boardId);
+  return id ? ROUTES.keyring(id) : `keyring.html?draft=${encodeURIComponent(boardId)}`;
+}
+
+// Board name, next to the home button. Tap it to rename the board.
+const boardTitle = document.querySelector('#board-title');
+boardTitle.textContent = savedBoard?.title || exampleDraft?.title || '';
+boardTitle.hidden = false;
+const showTitle = () => {
+  document.title = `${boardTitle.textContent.trim() || 'Untitled draft board'} · Draft Board`;
+};
+showTitle();
+boardTitle.addEventListener('input', () => { showTitle(); boardChanged(); });
+boardTitle.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') { event.preventDefault(); boardTitle.blur(); }
+});
+
+// Someone else's board (from their post) is view only: nothing you do is saved,
+// and the top bar shows who made it instead of Public / Private.
+const boardOwnerId = boardOwner(boardId);
+// Someone else's private board can't be opened, even with a link: go to their profile
+if (boardOwnerId && exampleDraft?.private) location.replace(ROUTES.user(boardOwnerId));
+if (boardOwnerId) {
+  boardTitle.contentEditable = 'false';
+  boardTitle.removeAttribute('role');
+  document.querySelector('.topbar-actions').prepend(VisibilityToggle.owner(boardOwnerId));
+  document.querySelector('#finish-button').style.display = 'none';
+  if (!keyringIdForDraft(boardId)) document.querySelector('#gallery-button').style.display = 'none';
+} else {
+  // Public / Private, in the top bar before Keycard Gallery
+  document.querySelector('.topbar-actions').prepend(VisibilityToggle.create(() => boardId).el);
+}
+
+function boardCover() {
+  const photo = objects.find((o) => o.type === 'image' && assetSrc.has(o.assetId));
+  if (photo) return assetSrc.get(photo.assetId);
+  const card = objects.find((o) => o.type === 'card' && assetSrc.has(o.imageAssetId));
+  if (card) return assetSrc.get(card.imageAssetId);
+  return exampleDraft?.image || '';
+}
+
+function saveBoardNow(extra = {}) {
+  clearTimeout(saveTimer);
+  saveTimer = null;
+  if (boardOwnerId) return; // not yours: view only
+  const assets = {};
+  objects.forEach((o) => {
+    const id = o.type === 'card' ? o.imageAssetId : o.assetId;
+    if (assetSrc.has(id)) assets[id] = assetSrc.get(id);
+  });
+  const ok = Boards.saveBoard({
+    id: boardId,
+    title: boardTitle.textContent.trim(),
+    image: boardCover(),
+    minutes: boardBaseMinutes + (Date.now() - boardOpenedAt) / 60000,
+    objects,
+    assets,
+    nextAssetId,
+    ...extra,
+  });
+  if (!ok && !warnedFull) {
+    warnedFull = true;
+    alert("This draft board couldn't be saved because the browser's storage is full. Removing some large photos will help.");
+  }
+}
+
+function boardChanged() {
+  if (!boardReady || boardOwnerId) return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveBoardNow, 400);
+}
+// Leaving with a change not saved yet: save it now
+window.addEventListener('pagehide', () => { if (saveTimer) saveBoardNow(); });
+
+/** Makes the current objects the starting point (undo won't remove them). */
+function startHistory() {
+  history = [];
+  historyIndex = -1;
+  commit();
+  render();
+  boardReady = true;
+}
+
+if (savedBoard?.objects) {
+  // A board you've worked on: put back what you left
+  Object.entries(savedBoard.assets || {}).forEach(([key, src]) => {
+    const id = Number(key);
+    const img = new Image();
+    img.onload = () => render();
+    img.src = src;
+    imageAssets.set(id, img);
+    assetSrc.set(id, src);
+  });
+  nextAssetId = Math.max(nextAssetId, savedBoard.nextAssetId || 1);
+  objects = savedBoard.objects;
+  nextId = objects.reduce((max, o) => Math.max(max, o.id), 0) + 1;
+  startHistory();
+} else if (exampleDraft) {
+  // An example draft: its photo, two sticky notes and a keycard
+  const draft = exampleDraft;
+  const photo = new Image();
+  photo.onload = () => {
+    const W = canvas.clientWidth;
+    const H = canvas.clientHeight;
+    const at = (fx, fy) => toWorld({ x: W * fx, y: H * fy });
+    const place = (o, c) => ({ ...o, x: c.x - o.w / 2, y: c.y - o.h / 2 });
+
+    const assetId = nextAssetId++;
+    imageAssets.set(assetId, photo);
+    assetSrc.set(assetId, draft.image);
+    const s = Math.min(320 / photo.naturalWidth, 320 / photo.naturalHeight);
+    const photoObj = place({ id: nextId++, type: 'image', assetId, w: photo.naturalWidth * s, h: photo.naturalHeight * s, flipped: false }, at(0.33, 0.47));
+
+    const NOTE = 200;
+    const notes = (draft.notes || []).slice(0, 2).map((text, i) =>
+      place({ id: nextId++, type: 'note', w: NOTE, h: NOTE, color: i ? '#539EFF' : '#E67F59', text }, at(0.58, i ? 0.66 : 0.34)));
+
+    const CARD_SCALE = 0.5;
+    const card = place({
+      id: nextId++,
+      type: 'card',
+      w: CARD.w * CARD_SCALE,
+      h: CARD.h * CARD_SCALE,
+      title: draft.title,
+      date: `${draft.time} spent`,
+      caption: (draft.notes || [])[0] || '',
+      imageAssetId: assetId,
+      reaction: 'happy',
+      number: 1,
+    }, at(0.82, 0.5));
+
+    objects = [photoObj, ...notes, card];
+    startHistory(); // just opening it doesn't save; your first change does
+  };
+  photo.src = draft.image;
+} else {
+  // A new, empty board. It's saved (and shows on Home / Profile) after your first change.
+  boardReady = true;
+}
+
+// Pasting into the board name keeps just the text
+boardTitle.addEventListener('paste', (event) => {
+  event.preventDefault();
+  document.execCommand('insertText', false, event.clipboardData.getData('text/plain').replace(/\s+/g, ' '));
+});

@@ -1,10 +1,25 @@
 /* ==========================================================================
    Home page (index.html)
-   Search your saved moodboards, a video (coming later), and your drafts.
+   Search your saved moodboards, the intro video, and your drafts.
    "New Draft" starts a draft on the teammate's Draft page; a card opens that draft.
    ========================================================================== */
 
 (function () {
+  // Intro video always plays, muted, on a loop. Browsers only allow autoplay
+  // when muted, so keep it muted, and start it again if it ever stops
+  // (e.g. when you come back to the tab, or the browser held it back).
+  const video = document.getElementById("home-video");
+  if (video) {
+    video.muted = true;
+    const keepPlaying = () => { if (video.paused) video.play().catch(() => {}); };
+    keepPlaying();
+    video.addEventListener("canplay", keepPlaying);
+    video.addEventListener("pause", () => setTimeout(keepPlaying, 300));
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) keepPlaying(); });
+    // Some browsers (low power mode) block autoplay until the first tap anywhere
+    document.addEventListener("pointerdown", keepPlaying, { once: true });
+  }
+
   const searchEl = document.getElementById("home-search");
   const gridEl = document.getElementById("home-drafts");
   const filtersBtn = document.getElementById("filters-btn");
@@ -19,8 +34,8 @@
     return /hr/.test(t) ? n * 60 : n;
   };
 
-  // DRAFTS is listed newest first
-  const drafts = DRAFTS.map((d, i) => ({ ...d, order: i }));
+  // Most recently worked on first (boards you've touched, then the examples)
+  const drafts = allDrafts().map((d, i) => ({ ...d, order: i }));
 
   const SORTS = {
     recent:   { label: "Most recent",    fn: (a, b) => a.order - b.order },
@@ -39,7 +54,7 @@
       .sort(SORTS[state.sort].fn);
     gridEl.innerHTML = list.length
       ? list.map(draftCard).join("")
-      : `<p class="empty t-primary">No moodboards match “${escapeHTML(state.query.trim())}”.</p>`;
+      : `<p class="empty t-primary">No draft boards match “${escapeHTML(state.query.trim())}”.</p>`;
     filtersBtn.classList.toggle("is-on", state.sort !== "recent");
     clearBtn.hidden = !searchEl.value;
   }

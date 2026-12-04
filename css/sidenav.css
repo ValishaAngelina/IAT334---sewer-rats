@@ -1,0 +1,137 @@
+/* ==========================================================================
+   Side nav (shared by every page, including the teammate's keyring page).
+   Loaded by css/styles.css; keyring.html links it on its own, so it carries
+   fallbacks for the tokens and the few base styles it relies on.
+   ========================================================================== */
+
+/* Nav width: 272px open, 92px collapsed (js/components.js toggles .nav-collapsed). */
+:root { --nav-w: 272px; }
+:root.nav-collapsed { --nav-w: 92px; }
+
+.sidenav {
+  font-family: var(--font, "Delight", "Figtree", system-ui, sans-serif);
+  -webkit-font-smoothing: antialiased;
+}
+:where(.sidenav) img { display: block; max-width: 100%; }
+:where(.sidenav) a { color: inherit; text-decoration: none; }
+:where(.sidenav) p { margin: 0; }
+:where(.sidenav) button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.sidenav .t-subheader { font-size: 18px; font-weight: 400; letter-spacing: 0.36px; line-height: normal; }
+
+
+.sidenav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 10;
+  width: var(--nav-w, 272px);
+  height: 100vh;
+  height: 100dvh;                    /* iPad Safari: excludes the toolbar */
+  overflow-y: auto;
+  padding: 32px 18px;
+  background: var(--card, #f7f7f7);
+  border-radius: 0 var(--radius, 12px) var(--radius, 12px) 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  transition: width 0.2s ease;
+}
+
+.sidenav__top {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Rat logo (assets/icons/logo-rat.svg, about 16:9). 36px tall in a 40px row, like
+   the Figma side nav; narrower when collapsed so it fits the 92px rail. */
+.sidenav__logo { height: 36px; width: auto; margin: 2px 0; }
+.sidenav.is-collapsed .sidenav__logo { width: 56px; height: auto; margin: 4px 0; }
+
+.sidenav__body {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.sidenav__collapse {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: var(--text-muted, #494949);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sidenav__collapse img { width: 32px; height: 32px; transition: transform 0.2s ease; }
+
+.sidenav__group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sidenav__group-label { color: var(--text-inactive, rgba(189, 189, 189, 0.74)); }
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 8px 10px;
+  border: 2px solid var(--card, #f7f7f7);
+  border-radius: 32px;
+  color: var(--text-muted, #494949);
+  white-space: nowrap;
+}
+
+.nav-item img { width: 32px; height: 32px; flex: none; }
+
+/* Active page: light blue rounded rectangle (no pill, no border) */
+.nav-item.is-active {
+  background: var(--blue-light, #d5edff);
+  border-color: transparent;
+  border-radius: var(--radius-2, 8px);
+  color: var(--blue, #098dff);
+}
+
+.nav-item--profile {
+  width: 100%;
+  border-radius: 12px;
+}
+
+.nav-avatar {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+
+.nav-avatar span {
+  position: absolute;
+  inset: 4px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.nav-avatar span img {
+  position: absolute;
+  width: 143%;
+  height: 143%;
+  max-width: none;
+  left: -21.5%;
+  top: -21.5%;
+}
+
+/* Collapsed state (width comes from --nav-w on :root.nav-collapsed) */
+.sidenav.is-collapsed .nav-label,
+.sidenav.is-collapsed .sidenav__group-label { display: none; }
+.sidenav.is-collapsed .sidenav__collapse img { transform: rotate(180deg); }
+.sidenav.is-collapsed .sidenav__top,
+.sidenav.is-collapsed .sidenav__body,
+.sidenav.is-collapsed .sidenav__group { align-items: center; }
+.sidenav.is-collapsed .sidenav__collapse { gap: 0; }
+

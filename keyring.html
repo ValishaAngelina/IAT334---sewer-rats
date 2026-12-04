@@ -4,7 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Sewer Rats Keyring</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600&display=swap" rel="stylesheet" />
     <link rel="stylesheet" href="src/keyring.css" />
+    <link rel="stylesheet" href="css/sidenav.css" />
+    <link rel="stylesheet" href="css/visibility-toggle.css" />
   </head>
   <body class="kr-body">
     <!--
@@ -13,43 +18,19 @@
       Laid out on the 1366×1024 design artboard, scaled to fit the window.
       data-view: "deck" (card carousel) → Publish → "cover" (decorate the keyring) → Publish → "complete".
     -->
+    <!-- Side nav: the same one as every other page (drawn by js/components.js,
+         styled by css/sidenav.css). It sits outside the scaled artboard so it
+         stays the same size as on Home. Keyrings belong to Draft Board. -->
+    <aside id="sidenav" data-active="drafts" aria-label="Main navigation"></aside>
+
     <div class="kr-viewport">
       <main class="kr-stage" id="kr-stage" data-view="deck">
-        <!-- Side Nav (Figma component 1261:9347) -->
-        <aside class="side-nav is-collapsed" id="side-nav" aria-label="Main navigation">
-          <div class="side-nav-top">
-            <img class="app-icon" src="assets/keyring/app-icon.svg" alt="Sewer Rats" />
-            <button class="side-collapse" id="side-collapse" type="button" aria-expanded="false" aria-label="Expand Sidebar">
-              <img src="assets/keyring/icon-extend.svg" alt="" />
-              <span class="side-label">Expand Sidebar</span>
-            </button>
-            <nav class="side-group" aria-label="Main">
-              <p class="side-heading">Main</p>
-              <a class="side-link" href="keyring.html" aria-current="page">
-                <img src="assets/keyring/nav-home.svg" alt="" />
-                <span class="side-label">Home</span>
-              </a>
-              <a class="side-link" href="whiteboard.html">
-                <img src="assets/keyring/nav-draft.svg" alt="" />
-                <span class="side-label">Draft</span>
-              </a>
-              <a class="side-link is-disabled" aria-disabled="true" title="Coming soon">
-                <img src="assets/keyring/nav-explore.svg" alt="" />
-                <span class="side-label">Explore</span>
-              </a>
-            </nav>
-          </div>
-          <div class="side-profile">
-            <span class="side-avatar"><img src="assets/keyring/profile.png" alt="" /></span>
-            <span class="side-label">Kenny Ween</span>
-          </div>
-        </aside>
 
         <!-- Top bar (Figma "card-header" / Frame 1000006776): back + deck name, actions on the right -->
         <header class="kr-topbar">
           <div class="kr-topbar-title">
             <button class="kr-back" id="kr-back" type="button" aria-label="Back"><img src="assets/keyring/icon-arrow-down.svg" alt="" /></button>
-            <h1 class="kr-title" id="kr-title" spellcheck="false">Project* card deck</h1>
+            <h1 class="kr-title" id="kr-title" spellcheck="false">Title</h1>
           </div>
           <div class="kr-topbar-actions">
             <button class="kr-pill kr-only-deck" id="add-card" type="button">
@@ -60,13 +41,13 @@
             <button class="kr-pill kr-pill-primary kr-only-cover" id="complete-keyring" type="button">Complete Keyring</button>
             <a class="kr-pill kr-pill-primary kr-only-complete" href="whiteboard.html">
               <img src="assets/keyring/icon-back-to-draft.svg" alt="" />
-              <span>Back to Draft</span>
+              <span>Back to Draft Board</span>
             </a>
           </div>
         </header>
 
         <!-- Finished: the deck's name, large, above the keyring -->
-        <p class="kr-complete-title kr-only-complete" id="kr-complete-title" aria-hidden="true">Project* card deck</p>
+        <p class="kr-complete-title kr-only-complete" id="kr-complete-title" aria-hidden="true">Title</p>
 
         <!-- Card view (Figma "card view" 2291:25654): a row of keycards to scroll through
              (drag, wheel or ← →). Click a card to select it — it grows and becomes editable. -->
@@ -263,6 +244,10 @@
       <button type="button" role="menuitem" data-card-action="delete" class="is-danger">Delete</button>
     </div>
 
+    <script src="js/routes.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/visibility-toggle.js"></script>
     <script src="src/keyring.js"></script>
   </body>
 </html>

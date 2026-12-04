@@ -19,8 +19,8 @@
       <div class="home-search-wrap">
         <label class="home-search">
           <img src="assets/icons/search-sm.svg" alt="" width="22" height="22" />
-          <span class="visually-hidden">Search your moodboards</span>
-          <input class="t-subheader" type="search" id="home-search" placeholder="Search across the moodboards you've saved"
+          <span class="visually-hidden">Search your draft boards</span>
+          <input class="t-subheader" type="search" id="home-search" placeholder="Search across the draft boards you've saved"
             autocomplete="off" enterkeyhint="search" role="combobox" aria-expanded="false" aria-controls="home-recent"
             aria-autocomplete="list" />
           <!-- Clears the search; only shown while there's text -->
@@ -40,9 +40,11 @@
 
       <h1 class="home-welcome t-heading" id="home-welcome">Welcome!</h1>
 
-      <!-- Video goes here (not made yet). Swap the comment for a <video> element:
-           <video src="assets/video/intro.mp4" controls playsinline poster="..."></video> -->
-      <section class="home-video" aria-label="Video"></section>
+      <!-- Intro video: plays on its own, muted and looping, like a moving banner -->
+      <section class="home-video" aria-label="Sewer Rats intro video">
+        <video id="home-video" src="assets/video/homepage.mov" autoplay muted loop playsinline preload="auto"
+          aria-label="A quick tour: searching for help, a draft board, keyrings and the forum"></video>
+      </section>
 
       <div class="home-plan">
         <h2 class="t-heading">Plan your next project!</h2>
@@ -50,7 +52,7 @@
           <!-- Starts a new draft on the teammate's Draft page (ROUTES.newDraft) -->
           <a class="home-new t-subheader" id="home-new" href="#">
             <img src="assets/icons/plus.svg" alt="" />
-            <span>New Draft</span>
+            <span>New Draft Board</span>
           </a>
           <div class="home-filters">
             <button class="home-filters__btn t-subheader" type="button" id="filters-btn"
@@ -58,12 +60,12 @@
               <img src="assets/icons/filters.svg" alt="" width="16" height="16" />
               <span>Filters</span>
             </button>
-            <ul class="home-menu" id="filters-menu" role="listbox" aria-label="Sort moodboards" hidden></ul>
+            <ul class="home-menu" id="filters-menu" role="listbox" aria-label="Sort draft boards" hidden></ul>
           </div>
         </div>
       </div>
 
-      <section class="draft-grid home-drafts" id="home-drafts" aria-label="Your moodboards"></section>
+      <section class="draft-grid home-drafts" id="home-drafts" aria-label="Your draft boards"></section>
     </main>
   </div>
 

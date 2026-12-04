@@ -132,10 +132,12 @@
   color: var(--text-primary);
 }
 
-/* White 990 x 303 box until the video is ready */
+/* Intro video (assets/video/homepage.mov, 1980 x 606): the Figma 990 x 303 box.
+   Same shape at every screen size, so none of the video gets cropped. */
 .home-video {
-  aspect-ratio: 990 / 303;
-  background: #fff;
+  aspect-ratio: 1980 / 606;
+  background: #e8ecef; /* the video's own background, shown while it loads */
+  border: 2px solid var(--border); /* grey frame around the video (the app's border grey) */
   border-radius: var(--radius);
   overflow: hidden;
 }
@@ -242,23 +244,20 @@
   .page-home .app { padding-right: 24px; }
 }
 
-/* Video keeps its Figma shape but doesn't get huge on wide screens */
+/* Video doesn't get huge on wide screens */
 .home-video { max-height: 420px; width: 100%; }
 
 /* Medium (iPad portrait, or landscape with the nav open on a small iPad) */
 @container home (max-width: 860px) {
   .home-welcome, .home-plan h2 { font-size: 28px; }
   .home-drafts { column-gap: 20px; row-gap: 24px; }
-  .home-video { aspect-ratio: 990 / 380; }
 }
 
-/* Narrow: buttons drop to icons so the heading keeps its room, and the
-   video goes a bit taller so it isn't a thin strip. */
+/* Narrow: buttons drop to icons so the heading keeps its room */
 @container home (max-width: 620px) {
   .home-welcome, .home-plan h2 { font-size: 24px; }
   .home-search { height: 44px; }
   .home-search input::placeholder { font-size: 16px; }
-  .home-video { aspect-ratio: 16 / 9; }
   .home-plan { margin: 20px 0 16px; }
   .home-plan__actions { gap: 8px; }
 

@@ -31,16 +31,26 @@ const USERS = {
 };
 
 /* Draft moodboards ("Draft" tab). Clicking one opens the teammate's Draft page. */
+// `notes` are the sticky notes already on that draft board (whiteboard.html?id=…).
 const DRAFTS = [
-  { title: "Fruit themed shirts",    time: "20 mins", image: IMG + "draft-shirt.jpg" },
-  { title: "8-ball hoodie patch",    time: "1 hr",    image: IMG + "post-1.jpg" },
-  { title: "Tank top pattern",       time: "45 mins", image: IMG + "post-2.jpg" },
-  { title: "Sketchbook tees",        time: "2 hrs",   image: IMG + "post-3.jpg" },
-  { title: "Thrifted notions",       time: "10 mins", image: IMG + "post-4.jpg" },
-  { title: "Button collection",      time: "35 mins", image: IMG + "cover-buttons.jpg" },
-  { title: "Hand stitched linen",    time: "3 hrs",   image: IMG + "cover-hand-sewing.jpg" },
-  { title: "Plushie bunny",          time: "1.5 hrs", image: IMG + "cover-bunny.jpg" },
-  { title: "Patchwork tote bag",     time: "50 mins", image: IMG + "cover-patchwork.jpg" },
+  { title: "Fruit themed shirts",    time: "20 mins", image: IMG + "draft-shirt.jpg",
+    notes: ["Apple patch: floral scrap with a pinked red edge", "Use leftover buttons for the seeds + leaf"] },
+  { title: "8-ball hoodie patch",    time: "1 hr",    image: IMG + "post-1.jpg",
+    notes: ["Black felt circle, white 8 on top", "Loose running stitch so it looks hand-done"] },
+  { title: "Tank top pattern",       time: "45 mins", image: IMG + "post-2.jpg",
+    notes: ["Lower the neckline 2 cm", "Check bust + waist before cutting"] },
+  { title: "Sketchbook tees",        time: "2 hrs",   image: IMG + "post-3.jpg",
+    notes: ["Pick 3 doodles to screen print", "Navy ink on white tees"] },
+  { title: "Thrifted notions",       time: "10 mins", image: IMG + "post-4.jpg",
+    notes: ["Sort thread by colour", "Keep the vintage spools for display"] },
+  { title: "Button collection",      time: "35 mins", image: IMG + "cover-buttons.jpg",
+    notes: ["Match buttons in sets of 4", "Glass ones for the cardigan"] },
+  { title: "Hand stitched linen",    time: "3 hrs",   image: IMG + "cover-hand-sewing.jpg",
+    notes: ["Backstitch the side seams", "Press every seam as you go"] },
+  { title: "Plushie bunny",          time: "1.5 hrs", image: IMG + "cover-bunny.jpg",
+    notes: ["Minky fabric, 6 mm seam allowance", "Embroider the face before stuffing"] },
+  { title: "Patchwork tote bag",     time: "50 mins", image: IMG + "cover-patchwork.jpg",
+    notes: ["Four 15 cm squares per side", "Box the corners for a flat base"] },
 ].map((d, i) => ({ id: `draft-${i + 1}`, ...d }));
 
 /* Finished keyrings ("Keyrings" tab). Clicking one opens the teammate's Keyring page.
@@ -57,8 +67,39 @@ const KEYRINGS = [
   { title: "Button earrings",      cards: 2, time: "15 mins", hue: 20 },
 ].map((k, i) => ({ id: `keyring-${i + 1}`, image: IMG + "keyring.png", ...k }));
 
-const getDraft = (id) => DRAFTS.find((d) => d.id === id);
-const getKeyring = (id) => KEYRINGS.find((k) => k.id === id);
+/* Other people's draft boards and keyrings, attached to their posts. They open
+   view-only (nothing saves, no Public / Private) and never show on your Home
+   or Profile. `owner` is the user who made it. */
+const OTHER_DRAFTS = [
+  { id: "draft-harry-67", owner: "harrypark", title: "Project #67: hoodie patch", time: "28 hrs", image: IMG + "post-1.jpg",
+    notes: ["Satin stitch border in 40 wt poly thread", "Baste by hand first so the fleece doesn't ripple"] },
+  { id: "draft-mochi-1", owner: "mochistitches", title: "Bunny plushie pattern", time: "10 hrs", image: IMG + "cover-bunny.jpg",
+    notes: ["Cut minky with the pile running down", "Toast bed: felt crust, foam inside"] },
+  { id: "draft-patch-1", owner: "patchwork_pal", title: "Four-patch quilt block", time: "12 hrs", image: IMG + "cover-patchwork.jpg",
+    notes: ["Press seams to the dark side so they nest", "Trim every block to 6.5 in before joining"] },
+  { id: "draft-harry-2", owner: "harrypark", title: "New machine test sampler", time: "2 hrs", image: IMG + "ov-machine-sewing.webp",
+    notes: ["Try every stitch on one cotton scrap", "Label each row with the stitch number"] },
+  { id: "draft-harry-gift", owner: "harrypark", private: true, title: "Birthday gift (secret)", time: "4 hrs", image: IMG + "ov-sewing-hands.webp",
+    notes: ["Don't post this one yet!", "Wrap by Friday"] },
+  { id: "draft-mochi-2", owner: "mochistitches", title: "Lined tote bag", time: "3 hrs", image: IMG + "ov-bag-red.webp",
+    notes: ["Interface the outer panels", "Leave a gap in the lining to turn it"] },
+];
+
+const OTHER_KEYRINGS = [
+  { id: "keyring-harry-67", owner: "harrypark", draft: "draft-harry-67", title: "Project #67: hoodie patch", cards: 6, time: "28 hrs", hue: 200 },
+  { id: "keyring-mochi-1", owner: "mochistitches", draft: "draft-mochi-1", title: "Bunny plushie pattern", cards: 8, time: "10 hrs", hue: 300 },
+  { id: "keyring-san-1", owner: "sanakasio", title: "Boro-style patched jacket", cards: 7, time: "18 hrs", hue: 220 },
+  { id: "keyring-san-2", owner: "sanakasio", private: true, title: "Sashiko coasters", cards: 3, time: "2 hrs", hue: 40 },
+  { id: "keyring-mochi-2", owner: "mochistitches", draft: "draft-mochi-2", title: "Lined tote bag", cards: 4, time: "3 hrs", hue: 0 },
+].map((k) => ({ image: IMG + "keyring.png", ...k }));
+
+/** Someone else's draft boards / keyrings that they've made public (shown on their profile). */
+const publicDraftsOf = (userId) => OTHER_DRAFTS.filter((d) => d.owner === userId && !d.private);
+const publicKeyringsOf = (userId) => OTHER_KEYRINGS.filter((k) => k.owner === userId && !k.private);
+
+const getDraft = (id) => DRAFTS.find((d) => d.id === id) || OTHER_DRAFTS.find((d) => d.id === id);
+// Also finds keyrings you finished yourself (saved by Boards, at the end of this file).
+const getKeyring = (id) => KEYRINGS.find((k) => k.id === id) || OTHER_KEYRINGS.find((k) => k.id === id) || Boards.keyringCard(id);
 
 /* ---------- Comments ----------
    Each comment is [author, text, date, likes, replies?]; replies use the
@@ -80,7 +121,7 @@ const countThread = (list) => list.reduce((n, c) => n + 1 + countThread(c.replie
    icon is a file in assets/icons/tags/, and blurb is the short line under
    the tag in Explore search's "Popular tags". */
 const T = {
-  moodboard:   { label: "Moodboard",         color: "pink",      icon: "moodboard",    blurb: "Look at others' process" },
+  moodboard:   { label: "Draft Board",       color: "pink",      icon: "moodboard",    blurb: "Look at others' process" },
   beginner:    { label: "Beginner-Friendly", color: "purple",    icon: "beginner",     blurb: "Easy first projects" },
   intermediate:{ label: "Intermediate",      color: "orange",    icon: "intermediate", blurb: "Level up your skills" },
   advanced:    { label: "Advanced",          color: "pink",      icon: "advanced",     blurb: "For seasoned sewists" },
@@ -248,6 +289,7 @@ const POSTS = [
   /* ---- Other people's posts ---- */
   {
     id: "post-harry-67", author: "harrypark", title: "Project #67: hoodie patch", cover: IMG + "post-1.jpg",
+    draft: "draft-harry-67", keyring: "keyring-harry-67",
     projectTitle: "Project #67", timeSpent: "28h spent", date: "October 16, 2026",
     body: "Make sure you have a sewing machine, a needle, and thread before getting started. For this project, I gave an old piece of clothing a fresh look with a few simple alterations. Getting the fit right took some trial and error, but I learned a lot along the way. I started by pinning the areas I wanted to adjust, then carefully stitched and tried it on between changes. My biggest tip: measure twice, try it on as you go, and take your time with the finishing touches. A little patience can make a big difference in the final result!",
     tags: [T.moodboard, T.beginner, T.embroidery, T.hoodie], gallery: [IMG + "post-1.jpg", IMG + "post-2.jpg", IMG + "post-3.jpg", IMG + "post-4.jpg", IMG + "ov-machine-sewing.webp", IMG + "ov-sewing-hands.webp", IMG + "ov-spools.webp", IMG + "ov-shears.webp"],
@@ -302,6 +344,7 @@ const POSTS = [
   },
   {
     id: "post-patch-1", author: "patchwork_pal", title: "Four-patch quilt block", cover: IMG + "cover-patchwork.jpg",
+    draft: "draft-patch-1",
     projectTitle: "Quilt Block #3", timeSpent: "12h spent", date: "October 25, 2026",
     body: "Block three of my sampler quilt. Pressing your seams open makes the corners line up so much better. Starch is your friend.",
     tags: [T.advanced], gallery: [IMG + "cover-patchwork.jpg", IMG + "ov-quilt-diamond.webp", IMG + "ov-quilt-stars.webp"],
@@ -363,6 +406,7 @@ const POSTS = [
   },
   {
     id: "post-mochi-1", author: "mochistitches", title: "Bunny plushie pattern", cover: IMG + "cover-bunny.jpg",
+    draft: "draft-mochi-1", keyring: "keyring-mochi-1",
     projectTitle: "Bunny Plush", timeSpent: "10h spent", date: "October 22, 2026",
     body: "My bunny plush is finally done! Minky fabric, embroidered face, and the toast bed is felt. Pattern is free in my profile if you want to try it.",
     tags: [T.trinkets, T.embroidery, T.intermediate], gallery: [IMG + "cover-bunny.jpg", IMG + "cover-pincushion.jpg", IMG + "cover-spool.jpg", IMG + "ov-sewing-tin.webp", IMG + "ov-cross-stitch.webp", IMG + "ov-shears.webp", IMG + "ov-spools.webp"],
@@ -494,6 +538,7 @@ const POSTS = [
   },
   {
     id: "post-san-1", author: "sanakasio", title: "Boro-style patched jacket", cover: IMG + "ov-boro-jacket.webp",
+    keyring: "keyring-san-1",
     projectTitle: "Boro Jacket", timeSpent: "18h spent", date: "November 18, 2026",
     body: "Took a worn-out denim jacket and patched it with scraps of old jeans, boro style. Every patch is held down with rows of running stitch in white sashiko thread.",
     tags: [T.upcycle, T.advanced], gallery: [IMG + "ov-boro-jacket.webp", IMG + "ov-sewing-hands.webp", IMG + "ov-thread-burlap.webp", IMG + "cover-hand-sewing.jpg", IMG + "cover-needle.jpg", IMG + "ov-spools-blue.webp"],
@@ -622,4 +667,216 @@ const displayUser = (id) => id === CURRENT_USER.id
 
 function escapeHTML(str) {
   return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/* ==========================================================================
+   Draft boards and keyrings you've worked on, saved in this browser.
+   - A draft board saves itself as you work (whiteboard.html), so the one you
+     touched last is first on Home and in Profile → Draft Boards, finished or not.
+   - Finishing a keyring (keyring.html) adds it to Profile → Keyring collection.
+   - Each board / keyring can be public (default) or private.
+   ========================================================================== */
+
+/** "20 mins", "1 hr", "1.5 hrs" → minutes. */
+function minutesOf(t) {
+  const n = parseFloat(t) || 0;
+  return /hr/.test(t || "") ? n * 60 : n;
+}
+
+/** Minutes → "20 mins", "1 hr", "1.5 hrs" (the style the cards use). */
+function formatMinutes(m) {
+  m = Math.max(0, Math.round(m || 0));
+  if (m < 60) return `${m} min${m === 1 ? "" : "s"}`;
+  const h = Math.round((m / 60) * 2) / 2; // to the nearest half hour
+  return `${h} hr${h === 1 ? "" : "s"}`;
+}
+
+const Boards = (() => {
+  const KEY = "sewer-rats:boards";
+  let s = null;
+  try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* storage unavailable */ }
+  s = s || {};
+  s.boards = s.boards || {};         // id → { id, title, image, minutes, updatedAt, finished, objects, assets }
+  s.keyrings = s.keyrings || {};     // id → { id, title, draft, cards, minutes, hue, finishedAt }
+  s.visibility = s.visibility || {}; // id → "private" (public is the default)
+
+  /** Returns false if the browser's storage is full (e.g. lots of big photos). */
+  const save = () => {
+    try { localStorage.setItem(KEY, JSON.stringify(s)); return true; } catch (e) { return false; }
+  };
+
+  return {
+    board: (id) => s.boards[id] || null,
+    saveBoard(rec) {
+      s.boards[rec.id] = { ...s.boards[rec.id], ...rec, updatedAt: Date.now() };
+      return save();
+    },
+    boards: () => Object.values(s.boards),
+
+    keyring: (id) => s.keyrings[id] || null,
+    keyrings: () => Object.values(s.keyrings),
+    saveKeyring(rec) {
+      s.keyrings[rec.id] = { ...s.keyrings[rec.id], ...rec, finishedAt: Date.now() };
+      return save();
+    },
+    /** A finished keyring in the same shape as KEYRINGS (for cards and the keyring page). */
+    keyringCard(id) {
+      const k = s.keyrings[id];
+      return k && {
+        id: k.id, title: k.title, cards: k.cards, time: formatMinutes(k.minutes),
+        hue: k.hue, draft: k.draft, image: IMG + "keyring.png",
+      };
+    },
+
+    isPrivate: (id) => s.visibility[id] === "private",
+    setPrivate(id, on) {
+      if (on) s.visibility[id] = "private"; else delete s.visibility[id];
+      save();
+    },
+  };
+})();
+
+/** Every draft board for Home and Profile: the ones you've worked on (most
+    recently touched first, finished or not), then the rest of the examples. */
+function allDrafts() {
+  const touched = Boards.boards()
+    .sort((a, b) => b.updatedAt - a.updatedAt)
+    .map((b) => {
+      const base = getDraft(b.id) || {};
+      return {
+        ...base,
+        id: b.id,
+        title: b.title || base.title || "Untitled draft board",
+        image: b.image || base.image || "",
+        time: formatMinutes(b.minutes),
+      };
+    });
+  const seen = new Set(touched.map((d) => d.id));
+  return [...touched, ...DRAFTS.filter((d) => !seen.has(d.id))]
+    .map((d) => ({ ...d, private: Boards.isPrivate(d.id) }));
+}
+
+/** Every keyring for Profile: the ones you finished (newest first), then the examples. */
+function allKeyrings() {
+  const mine = Boards.keyrings()
+    .sort((a, b) => b.finishedAt - a.finishedAt)
+    .map((k) => Boards.keyringCard(k.id));
+  return [...mine, ...KEYRINGS].map((k) => ({ ...k, private: Boards.isPrivate(k.id) }));
+}
+
+/** The keyring made from a draft board, if there is one yet. */
+function keyringIdForDraft(draftId) {
+  const mine = Boards.keyrings().find((k) => k.draft === draftId);
+  if (mine) return mine.id;
+  const theirs = OTHER_KEYRINGS.find((k) => k.draft === draftId);
+  if (theirs) return theirs.id;
+  const post = POSTS.find((p) => p.draft === draftId && p.keyring);
+  return post ? post.keyring : null;
+}
+
+/** The draft board a keyring was made from, if known. */
+function draftIdForKeyring(keyringId) {
+  const mine = Boards.keyring(keyringId);
+  if (mine) return mine.draft || null;
+  const theirs = OTHER_KEYRINGS.find((k) => k.id === keyringId);
+  if (theirs) return theirs.draft || null;
+  const post = POSTS.find((p) => p.keyring === keyringId && p.draft);
+  return post ? post.draft : null;
+}
+
+/** Who made a draft board / keyring: another user's id, or null if it's yours. */
+function boardOwner(id) {
+  const other = OTHER_DRAFTS.find((d) => d.id === id) || OTHER_KEYRINGS.find((k) => k.id === id);
+  return other ? other.owner : null;
+}
+
+/** Where a post's keyring (tag) icon goes: the project's keyring, or for your
+    own post made from a draft board, a deck to make that board's keyring.
+    null when there's nothing to open (no icon is shown). */
+function postKeyringHref(post) {
+  const id = (getKeyring(post.keyring) && post.keyring) || (post.draft && keyringIdForDraft(post.draft));
+  if (id) return ROUTES.keyring(id);
+  if (post.draft && post.author === CURRENT_USER.id) return `keyring.html?draft=${encodeURIComponent(post.draft)}`;
+  return null;
+}
+
+/* ---------- Keyring decks from draft boards ----------
+   A keyring is where you look back on a project, so its cards are made from
+   that project's draft board: each photo on the board becomes a card, with the
+   sticky notes (in the order you wrote them) as the captions. Keycards you
+   made on the board come first, as they are. Notes left over get their own card. */
+
+const CAPTION_LINE = 36; // characters that fit on one caption line of a keycard
+
+/** Wraps text onto a keycard's three caption lines (the last one is cut with …). */
+function captionLines(text) {
+  const words = String(text || "").replace(/\s+/g, " ").trim().split(" ").filter(Boolean);
+  const lines = [""];
+  for (const w of words) {
+    const cur = lines[lines.length - 1];
+    if (!cur) lines[lines.length - 1] = w;
+    else if ((cur + " " + w).length <= CAPTION_LINE) lines[lines.length - 1] = cur + " " + w;
+    else lines.push(w);
+  }
+  if (lines.length > 3) {
+    lines.length = 3;
+    lines[2] = lines[2].slice(0, CAPTION_LINE - 1).trimEnd() + "…";
+  }
+  while (lines.length < 3) lines.push("");
+  return lines;
+}
+
+/** A short card title from a note: "Apple patch: floral scrap…" → "Apple patch". */
+function noteTitle(text, n) {
+  const t = String(text || "").trim();
+  const head = t.split(/[:.!?\n]| - /)[0].trim();
+  if (head && head.length <= 16 && head !== t) return head;
+  // Otherwise as many whole words as fit (about 16 characters, what fits on a keycard)
+  let title = "";
+  for (const w of (head || t).split(/\s+/).filter(Boolean)) {
+    if ((title + " " + w).trim().length > 16) break;
+    title = (title + " " + w).trim();
+  }
+  return title || (t ? t.slice(0, 15) + "…" : `Step ${n}`);
+}
+
+const dateLabel = (ms) => new Date(ms).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" });
+
+/** The cards for a draft board's keyring: [{ title, date, caption: [3 lines], image, reaction }]. */
+function deckFromDraft(draftId) {
+  const board = Boards.board(draftId);
+  const draft = getDraft(draftId);
+  const assets = (board && board.assets) || {};
+  const date = dateLabel(board && board.updatedAt ? board.updatedAt : Date.now());
+  const photos = [];
+  const notes = [];
+  const deck = [];
+
+  if (board && board.objects) {
+    [...board.objects].sort((a, b) => a.id - b.id).forEach((o) => {
+      if (o.type === "image" && assets[o.assetId]) photos.push(assets[o.assetId]);
+      else if (o.type === "note" && o.text && o.text.trim()) notes.push(o.text.trim());
+      else if (o.type === "card" && (o.title || o.caption || assets[o.imageAssetId])) {
+        deck.push({
+          title: o.title || "", date: o.date || date, caption: captionLines(o.caption),
+          image: assets[o.imageAssetId] || null, reaction: o.reaction || "blank",
+        });
+      }
+    });
+  } else if (draft) {
+    photos.push(draft.image);
+    notes.push(...(draft.notes || []));
+  }
+
+  for (let i = 0; i < Math.max(photos.length, notes.length); i++) {
+    const n = deck.length + 1;
+    deck.push({
+      title: notes[i] ? noteTitle(notes[i], n) : `Step ${n}`,
+      date,
+      caption: captionLines(notes[i]),
+      image: photos[i] || null,
+      reaction: "blank",
+    });
+  }
+  return deck;
 }

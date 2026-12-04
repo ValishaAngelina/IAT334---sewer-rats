@@ -13,8 +13,8 @@ const ROUTES = {
   user: (id) => (id === CURRENT_USER.id ? "profile.html" : `profile.html?user=${encodeURIComponent(id)}`),
 
   // ---- Teammate pages (connect later) ----
-  drafts: "drafts.html",                                         // side nav "Draft"
-  draft: (id) => `draft.html?id=${encodeURIComponent(id)}`,      // a single draft moodboard
-  newDraft: "draft-new.html",                                    // Home "New" button: start a new draft
+  drafts: "whiteboard.html",                                     // side nav "Draft" (teammate's whiteboard)
+  draft: (id) => `whiteboard.html?id=${encodeURIComponent(id)}`, // a made draft board
+  newDraft: "whiteboard.html",                                   // Home "New Draft Board": a blank board
   keyring: (id) => `keyring.html?id=${encodeURIComponent(id)}`,  // a single keyring
 };

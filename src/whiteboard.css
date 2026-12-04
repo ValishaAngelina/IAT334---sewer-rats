@@ -51,8 +51,8 @@ button:focus-visible {
   align-items: center;
   justify-content: space-between;
   width: min(1366px, 100vw);
-  height: 67px;
-  padding: 20px;
+  height: 83px;
+  padding: 20px 40px 20px 24px;
   transform: translateX(-50%);
   background: #e6ebee;
 }
@@ -61,27 +61,37 @@ button:focus-visible {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 32px;
-  height: 32px;
-  padding: 6px;
-  border-radius: 3px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 8px;
   background: #e6ebee;
 }
 
 .icon-button img {
-  width: 19px;
-  height: 20px;
+  /* Icons keep their own shape (no squashing) */
+  flex: none;
+  width: 28px;
+  height: 28px;
+}
+
+/* Back arrow: the post page's back icon (arrow-down.svg turned to point left), same size */
+.back-button img {
+  width: 32px;
+  height: 32px;
+  transform: rotate(90deg);
 }
 
 .topbar-actions {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 12px;
 }
 
+/* Same size as the keyring page's buttons (Back to Draft Board / Complete Deck) */
 .gallery-button,
 .finish-button {
-  height: 36px;
+  height: 43px;
   border: 2px solid #494949;
   border-radius: 28px;
   background: #e6ebee;
@@ -93,18 +103,19 @@ button:focus-visible {
 .gallery-button {
   display: flex;
   align-items: center;
-  gap: 4px;
-  padding: 4px 12px 4px 6px;
+  gap: 5px;
+  padding: 8px 22px 8px 14px;
 }
 
 .gallery-button img {
-  width: 24px;
-  height: 24px;
+  flex: none;
+  width: 32px;
+  height: 32px;
 }
 
 .finish-button {
-  min-width: 78px;
-  padding: 4px 12px;
+  min-width: 100px;
+  padding: 8px 27px;
   border-color: #d5edff;
   background: #098dff;
   color: #d5edff;
@@ -113,7 +124,7 @@ button:focus-visible {
 .top-toolbar {
   position: absolute;
   z-index: 10;
-  top: 87px;
+  top: 109px; /* 26px below the 83px top bar, same as the side toolbar's gap from the left edge */
   left: 50%;
   display: flex;
   align-items: flex-start;
@@ -365,7 +376,7 @@ button:focus-visible {
   cursor: default;
 }
 
-dialog {
+dialog:where(:not(.photo-picker)) {
   width: min(420px, calc(100vw - 32px));
   border: 0;
   border-radius: 16px;
@@ -374,22 +385,22 @@ dialog {
   box-shadow: 0 18px 60px rgba(73, 73, 73, 0.18);
 }
 
-dialog::backdrop {
+dialog:where(:not(.photo-picker))::backdrop {
   background: rgba(73, 73, 73, 0.18);
 }
 
-dialog form {
+dialog:where(:not(.photo-picker)) form {
   display: grid;
   gap: 12px;
   padding: 20px;
 }
 
-dialog h2,
-dialog p {
+dialog:where(:not(.photo-picker)) h2,
+dialog:where(:not(.photo-picker)) p {
   margin: 0;
 }
 
-dialog button {
+dialog:where(:not(.photo-picker)) button {
   justify-self: end;
   padding: 8px 14px;
   border-radius: 20px;
@@ -407,12 +418,12 @@ dialog button {
   }
 
   .gallery-button {
-    width: 36px;
+    width: 43px;
     padding: 4px;
   }
 
   .top-toolbar {
-    top: 78px;
+    top: 93px; /* 10px below the top bar, same as the side toolbar's gap here */
   }
 
   .left-toolbar {
@@ -571,17 +582,17 @@ dialog button {
   gap: 8px;
 }
 
-dialog .dialog-actions button {
+dialog:where(:not(.photo-picker)) .dialog-actions button {
   justify-self: auto;
 }
 
-dialog button.secondary {
+dialog:where(:not(.photo-picker)) button.secondary {
   border: 2px solid #494949;
   background: transparent;
   color: #494949;
 }
 
-dialog button:disabled {
+dialog:where(:not(.photo-picker)) button:disabled {
   cursor: default;
   opacity: 0.4;
 }
@@ -729,15 +740,16 @@ body.is-dragging-item * {
 }
 
 /* Delete "x" at the top-right of the selection box (Figma: Icon Library 2462:25213).
-   The 12.5px icon sits in a 24px hit area; JS positions its centre. */
+   Sized to match the other 32px buttons: a 24px icon in a 32px hit area;
+   JS positions its centre. */
 .delete-selection {
   position: absolute;
   z-index: 6;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 24px;
-  height: 24px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border-radius: 50%;
   background: transparent;
@@ -750,6 +762,8 @@ body.is-dragging-item * {
 
 .delete-selection img {
   display: block;
+  width: 24px;
+  height: 24px;
   transition: transform 120ms ease;
 }
 
@@ -1320,10 +1334,38 @@ body.is-dragging-item * {
 }
 
 /* Finish pop-up (Figma 1789:41405): congrats card over the dimmed board */
+/* × in the top-right corner (same close icon as the app's other pop-ups) */
+.finish-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+}
+
+.finish-close:hover {
+  background: #e6ebee;
+}
+
+.finish-close img {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
 .finish-dialog {
+  position: fixed; /* positioning context for the × (dialogs are centred by the browser) */
   width: fit-content;
   max-width: calc(100vw - 32px);
-  padding: 16px 20px;
+  padding: 16px 52px; /* room for the × on the right, balanced on the left */
   border-radius: 12px;
   background: #f7f7f7;
   box-shadow: none;
@@ -1409,3 +1451,31 @@ body.is-dragging-item * {
     opacity: 0;
   }
 }
+
+/* Name of the opened draft board, next to the home button */
+.board-title {
+  flex: 1;
+  min-width: 0;
+  margin: 0 0 0 16px;
+  overflow: hidden;
+  color: #222;
+  font-size: 24px;
+  font-weight: 500;
+  letter-spacing: 0.48px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* Tap the name to rename the board */
+.board-title {
+  flex: 0 1 auto; /* only as wide as the name, so the hover box hugs it */
+  max-width: 50%;
+  margin-right: auto;
+  padding: 2px 6px;
+  border-radius: 6px;
+  outline: none;
+  cursor: text;
+}
+.board-title:hover { background: rgba(255, 255, 255, 0.55); }
+.board-title:focus { background: #f7f7f7; box-shadow: 0 0 0 2px #539eff; text-overflow: clip; }
+.board-title:empty::before { content: attr(data-placeholder); color: #727272; }

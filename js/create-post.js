@@ -17,7 +17,6 @@
   const tagsEl = document.getElementById("cp-tags");
   const photosEl = document.getElementById("cp-photos");
   const chipsEl = document.getElementById("cp-chips");
-  const fileEl = document.getElementById("cp-file");
   const linkRow = document.getElementById("cp-link-row");
   const linkEl = document.getElementById("cp-link");
 
@@ -225,7 +224,7 @@
   function renderBoardMenu() {
     popovers[2].menu.innerHTML = `
       <div class="cp-pop-head">
-        <span class="t-subheader">Attach a draft</span>
+        <span class="t-subheader">Attach a draft board</span>
       </div>
       <div class="cp-board-list">${DRAFTS.map((d) => `
         <button class="cp-board" type="button" data-board="${d.id}" aria-pressed="${draft.board === d.id}"
@@ -269,170 +268,26 @@
     });
   }
 
-  // "Import from device…" in the picker opens the iPad's own photo chooser
-  fileEl.addEventListener("change", async () => {
-    const files = [...fileEl.files].slice(0, MAX_PHOTOS - draft.photos.length);
-    for (const f of files) {
-      try { draft.photos.push(await shrink(f)); } catch (e) { /* not an image */ }
-    }
-    fileEl.value = "";
-    renderAttachments();
-    picker.close();
-  });
+  /* ---------- Photos: the shared photo picker (js/photo-picker.js) ---------- */
 
-  /* ---------- Photo picker (opens from the image button) ---------- */
-
-  // A pretend camera roll. `in` lists the sidebar views each photo shows up in.
-  const LIBRARY = [
-    { src: IMG + "library-knit-top.jpg",        name: "Knit tank top",        in: ["favorites", "recent", "people"] },
-    { src: IMG + "library-fish-tee.jpg",        name: "Embroidered fish tee", in: ["favorites", "recent"] },
-    { src: IMG + "draft-shirt.jpg",             name: "Shirt draft",          in: ["recent"] },
-    { src: IMG + "ov-sewing-hands.webp",        name: "Sewing by hand",       in: ["people"] },
-    { src: IMG + "ov-embroidered-shirt.webp",   name: "Embroidered shirt",    in: ["favorites"] },
-    { src: IMG + "ov-boro-jacket.webp",         name: "Patchwork jacket",     in: [] },
-    { src: IMG + "ov-spools-blue.webp",         name: "Blue thread spools",   in: [] },
-    { src: IMG + "ov-cross-stitch.webp",        name: "Cross-stitch",         in: [] },
-    { src: IMG + "ov-buttons-jar.webp",         name: "Jar of buttons",       in: ["favorites"] },
-    { src: IMG + "ov-quilt-hexagon.webp",       name: "Hexagon quilt",        in: [] },
-    { src: IMG + "ov-bag-red.webp",             name: "Red bag",              in: [] },
-    { src: IMG + "ov-shears.webp",              name: "Fabric shears",        in: [] },
-    { src: IMG + "ov-machine-sewing.webp",      name: "Sewing machine",       in: ["people"] },
-    { src: IMG + "ov-embroidered-blouse.webp",  name: "Embroidered coat",     in: [] },
-    { src: IMG + "ov-sewing-kit.webp",          name: "Sewing kit",           in: [] },
-  ];
-  // "Collection" is your saved moodboards
-  const COLLECTION = DRAFTS.map((d) => ({ src: d.image, name: d.title, in: [] }));
-
-  const VIEWS = {
-    photos: "Photos", collection: "Collection", favorites: "Favorites", recent: "Recently Saved",
-    videos: "Videos", screenshots: "Screenshots", people: "People",
-  };
-
-  const picker = document.getElementById("photo-picker");
   const photoBtn = document.getElementById("cp-photo-btn");
-  const ppGrid = document.getElementById("pp-grid");
-  const ppTitle = document.getElementById("pp-title");
-  const ppSearch = document.getElementById("pp-search");
-  const ppBar = document.getElementById("pp-bar");
-  const ppCount = document.getElementById("pp-count");
-  const ppAdd = document.getElementById("pp-add");
-  const pp = { view: "photos", picked: [] };   // picked = srcs, in the order tapped
-
-  const room = () => MAX_PHOTOS - draft.photos.length;
-
-  function photosInView() {
-    const list = pp.view === "photos" ? LIBRARY
-      : pp.view === "collection" ? COLLECTION
-      : LIBRARY.filter((p) => p.in.includes(pp.view));
-    const q = ppSearch.value.trim().toLowerCase();
-    return q ? list.filter((p) => p.name.toLowerCase().includes(q)) : list;
-  }
-
-  function renderPicker() {
-    ppTitle.textContent = VIEWS[pp.view];
-    picker.querySelectorAll(".pp-row[data-view]").forEach((b) => {
-      if (b.dataset.view === pp.view) b.setAttribute("aria-current", "true");
-      else b.removeAttribute("aria-current");
-    });
-
-    const list = photosInView();
-    const full = pp.picked.length >= room();
-    let html = list.map((p) => {
-      const n = pp.picked.indexOf(p.src) + 1;   // 1, 2, 3… in the order you tapped
-      return `
-        <button class="pp-tile" type="button" role="option" aria-selected="${n > 0}" data-src="${escapeHTML(p.src)}"
-          aria-label="${escapeHTML(p.name)}" ${!n && full ? "aria-disabled=\"true\"" : ""}>
-          <img src="${escapeHTML(p.src)}" alt="" loading="lazy" />
-          ${n ? `<span class="pp-check" aria-hidden="true">${n}</span>` : ""}
-        </button>`;
-    }).join("");
-
-    if (!list.length) {
-      const q = ppSearch.value.trim();
-      html = `<p class="pp-empty t-primary">${q ? `No photos match “${escapeHTML(q)}”.` : `No ${VIEWS[pp.view].toLowerCase()} yet.`}</p>`;
-    }
-    // Empty grey squares fill out the last rows, like the Figma grid
-    // (at least 5 rows of 3, and never a half-empty last row)
-    const blanks = list.length ? Math.max(15, Math.ceil(list.length / 3) * 3) - list.length : 0;
-    html += `<span class="pp-tile pp-tile--blank" aria-hidden="true"></span>`.repeat(blanks);
-    ppGrid.innerHTML = html;
-
-    ppBar.hidden = !pp.picked.length;
-    ppCount.textContent = full
-      ? `${pp.picked.length} selected (max ${MAX_PHOTOS} photos per post)`
-      : `${pp.picked.length} selected`;
-    ppAdd.textContent = pp.picked.length > 1 ? `Add ${pp.picked.length} photos` : "Add photo";
-  }
-
-  function openPicker() {
+  photoBtn.addEventListener("click", () => {
     closePopovers();
-    if (room() <= 0) { alert(`A post can have up to ${MAX_PHOTOS} photos. Remove one to add another.`); return; }
-    pp.view = "photos";
-    pp.picked = [];
-    ppSearch.value = "";
-    renderPicker();
-    picker.showModal();
-    picker.scrollTop = 0;
-    ppGrid.scrollTop = 0;
-    document.getElementById("pp-close").focus();
-  }
-
-  photoBtn.addEventListener("click", openPicker);
-  document.getElementById("pp-close").addEventListener("click", () => picker.close());
-  picker.addEventListener("close", () => photoBtn.focus());
-
-  // Tapping the dimmed area outside closes it (and stays on the New Post pop-up)
-  picker.addEventListener("click", (e) => {
-    if (e.target !== picker) return;
-    const r = picker.getBoundingClientRect();
-    if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) picker.close();
-  });
-  // Escape closes only the picker, not the post underneath
-  picker.addEventListener("cancel", (e) => { e.stopPropagation(); });
-
-  // Sidebar: switch view, or open/close a section
-  picker.querySelector(".pp-side").addEventListener("click", (e) => {
-    const row = e.target.closest(".pp-row[data-view]");
-    if (row) { pp.view = row.dataset.view; ppSearch.value = ""; renderPicker(); ppGrid.scrollTop = 0; return; }
-    const head = e.target.closest(".pp-head");
-    if (head) {
-      const open = head.getAttribute("aria-expanded") !== "true";
-      head.setAttribute("aria-expanded", String(open));
-      document.getElementById(head.getAttribute("aria-controls")).hidden = !open;
-    }
-  });
-
-  // Tap a photo to pick it, tap again to unpick
-  ppGrid.addEventListener("click", (e) => {
-    const tile = e.target.closest(".pp-tile[data-src]");
-    if (!tile) return;
-    const src = tile.dataset.src;
-    const i = pp.picked.indexOf(src);
-    if (i >= 0) pp.picked.splice(i, 1);
-    else if (pp.picked.length < room()) pp.picked.push(src);
-    else return;
-    renderPicker();
-    ppGrid.querySelector(`[data-src="${CSS.escape(src)}"]`)?.focus();
-  });
-
-  ppSearch.addEventListener("input", renderPicker);
-  ppSearch.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); ppSearch.blur(); } });
-
-  // Mic: voice search where the browser supports it, otherwise just the keyboard
-  const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
-  document.getElementById("pp-mic").addEventListener("click", (e) => {
-    e.preventDefault();
-    if (!Speech) { ppSearch.focus(); return; }
-    const rec = new Speech();
-    rec.lang = "en-US";
-    rec.onresult = (ev) => { ppSearch.value = ev.results[0][0].transcript.replace(/[.?!]$/, ""); renderPicker(); };
-    rec.start();
-  });
-
-  ppAdd.addEventListener("click", () => {
-    draft.photos.push(...pp.picked.slice(0, room()));
-    renderAttachments();
-    picker.close();
+    const room = MAX_PHOTOS - draft.photos.length;
+    if (room <= 0) { alert(`A post can have up to ${MAX_PHOTOS} photos. Remove one to add another.`); return; }
+    PhotoPicker.open({
+      max: room,
+      limitNote: `max ${MAX_PHOTOS} photos per post`,
+      returnFocus: photoBtn,
+      onAdd: (srcs) => { draft.photos.push(...srcs); renderAttachments(); },
+      // "Import from device…": real photos, shrunk so they fit in storage
+      onFiles: async (files) => {
+        for (const f of files) {
+          try { draft.photos.push(await shrink(f)); } catch (e) { /* not an image */ }
+        }
+        renderAttachments();
+      },
+    });
   });
 
   /* ---------- Link ---------- */
@@ -477,7 +332,7 @@
     if (draft.link) chips.push(`<span class="cp-chip t-secondary"><img src="${ICON}link.svg" alt="" /><span>${escapeHTML(draft.link.replace(/^https?:\/\//, ""))}</span>
       <button type="button" data-remove="link" aria-label="Remove link">×</button></span>`);
     if (board) chips.push(`<span class="cp-chip t-secondary"><img src="${ICON}moodboard.svg" alt="" /><span>${escapeHTML(board.title)} · ${escapeHTML(board.time)}</span>
-      <button type="button" data-remove="board" aria-label="Remove moodboard">×</button></span>`);
+      <button type="button" data-remove="board" aria-label="Remove draft board">×</button></span>`);
     chipsEl.hidden = !chips.length;
     chipsEl.innerHTML = chips.join("");
   }

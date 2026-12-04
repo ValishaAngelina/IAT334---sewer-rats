@@ -22,8 +22,8 @@ const view = () => stage.dataset.view;
 // ---------------------------------------------------------------------------
 
 const photoModal = document.querySelector('.photo-modal');
-const sideNav = document.querySelector('#side-nav');
-const sideCollapse = document.querySelector('#side-collapse');
+// The app's shared side nav: js/components.js draws it into #sidenav on load.
+const sideNav = document.querySelector('#sidenav');
 
 const NAV_OPEN = 272;
 const NAV_COLLAPSED = 92; // Figma Side Nav "Collapsed": 40px icons + 26px padding
@@ -36,7 +36,9 @@ const mainCentre = () => layout.navW + (layout.stageW - layout.navW) / 2;
 function layoutStage() {
   const s = Math.min(window.innerWidth / 1366, window.innerHeight / 1024);
   layout.stageW = window.innerWidth / s;
-  layout.navW = sideNav.classList.contains('is-collapsed') ? NAV_COLLAPSED : NAV_OPEN;
+  // The side nav sits outside the artboard at its normal size (as on Home), so
+  // in artboard px it's its real width divided by the scale.
+  layout.navW = (sideNav.classList.contains('is-collapsed') ? NAV_COLLAPSED : NAV_OPEN) / s;
   stage.style.setProperty('--s', String(s));
   stage.style.setProperty('--stage-w', `${layout.stageW}px`);
   stage.style.setProperty('--stage-h', `${window.innerHeight / s}px`);
@@ -47,16 +49,9 @@ function layoutStage() {
   photoModal.style.setProperty('--s', String(Math.min(1, s * 1.15, (window.innerHeight - 24) / 712)));
 }
 
-function setNavCollapsed(collapsed) {
-  sideNav.classList.toggle('is-collapsed', collapsed);
-  sideCollapse.setAttribute('aria-expanded', String(!collapsed));
-  const label = collapsed ? 'Expand Sidebar' : 'Collapse Sidebar';
-  sideCollapse.setAttribute('aria-label', label);
-  sideCollapse.querySelector('img').src = `${ASSET}/${collapsed ? 'icon-extend' : 'icon-collapse'}.svg`;
-  sideCollapse.querySelector('.side-label').textContent = label;
-  layoutStage();
-}
-sideCollapse.addEventListener('click', () => setNavCollapsed(!sideNav.classList.contains('is-collapsed')));
+// The nav opens/closes like on every other page (its own button, remembered
+// across pages). Re-lay out the stage whenever it does.
+new MutationObserver(layoutStage).observe(sideNav, { attributes: true, attributeFilter: ['class'] });
 window.addEventListener('resize', layoutStage);
 
 // ---------------------------------------------------------------------------
@@ -79,8 +74,6 @@ function setView(next) {
   closeAccessories();
   select(null);
   if (typeof selectAccessory === 'function') selectAccessory(null);
-  // Figma: the card view has the side nav collapsed; decorating and the finished keyring have it open.
-  setNavCollapsed(next === 'deck');
   document.activeElement?.blur?.();
 }
 
@@ -93,7 +86,9 @@ title.addEventListener('keydown', (event) => {
 
 // â€¹ goes back a step: card view â†’ the whiteboard (draft), cover â†’ cards, finished â†’ cover.
 document.querySelector('#kr-back').addEventListener('click', () => {
-  if (view() === 'deck') window.location.href = 'whiteboard.html';
+  // Someone else's keyring: back to wherever you opened it from (their post)
+  if (krOwnerId) { if (window.history.length > 1) window.history.back(); else window.location.href = 'index.html'; return; }
+  if (view() === 'deck') window.location.href = draftHref(); // this keyring's draft board (see the end)
   else setView(view() === 'cover' ? 'deck' : 'cover');
 });
 
@@ -581,6 +576,7 @@ completeKeyringButton.addEventListener('click', () => {
   select(null);
   closeAccessories();
   setView('complete'); // the keyring's resting place is the finished view
+  saveMadeKeyring();   // adds it to Profile → Keyring collection (see the end)
   announcer.textContent = 'Keyring complete!';
   // The celebration always autoplays on arrival, even with "reduce motion" on (it's the
   // reward moment, and it can be skipped with a click, Esc or Enter).
@@ -1299,3 +1295,92 @@ window.addEventListener('keydown', (event) => {
 });
 
 setView('deck');
+
+// ---------------------------------------------------------------------------
+// Which keyring this is (saved with Boards in js/data.js)
+//   keyring.html?id=keyring-3    a finished keyring (an example, or one you finished)
+//   keyring.html?draft=board-x   the keyring for that draft board: shown finished if
+//                                it's been made, otherwise a deck to make it
+// Completing a keyring adds it to Profile → Keyring collection. Each keyring
+// can be Public or Private (top bar).
+// ---------------------------------------------------------------------------
+
+const krParams = new URLSearchParams(location.search);
+let krDraft = krParams.get('draft');
+let krId = krParams.get('id') || (krDraft && keyringIdForDraft(krDraft)) || null;
+if (krId && !krDraft) krDraft = draftIdForKeyring(krId);
+// One not made yet still needs an id, so Public / Private can be set before finishing
+if (!krId) krId = krDraft ? `kr-${krDraft}` : `kr-${Date.now().toString(36)}`;
+const krOwnerId = boardOwner(krId); // someone else's keyring (from their post): view only
+if (krOwnerId && getKeyring(krId)?.private) location.replace(ROUTES.user(krOwnerId)); // their private one: not viewable
+const isExampleKeyring = krOwnerId || KEYRINGS.some((k) => k.id === krId);
+
+/** This keyring's draft board (or a new board if it wasn't made from one). */
+function draftHref() {
+  return krDraft ? ROUTES.draft(krDraft) : 'whiteboard.html';
+}
+document.querySelectorAll('a[href="whiteboard.html"]').forEach((a) => { a.href = draftHref(); });
+
+const madeKeyring = getKeyring(krId);
+if (madeKeyring) {
+  // Finished: show it complete, named and tinted like its picture in the collection
+  document.title = `${madeKeyring.title} · Keyring`;
+  title.textContent = madeKeyring.title;
+  keyringEl.classList.add('is-sample');
+  if (madeKeyring.hue) keyringEl.style.filter = `hue-rotate(${madeKeyring.hue}deg)`;
+  setView('complete');
+} else if (krDraft) {
+  // Making the keyring for a draft board: start with the board's name
+  const draft = allDrafts().find((d) => d.id === krDraft);
+  if (draft) {
+    title.textContent = draft.title;
+    document.title = `${draft.title} · Keyring`;
+  }
+}
+
+// The cards are the project's story: the deck you saved when you finished it,
+// otherwise made from its draft board's photos and sticky notes (deckFromDraft
+// in js/data.js). A keyring with no draft board starts with one empty card;
+// the examples without one keep the sample deck.
+const savedDeck = Boards.keyring(krId)?.deck;
+const startDeck = savedDeck || (krDraft ? deckFromDraft(krDraft) : madeKeyring ? null : []);
+if (startDeck) {
+  const fresh = startDeck.map((c) => ({ ...c, caption: [...c.caption] }));
+  cards.splice(0, cards.length, ...(fresh.length ? fresh : [emptyCard()]));
+  renderDeck();
+}
+
+if (krOwnerId) {
+  // Who made it, instead of Public / Private. No draft board shared: no button for one.
+  document.querySelector('.kr-topbar-actions').prepend(VisibilityToggle.owner(krOwnerId));
+  if (!krDraft) document.querySelectorAll('.kr-topbar-actions a[href^="whiteboard.html"]').forEach((a) => { a.style.display = 'none'; });
+} else {
+  document.querySelector('.kr-topbar-actions').prepend(VisibilityToggle.create(() => krId).el);
+}
+
+function saveMadeKeyring() {
+  if (isExampleKeyring) return; // the examples are already in the collection
+  const board = krDraft && Boards.board(krDraft);
+  const example = krDraft && getDraft(krDraft);
+  const minutes = board ? board.minutes : example ? minutesOf(example.time) : 0;
+  const filled = cards.filter((c) => c.title || c.image || c.caption.some(Boolean)).length;
+  // An undecorated keyring gets the sample finish; give it its own colour.
+  // A decorated one keeps the colours you drew with.
+  let hue = Boards.keyring(krId)?.hue;
+  if (hue === undefined) hue = isDecorated() ? 0 : Math.floor(Math.random() * 360);
+  if (hue && !isDecorated()) keyringEl.style.filter = `hue-rotate(${hue}deg)`;
+  const rec = {
+    id: krId,
+    title: title.textContent.trim() || 'Untitled deck',
+    draft: krDraft,
+    cards: filled || cards.length,
+    minutes,
+    hue,
+    deck: cards.map((c) => ({ ...c, caption: [...c.caption] })), // so you can look back through it
+  };
+  // Storage full (big photos from the device): keep the deck without those photos
+  if (!Boards.saveKeyring(rec)) {
+    Boards.saveKeyring({ ...rec, deck: rec.deck.map((c) => ({ ...c, image: c.image && c.image.length > 300000 ? null : c.image })) });
+  }
+  window.history.replaceState(null, '', `?id=${encodeURIComponent(krId)}`);
+}

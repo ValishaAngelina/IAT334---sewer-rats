@@ -4,15 +4,19 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Sewer Rats Drawing</title>
+    <title>Draft Board</title>
     <link rel="stylesheet" href="src/whiteboard.css" />
+    <link rel="stylesheet" href="css/photo-picker.css" />
+    <link rel="stylesheet" href="css/visibility-toggle.css" />
   </head>
   <body>
     <main class="drawing-workspace" id="drawing-workspace" data-mode="design">
       <header class="topbar" aria-label="Main navigation">
-        <button class="icon-button home-button" type="button" aria-label="Go home">
-          <img src="assets/1cbd8d25-6455-4bce-9d17-374ebecdec9b.svg" alt="" />
+        <button class="icon-button back-button" type="button" aria-label="Go back">
+          <img src="assets/icons/arrow-down.svg" alt="" />
         </button>
+        <!-- Name of this draft board; tap to rename it. Filled in by whiteboard.js -->
+        <h1 class="board-title" id="board-title" contenteditable="true" spellcheck="false" role="textbox" aria-label="Draft board name" data-placeholder="Untitled draft board" hidden></h1>
         <div class="topbar-actions">
           <button class="gallery-button" id="gallery-button" type="button">
             <img src="assets/a55926cb-151f-4429-a477-44a1b4293efd.svg" alt="" />
@@ -271,8 +275,9 @@
 
       <!-- Finish pop-up (Figma 1789:41405) over the dimmed board -->
       <dialog id="finish-dialog" class="finish-dialog" aria-labelledby="finish-title" tabindex="-1">
+        <button class="finish-close" id="finish-close" type="button" aria-label="Close"><img src="assets/icons/close.svg" alt="" /></button>
         <div class="finish-text">
-          <h2 id="finish-title">Congrats on finishing your draft!</h2>
+          <h2 id="finish-title">Congrats on finishing your draft board!</h2>
           <p>Go look at your keyrings</p>
         </div>
         <a class="finish-keyring" href="keyring.html">
@@ -294,6 +299,10 @@
       </dialog>
 
     </main>
+    <script src="js/routes.js"></script>
+    <script src="js/data.js"></script>
+    <script src="js/photo-picker.js"></script>
+    <script src="js/visibility-toggle.js"></script>
     <script src="src/whiteboard.js"></script>
   </body>
 </html>

@@ -22,7 +22,7 @@
   const author = displayUser(post.author);
   // Only shown when this project was made from a draft / turned into a keyring
   const draft = getDraft(post.draft);
-  const keyring = getKeyring(post.keyring);
+  const keyringHref = postKeyringHref(post); // the keyring for this project (or a deck to make it)
 
   document.title = `${post.projectTitle}: Forum`;
 
@@ -46,14 +46,14 @@
           aria-label="${fav ? "Remove from favourites" : "Save to favourites"}">
           ${toggleIcon("bookmark", fav)}<span>${post.saves + (fav ? 1 : 0)}</span>
         </button>
-        ${keyring ? `
-        <a class="icon-btn icon-link" href="${ROUTES.keyring(keyring.id)}" title="Keyring: ${escapeHTML(keyring.title)}"
-          aria-label="Open the keyring for this project: ${escapeHTML(keyring.title)}">
+        ${keyringHref ? `
+        <a class="icon-btn icon-link" href="${keyringHref}" title="Keyring"
+          aria-label="Open the keyring for this project">
           <img src="${ICON}tag.svg" alt="" />
         </a>` : ""}
         ${draft ? `
-        <a class="icon-moodboard icon-link" href="${ROUTES.draft(draft.id)}" title="Draft: ${escapeHTML(draft.title)} (${escapeHTML(draft.time)})"
-          aria-label="Open the draft for this project: ${escapeHTML(draft.title)}, ${escapeHTML(draft.time)} spent">
+        <a class="icon-moodboard icon-link" href="${ROUTES.draft(draft.id)}" title="Draft board: ${escapeHTML(draft.title)} (${escapeHTML(draft.time)})"
+          aria-label="Open the draft board for this project: ${escapeHTML(draft.title)}, ${escapeHTML(draft.time)} spent">
           <img src="${ICON}moodboard.svg" alt="" />
         </a>` : ""}
         <button class="icon-btn ${Store.isFlagged(post.id) ? "is-on" : ""}" data-action="flag" type="button" aria-label="Report" aria-pressed="${Store.isFlagged(post.id)}">
