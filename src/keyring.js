@@ -199,9 +199,9 @@ const cards = [
 // Keycard (Figma "Card" 1260:3767) is 346×642. In the row it's 0.712×; selected, 0.853×.
 const CARD_W = 346;
 // Card sizes (set by sizeDeck, from the window): big enough that the cards'
-// smallest text (18px date / captions) is never under 16px on screen, even
-// on an unselected card. The selected card is a little bigger again.
-const MIN_TEXT = 16;
+// smallest text (18px date / captions) is about 15px on screen, even on an
+// unselected card. The selected card is a little bigger again.
+const MIN_TEXT = 15;
 const SMALLEST_FONT = 18;
 const SELECTED_GROW = 1.12;
 let ROW_SCALE = 0.7118;
