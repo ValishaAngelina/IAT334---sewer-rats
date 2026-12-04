@@ -2385,8 +2385,11 @@ document.querySelectorAll('[data-tip-image]').forEach((tool) => {
   }, true);
 
   // Keyboard
-  tool.addEventListener('focus', () => { if (tool.matches(':focus-visible')) showTip(tool); });
-  tool.addEventListener('blur', (event) => { if (!tipPanel.contains(event.relatedTarget)) hideTipSoon(); });
+  // focusin/focusout so a group (the mode toggle) works too: its buttons take the focus
+  tool.addEventListener('focusin', (event) => { if (event.target.matches(':focus-visible')) showTip(tool); });
+  tool.addEventListener('focusout', (event) => {
+    if (!tipPanel.contains(event.relatedTarget) && !tool.contains(event.relatedTarget)) hideTipSoon();
+  });
 });
 
 // Moving onto the panel (to press Learn more) keeps it open

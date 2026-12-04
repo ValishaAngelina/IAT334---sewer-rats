@@ -1544,7 +1544,7 @@ body.is-dragging-item * {
   pointer-events: none;
 }
 
-/* The clip: 3px #dadada border, 6px corners. A picture only, nothing to click. */
+/* The clip: 3px #dadada border, 20px corners. A picture only, nothing to click. */
 .tool-tip-card {
   position: relative;
   z-index: 1;
@@ -1552,7 +1552,7 @@ body.is-dragging-item * {
   aspect-ratio: 1131 / 945;
   overflow: hidden;
   border: 3px solid #dadada;
-  border-radius: 6px;
+  border-radius: 20px;
   background: #f7f7f7;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
 }
