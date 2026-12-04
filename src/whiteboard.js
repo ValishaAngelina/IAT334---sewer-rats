@@ -2403,6 +2403,61 @@ document.addEventListener('pointerdown', (event) => {
 });
 document.addEventListener('keydown', (event) => { if (event.key === 'Escape' && tipFor) hideTip(); });
 
+// ---------------------------------------------------------------------------
+// Tutorials button (bottom-left): one panel with every tool's tutorial clip.
+// Built from the same data-tip-* attributes, so a new tool tutorial shows up
+// here automatically. The clips only download once the panel is opened.
+// ---------------------------------------------------------------------------
+
+const tutorialsButton = document.querySelector('#tutorials-button');
+const tutorialsPanel = document.querySelector('#tutorials-panel');
+const tutorialsList = document.querySelector('#tutorials-list');
+
+document.querySelectorAll('[data-tip-image]').forEach((tool) => {
+  const { tipImage: still, tipGif: clip, tipAlt } = tool.dataset;
+  const item = document.createElement('li');
+  const img = document.createElement('img');
+  img.src = still;
+  img.alt = tipAlt || '';
+  img.loading = 'lazy';
+  if (clip) img.dataset.clip = clip;
+  item.append(img);
+  tutorialsList.append(item);
+});
+
+function openTutorials() {
+  hideTip();
+  tutorialsPanel.hidden = false;
+  tutorialsButton.setAttribute('aria-expanded', 'true');
+  tutorialsList.querySelectorAll('img[data-clip]').forEach((img) => {
+    const clip = img.dataset.clip;
+    if (loadedClips.has(clip)) { img.src = clip; return; }
+    const pre = new Image();
+    pre.onload = () => { loadedClips.add(clip); img.src = clip; };
+    pre.src = clip;
+  });
+  document.querySelector('#tutorials-close').focus();
+}
+
+function closeTutorials({ returnFocus = false } = {}) {
+  if (tutorialsPanel.hidden) return;
+  tutorialsPanel.hidden = true;
+  tutorialsButton.setAttribute('aria-expanded', 'false');
+  if (returnFocus) tutorialsButton.focus();
+}
+
+tutorialsButton.addEventListener('click', () => {
+  if (tutorialsPanel.hidden) openTutorials();
+  else closeTutorials();
+});
+document.querySelector('#tutorials-close').addEventListener('click', () => closeTutorials({ returnFocus: true }));
+document.addEventListener('pointerdown', (event) => {
+  if (!tutorialsPanel.contains(event.target) && !tutorialsButton.contains(event.target)) closeTutorials();
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !tutorialsPanel.hidden) closeTutorials({ returnFocus: true });
+});
+
 const actions = {
   undo,
   redo,

@@ -314,6 +314,17 @@
         </div>
       </div>
 
+      <!-- Tutorials button (Figma 2663:23762), bottom-left: opens every tool tutorial in one
+           place. The list is built by whiteboard.js from the tools that have data-tip-image. -->
+      <button class="tutorials-button" id="tutorials-button" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="tutorials-panel">Tutorials</button>
+      <section class="tutorials-panel" id="tutorials-panel" role="dialog" aria-labelledby="tutorials-title" hidden>
+        <div class="tutorials-head">
+          <h2 id="tutorials-title">Tutorials</h2>
+          <button class="tutorials-close" id="tutorials-close" type="button" aria-label="Close tutorials">&times;</button>
+        </div>
+        <ul class="tutorials-list" id="tutorials-list"></ul>
+      </section>
+
     </main>
     <script src="js/routes.js"></script>
     <script src="js/data.js"></script>

@@ -1567,3 +1567,101 @@ body.is-dragging-item * {
 @media (prefers-reduced-motion: reduce) {
   .tool-tip { transition: none; }
 }
+
+/* ---------------------------------------------------------------------------
+   Tutorials (Figma 2663:23762): a pill in the bottom-left corner that opens
+   every tool tutorial in one panel above it.
+   --------------------------------------------------------------------------- */
+
+.tutorials-button {
+  position: absolute;
+  z-index: 12;
+  left: 26px; /* lines up with the side toolbar */
+  bottom: 20px;
+  padding: 4px 14px;
+  border: 2px solid #494949;
+  border-radius: 28px;
+  background: #e6ebee;
+  color: #494949;
+  font-size: 18px;
+  line-height: normal;
+  letter-spacing: 0.36px;
+  cursor: pointer;
+}
+
+.tutorials-button:hover,
+.tutorials-button[aria-expanded="true"] { background: #dce3e7; }
+.tutorials-button:active { transform: scale(0.97); }
+
+.tutorials-panel {
+  position: absolute;
+  z-index: 31; /* above the hover tutorial card */
+  left: 26px;
+  bottom: 68px; /* just above the button */
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 52px));
+  max-height: calc(100% - 83px - 90px); /* stays under the top bar */
+  padding: 16px;
+  border-radius: 20px;
+  background: #f7f7f7;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.16);
+}
+
+.tutorials-panel[hidden] { display: none; }
+
+.tutorials-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.tutorials-head h2 {
+  margin: 0;
+  color: #494949;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.36px;
+}
+
+.tutorials-close {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #494949;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tutorials-close:hover { background: #e6ebee; }
+
+.tutorials-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+/* Same card as the hover tutorial: 3px #dadada border, 20px corners */
+.tutorials-list li {
+  flex: none;
+  aspect-ratio: 1131 / 945;
+  overflow: hidden;
+  border: 3px solid #dadada;
+  border-radius: 20px;
+  background: #fff;
+}
+
+.tutorials-list img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
