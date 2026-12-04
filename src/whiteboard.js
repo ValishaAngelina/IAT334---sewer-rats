@@ -2413,8 +2413,11 @@ const tutorialsButton = document.querySelector('#tutorials-button');
 const tutorialsPanel = document.querySelector('#tutorials-panel');
 const tutorialsList = document.querySelector('#tutorials-list');
 
+const listedTips = new Set(); // a tool in both toolbars (the keycard) is listed once
 document.querySelectorAll('[data-tip-image]').forEach((tool) => {
   const { tipImage: still, tipGif: clip, tipAlt } = tool.dataset;
+  if (listedTips.has(still)) return;
+  listedTips.add(still);
   const item = document.createElement('li');
   const img = document.createElement('img');
   img.src = still;
