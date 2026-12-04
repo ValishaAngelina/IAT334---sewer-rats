@@ -1589,7 +1589,7 @@ body.is-dragging-item * {
   padding: 4px 14px;
   border: 2px solid #494949;
   border-radius: 28px;
-  background: #e6ebee;
+  background: transparent;
   color: #494949;
   font-size: 18px;
   line-height: normal;
@@ -1598,7 +1598,7 @@ body.is-dragging-item * {
 }
 
 .tutorials-button:hover,
-.tutorials-button[aria-expanded="true"] { background: #dce3e7; }
+.tutorials-button[aria-expanded="true"] { background: rgba(73, 73, 73, 0.08); }
 .tutorials-button:active { transform: scale(0.97); }
 
 .tutorials-panel {
@@ -1664,12 +1664,11 @@ body.is-dragging-item * {
   list-style: none;
 }
 
-/* Same card as the hover tutorial: 3px #dadada border, 20px corners */
+/* Tutorial clips: 20px corners, no border */
 .tutorials-list li {
   flex: none;
   aspect-ratio: 1131 / 945;
   overflow: hidden;
-  border: 3px solid #dadada;
   border-radius: 20px;
   background: #fff;
 }
