@@ -1,4 +1,3 @@
-import './whiteboard.css';
 
 /*
  * Whiteboard model
@@ -48,9 +47,9 @@ const eraserRadius = () => ERASER_RADII[eraserSize];
 // Items added from the Buttons / Fabric swatches popups, at their Figma sizes.
 // Placed items are image objects whose assetId is the key below.
 const STAMPS = {
-  button: { src: '/assets/stamp-button.svg', w: 30, h: 30 }, // as in the toolbar popup
-  'fabric-herringbone': { src: '/assets/fabric-herringbone.png', w: 259.412, h: 389.495 },
-  'fabric-pink': { src: '/assets/fabric-pink.png', w: 325.534, h: 311.528 },
+  button: { src: 'assets/stamp-button.svg', w: 30, h: 30 }, // as in the toolbar popup
+  'fabric-herringbone': { src: 'assets/fabric-herringbone.png', w: 259.412, h: 389.495 },
+  'fabric-pink': { src: 'assets/fabric-pink.png', w: 325.534, h: 311.528 },
 };
 
 // Sticky note (Figma "Sticky Note": 264×264, radius 4, Delight Light 18 / tracking 0.36,
@@ -84,11 +83,11 @@ const REACTIONS = ['happy', 'sad', 'unsure', 'frustrated', 'inlove', 'blank'];
 
 const cardArt = {};
 [
-  ['bg', '/assets/card-tag.svg'],
-  ['imageIcon', '/assets/ad28ee96-046c-475a-9748-9148ce9d0d63.svg'],
-  ['menu', '/assets/card-ellipsis.svg'],
-  ['captionLine', '/assets/card-caption-line.svg'],
-  ...REACTIONS.map((r) => [`reaction-${r}`, `/assets/reaction-${r}.svg`]),
+  ['bg', 'assets/card-tag.svg'],
+  ['imageIcon', 'assets/ad28ee96-046c-475a-9748-9148ce9d0d63.svg'],
+  ['menu', 'assets/card-ellipsis.svg'],
+  ['captionLine', 'assets/card-caption-line.svg'],
+  ...REACTIONS.map((r) => [`reaction-${r}`, `assets/reaction-${r}.svg`]),
 ].forEach(([key, src]) => {
   const img = new Image();
   img.onload = () => render();
@@ -1130,7 +1129,7 @@ const RULER_TRACK_WINDOW = 30; // edge samples searched either side while tracin
 
 const rulerImg = new Image();
 rulerImg.onload = () => render();
-rulerImg.src = '/assets/curved-ruler.svg';
+rulerImg.src = 'assets/curved-ruler.svg';
 
 /** Sample the edge (M + cubic C commands) every ~2 units, with outward normals. */
 const RULER_OUTLINE = (() => {
@@ -2321,12 +2320,12 @@ window.addEventListener('keydown', (event) => {
 
 // Home goes to the keyring (card deck) page.
 document.querySelector('.home-button').addEventListener('click', () => {
-  window.location.href = '/keyring.html';
+  window.location.href = 'keyring.html';
 });
 
 // Keycard Gallery opens the keyring (card deck) page.
 document.querySelector('#gallery-button').addEventListener('click', () => {
-  window.location.href = '/keyring.html';
+  window.location.href = 'keyring.html';
 });
 
 const finishButton = document.querySelector('#finish-button');
@@ -2355,7 +2354,7 @@ function fitPattern() {
 const MEASUREMENTS = {
   bust: {
     title: 'Bust',
-    media: '/assets/measure-bust.gif',
+    media: 'assets/measure-bust.gif',
     text: 'The distance around the fullest part of your chest. In sewing, this is the main measurement for fitting tops, dresses, and jackets.',
   },
   neckline: {

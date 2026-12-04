@@ -1,4 +1,3 @@
-import './keyring.css';
 
 /*
  * Keyring page
@@ -11,7 +10,7 @@ import './keyring.css';
  * 3. Publish â†’ Complete: the finished keyring tilts over, "card deck complete!".
  */
 
-const ASSET = '/assets/keyring';
+const ASSET = 'assets/keyring';
 const stage = document.querySelector('#kr-stage');
 const view = () => stage.dataset.view;
 
@@ -94,7 +93,7 @@ title.addEventListener('keydown', (event) => {
 
 // â€¹ goes back a step: card view â†’ the whiteboard (draft), cover â†’ cards, finished â†’ cover.
 document.querySelector('#kr-back').addEventListener('click', () => {
-  if (view() === 'deck') window.location.href = '/whiteboard.html';
+  if (view() === 'deck') window.location.href = 'whiteboard.html';
   else setView(view() === 'cover' ? 'deck' : 'cover');
 });
 
@@ -163,12 +162,12 @@ function cardElement(card, index) {
   slot.dataset.index = String(index);
   slot.innerHTML = `
     <article class="deck-card">
-      <img class="card-bg" src="/assets/card-tag.svg" alt="" />
+      <img class="card-bg" src="assets/card-tag.svg" alt="" />
       <div class="card-body">
         <div class="card-heading">
           <div class="card-title-row">
             <input class="card-field card-title" type="text" placeholder="Title" aria-label="Title" />
-            <button class="card-menu-button" type="button" aria-label="Card options" aria-haspopup="menu"><img src="/assets/card-ellipsis.svg" alt="" /></button>
+            <button class="card-menu-button" type="button" aria-label="Card options" aria-haspopup="menu"><img src="assets/card-ellipsis.svg" alt="" /></button>
           </div>
           <input class="card-field card-date" type="text" placeholder="Date" aria-label="Date" />
         </div>
@@ -247,7 +246,7 @@ function updateCardElement(card, slot) {
   slot.querySelector('.card-image-empty').hidden = !!card.image;
   slot.querySelector('.card-image').setAttribute('aria-label', card.image ? 'Change image' : 'Add an image');
   slot.querySelector('.card-reaction').setAttribute('aria-label', card.reaction === 'blank' ? 'Add a reaction' : `Reaction: ${card.reaction}`);
-  slot.querySelector('.card-reaction img').src = `/assets/reaction-${card.reaction}.svg`;
+  slot.querySelector('.card-reaction img').src = `assets/reaction-${card.reaction}.svg`;
 }
 
 function renderDeck() {
