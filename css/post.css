@@ -4,7 +4,7 @@
 
 .post-page {
   max-width: 974px;
-  margin-left: 16px;
+  margin-left: 0; /* lines up with every other page (gap set in css/styles.css .app) */
   padding-bottom: 48px;
   gap: 16px;
   position: relative;

@@ -39,6 +39,14 @@
   transition: width 0.2s ease;
 }
 
+/* While a page loads, the nav starts open or closed without sliding (only
+   pressing the button animates it). js/components.js sets .nav-init on <html>.
+   Also covers the keyring page, which doesn't load css/styles.css. */
+.nav-init .sidenav,
+.nav-init .sidenav *,
+.nav-init .kr-stage,
+.nav-init .kr-stage * { transition: none !important; }
+
 .sidenav__top {
   width: 100%;
   display: flex;
@@ -46,10 +54,11 @@
   gap: 24px;
 }
 
-/* Rat logo (assets/icons/logo-rat.svg, about 16:9). 36px tall in a 40px row, like
-   the Figma side nav; narrower when collapsed so it fits the 92px rail. */
-.sidenav__logo { height: 36px; width: auto; margin: 2px 0; }
-.sidenav.is-collapsed .sidenav__logo { width: 56px; height: auto; margin: 4px 0; }
+/* Rat logo (assets/icons/logo-rat.svg, about 16:9). 36px tall (about 64px wide)
+   in a 40px row, like the Figma side nav. Same size open and collapsed: in the
+   92px rail it's a little wider than the padding allows, so it may spill into
+   the padding (centred), rather than shrinking. */
+.sidenav__logo { height: 36px; width: auto; max-width: none; margin: 2px 0; flex: none; }
 
 .sidenav__body {
   display: flex;
