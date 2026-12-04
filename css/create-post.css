@@ -459,3 +459,8 @@
   100%    { box-shadow: 0 0 0 3px transparent; }
 }
 
+
+/* ---------- Hover ---------- */
+.create-post__close:hover, .create-post__add-tag:hover { background: var(--bg); }
+.create-post__submit:not(:disabled):hover { filter: brightness(0.95); }
+.cp-remove:hover { background: rgba(34, 34, 34, 0.92); }

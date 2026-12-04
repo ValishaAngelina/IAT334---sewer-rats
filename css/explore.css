@@ -517,3 +517,11 @@
 
 .search-panel__close img { width: 28px; height: 28px; }
 .search-panel__close:hover, .search-panel__close:focus-visible { background: var(--bg); }
+
+/* ---------- Hover ---------- */
+.misc-btn--outline:hover { background: var(--card); }
+.misc-btn--primary:hover, .search-panel__all:hover { filter: brightness(0.95); }
+.misc-btn:active, .search-panel__all:active { filter: brightness(0.9); }
+.filter-clear:hover { background: rgba(0, 0, 0, 0.08); }
+.filter-reset:hover, .feed-card__author:hover { text-decoration: underline; text-underline-offset: 3px; }
+.search-panel__more:hover { color: var(--text-primary); }

@@ -30,7 +30,7 @@ function renderSidenav() {
         <nav class="sidenav__group" aria-label="Main">
           <p class="sidenav__group-label t-subheader">Main</p>
           ${item("home", ROUTES.home, active === "home" ? "home-active.svg" : "home.svg", "Home")}
-          ${item("drafts", ROUTES.drafts, "draft.svg", "Draft Board")}
+          ${item("drafts", ROUTES.drafts, active === "drafts" ? "draft-active.svg" : "draft.svg", "Draft Board")}
           ${item("explore", ROUTES.explore, active === "explore" ? "explore-active.svg" : "explore.svg", "Explore")}
         </nav>
       </div>

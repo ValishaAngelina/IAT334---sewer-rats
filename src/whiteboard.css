@@ -1479,3 +1479,8 @@ body.is-dragging-item * {
 .board-title:hover { background: rgba(255, 255, 255, 0.55); }
 .board-title:focus { background: #f7f7f7; box-shadow: 0 0 0 2px #539eff; text-overflow: clip; }
 .board-title:empty::before { content: attr(data-placeholder); color: #727272; }
+
+/* ---------- Hover: top bar buttons ---------- */
+.gallery-button:hover { background: #dce3e7; }
+.finish-button:hover { filter: brightness(0.93); }
+.gallery-button:active, .finish-button:active { transform: scale(0.97); }

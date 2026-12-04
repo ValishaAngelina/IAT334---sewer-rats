@@ -1,0 +1,9 @@
+# Files Vercel doesn't need to serve: the site is plain HTML/CSS/JS with no build step.
+node_modules
+dist
+vite.config.js
+package.json
+package-lock.json
+README.md
+.claude
+CLAUDE.local.md

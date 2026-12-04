@@ -135,3 +135,7 @@
 .sidenav.is-collapsed .sidenav__group { align-items: center; }
 .sidenav.is-collapsed .sidenav__collapse { gap: 0; }
 
+
+/* ---------- Hover ---------- */
+.nav-item:not(.is-active):hover { background: var(--bg, #e6ebee); border-color: var(--bg, #e6ebee); color: var(--text-primary, #222); }
+.sidenav__collapse:hover { color: var(--text-primary, #222); }

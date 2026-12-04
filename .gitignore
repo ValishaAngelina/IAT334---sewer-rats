@@ -1,3 +1,7 @@
 # Claude Code personal overrides
 .claude/settings.local.json
 CLAUDE.local.md
+# Installed packages and old Vite build output (not needed to deploy)
+node_modules/
+dist/
+.vercel

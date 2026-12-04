@@ -274,3 +274,9 @@
 @container home (max-width: 420px) {
   .home-drafts { grid-template-columns: 1fr; }
 }
+
+/* ---------- Hover ---------- */
+.home-new:hover, .home-filters__btn:hover { filter: brightness(0.95); }
+.home-filters__btn:active { filter: brightness(0.9); }
+.home-menu li:not([aria-selected="true"]):hover { background: var(--bg); color: var(--text-primary); }
+.home-recent__clear:hover { text-decoration: underline; text-underline-offset: 3px; }

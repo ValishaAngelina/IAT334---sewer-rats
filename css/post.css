@@ -299,3 +299,9 @@
 }
 
 .not-found a { color: var(--blue); }
+
+/* ---------- Hover ---------- */
+.pill-btn:hover, .join-btn:hover { background: rgba(0, 0, 0, 0.05); }
+.pill-btn--primary:not(:disabled):hover { background: var(--blue); filter: brightness(0.95); }
+.gallery__dot:not(.is-active):hover::before { background: var(--text-tertiary); }
+.post__author-name:hover { text-decoration: underline; text-underline-offset: 3px; }

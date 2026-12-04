@@ -254,3 +254,10 @@
   .draft-grid, .post-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
   .post-card .icon-set--sm { gap: 6px; }
 }
+
+/* ---------- Hover ---------- */
+.profile-tab:not(.is-active):hover { background-color: #ececec; }
+.profile-banner__edit:hover { filter: brightness(0.95); }
+.keyring-card__img { transition: transform 0.15s ease; }
+.keyring-card:hover .keyring-card__img { transform: translateY(-3px); }
+.keyring-card:hover .keyring-card__title { text-decoration: underline; text-underline-offset: 3px; }

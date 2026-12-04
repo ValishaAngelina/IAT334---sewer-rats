@@ -328,3 +328,6 @@
   .pp-top { flex-wrap: wrap; }
   .pp-search { width: 100%; order: 2; }
 }
+
+/* ---------- Hover ---------- */
+.pp-add:not(:disabled):hover { filter: brightness(0.95); }
