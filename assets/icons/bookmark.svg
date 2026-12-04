@@ -1,0 +1,12 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Icon Library">
+<g id="Intersect">
+<use xlink:href="#stroke0_0_605" stroke="#727272"/>
+<use xlink:href="#stroke0_0_605" stroke="black" stroke-opacity="0.2"/>
+<use xlink:href="#stroke0_0_605" stroke="black" stroke-opacity="0.2"/>
+</g>
+</g>
+<defs>
+<path id="stroke0_0_605" d="M23.5 25.5V9.14626C23.5 7.97672 22.6939 6.97515 21.5933 6.84032C19.7584 6.61555 17.892 6.5 16 6.5C14.108 6.5 12.2416 6.61555 10.4067 6.84032C9.30608 6.97514 8.5 7.97672 8.5 9.14626V25.5L16 21.5417L23.5 25.5Z" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</defs>
+</svg>

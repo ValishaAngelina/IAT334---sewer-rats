@@ -1,0 +1,301 @@
+/* ==========================================================================
+   Forum post page
+   ========================================================================== */
+
+.post-page {
+  max-width: 974px;
+  margin-left: 16px;
+  padding-bottom: 48px;
+  gap: 16px;
+  position: relative;
+}
+
+.post-page__header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ---------- Post card ---------- */
+
+.post {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: 32px 20px;
+  background: var(--card);
+  border-radius: var(--radius);
+}
+
+.post__top { display: flex; flex-direction: column; gap: 24px; }
+.post__intro { display: flex; flex-direction: column; gap: 12px; }
+
+.post__meta { display: flex; flex-direction: column; gap: 8px; }
+
+.post__author {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.post__author-name {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  color: var(--text-primary);
+}
+
+.post__author img {
+  width: 32px;
+  height: 32px;
+  border-radius: 40px;
+  object-fit: cover;
+}
+
+.post__date,
+.post__spent { color: var(--text-muted); }
+
+.post__title-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.post__body { color: var(--text-secondary); }
+
+.tags { gap: 12px; }
+
+/* ---------- Gallery carousel ---------- */
+
+.gallery {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  overflow: hidden;
+}
+
+/* The track is the visible window; the rail inside it holds the photos and
+   is moved with a GPU transform by js/post.js. */
+.gallery__track {
+  width: 100%;
+  overflow: hidden;
+  touch-action: pan-y;              /* horizontal swipes go to the carousel, vertical ones scroll the page */
+  overscroll-behavior-x: contain;   /* swiping the photos doesn't trigger Safari back/forward */
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.gallery__track.is-dragging { cursor: grabbing; }
+
+.gallery__rail {
+  position: relative;               /* photos measure their offsetLeft from here */
+  display: flex;
+  gap: 22px;
+  width: max-content;
+  will-change: transform;
+}
+
+/* Glide after release: fast start, gentle settle (iOS-like) */
+.gallery__rail.is-animating {
+  transition: transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.gallery__rail img {
+  flex: none;
+  height: 438px;
+  width: 446px;
+  object-fit: cover;
+  border-radius: var(--radius);
+  -webkit-user-drag: none;
+  pointer-events: none;             /* let the track receive the swipe */
+}
+
+/* Small dots, with the current photo shown as a short pill. Each dot's
+   button is still 24px tall so it's easy to tap; only the visible dot
+   (::before) is small. */
+.gallery__dots { display: flex; align-items: center; gap: 2px; }
+
+.gallery__dot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  padding: 0 3px;
+}
+
+.gallery__dot::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 4px;
+  background: var(--text-inactive);
+  transition: width 0.25s ease, background-color 0.25s ease;
+}
+
+.gallery__dot.is-active::before { width: 22px; background: var(--text-muted); }
+
+/* ---------- Comments ---------- */
+
+.comments { display: flex; flex-direction: column; gap: 24px; }
+
+.comments__head { display: flex; flex-direction: column; gap: 16px; }
+
+.comments__title {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--text-primary);
+}
+
+.comments__title img { width: 32px; height: 32px; }
+
+.join-btn {
+  width: 100%;
+  padding: 8px 22px;
+  border: 1px solid var(--text-muted);
+  border-radius: 22px;
+  color: var(--text-muted);
+  text-align: left;
+}
+
+
+.comment-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.comment-form textarea {
+  width: 100%;
+  min-height: 96px;
+  padding: 12px 22px;
+  border: 1px solid var(--text-muted);
+  border-radius: 22px;
+  background: #fff;
+  font: inherit;
+  font-size: 18px;
+  font-weight: 300;
+  letter-spacing: 0.36px;
+  color: var(--text-secondary);
+  resize: vertical;
+}
+
+.comment-form__actions { display: flex; justify-content: flex-end; gap: 12px; }
+
+.pill-btn {
+  padding: 8px 22px;
+  border-radius: 22px;
+  border: 1px solid var(--text-muted);
+  color: var(--text-muted);
+}
+
+.pill-btn--primary {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--text-white);
+}
+
+.pill-btn--primary:disabled { opacity: 0.5; cursor: default; }
+
+.threads { display: flex; flex-direction: column; gap: 20px; }
+
+/* ---------- Share menu (fallback when the native share sheet isn't available) ---------- */
+
+.share-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  z-index: 20;
+  width: 340px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+.share-menu__preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.share-menu__preview img {
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-2);
+  object-fit: cover;
+  flex: none;
+}
+
+.share-menu__by { color: var(--text-muted); }
+
+.share-menu__link {
+  display: flex;
+  gap: 8px;
+}
+
+.share-menu__link input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 14px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: #fff;
+  color: var(--text-secondary);
+  font-family: inherit;
+}
+
+.thread { display: flex; flex-direction: column; gap: 16px; }
+
+/* Each nesting level indents 37px (36px for the deepest replies in Figma). */
+.thread .thread { padding-left: 37px; }
+
+.comment { display: flex; flex-direction: column; gap: 10px; }
+
+.comment__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.comment__who-link { display: flex; flex: none; }
+
+.comment__head img {
+  width: 32px;
+  height: 32px;
+  border-radius: 16px;
+  object-fit: cover;
+}
+
+.comment__names {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.comment__who  { color: var(--text-secondary); }
+.comment__date { color: var(--text-muted); }
+
+.comment__body {
+  padding: 0 36px;
+  color: var(--text-secondary);
+}
+
+.comment__actions { padding: 0 36px; }
+
+.reply-form { padding: 0 36px; }
+
+.not-found {
+  padding: 64px 20px;
+  text-align: center;
+  color: var(--text-tertiary);
+}
+
+.not-found a { color: var(--blue); }

@@ -1,0 +1,256 @@
+/* ==========================================================================
+   Profile page
+   ========================================================================== */
+
+.profile { padding-right: 0; }
+
+/* ---------- Banner ---------- */
+
+/* Banner runs to the right edge of the screen (1030px wide at 1366). */
+.profile-banner {
+  position: relative;
+  width: 100%;
+  height: 180px;
+  flex: none;
+  background: var(--banner);
+  border-radius: 16px 0 0 16px;
+  overflow: hidden;
+}
+
+/* Avatar + name, bottom-aligned so the handle lines up with the avatar's base */
+.profile-banner__id {
+  position: absolute;
+  left: 43px;
+  top: 26px;
+  display: flex;
+  align-items: flex-end;
+  gap: 20px;
+}
+
+/* The avatar is two layers in Figma: a blue backdrop and the cat drawing,
+   cropped and enlarged on top of it. */
+.profile-banner__avatar {
+  position: relative;
+  flex: none;
+  width: 128px;
+  height: 128px;
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.profile-banner__avatar-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-banner__avatar-img {
+  position: absolute;
+  left: -43.55%;
+  top: -40.21%;
+  width: 192%;
+  height: 192%;
+  max-width: none;
+}
+
+.profile-banner__name h1 { color: var(--text-primary); white-space: nowrap; }
+.profile-banner__name p  { color: var(--text-muted); }
+
+/* Labelled pill; 36px tall with a full-width tap area */
+.profile-banner__edit {
+  position: absolute;
+  top: 26px;
+  right: 40px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px 4px 6px;
+  background: var(--card);
+  border: 2px solid var(--card);
+  border-radius: 28px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.profile-banner__edit img { width: 24px; height: 24px; }
+
+/* On someone else's profile the button is Follow / Following */
+.profile-banner__edit[aria-pressed] {
+  padding: 4px 16px;
+  background: var(--blue);
+  border-color: var(--blue);
+  color: var(--text-white);
+}
+
+.profile-banner__edit.is-following {
+  background: var(--card);
+  border-color: var(--card);
+  color: var(--text-muted);
+}
+
+/* Other people's avatars are a single photo */
+.profile-banner__avatar-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.profile-back { margin: -14px 0 8px; }
+.profile-back[hidden] { display: none; }
+
+/* ---------- Tabs ----------
+   The tabs sit 19px under the banner and tuck 16px under the content panel,
+   so only their top part shows, like folder tabs. */
+
+.profile-tabs {
+  display: flex;
+  align-items: center;
+  margin: 19px 0 -16px 43px;
+  position: relative;
+  z-index: 0;
+}
+
+/* Tabs hug their label. Active and inactive tabs are exactly the same size
+   (the underline space is always reserved), so switching tabs never shifts
+   the layout. */
+.profile-tab {
+  position: relative;
+  height: 55px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 10px 10px 0;
+  background-color: var(--card);
+  border-radius: var(--radius);
+  color: var(--text-primary);
+  white-space: nowrap;
+}
+
+.profile-tab span { line-height: 20px; text-align: center; }
+
+/* Positioned out of flow so it spans the label without adding width. */
+.profile-tab__line {
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  top: 33px;
+  width: calc(100% - 20px);
+  height: 2px;
+  visibility: hidden;
+  object-fit: fill;
+}
+
+.profile-tab.is-active {
+  background-color: var(--blue);
+  color: var(--text-white);
+}
+
+.profile-tab.is-active .profile-tab__line { visibility: visible; }
+
+/* ---------- Panel ---------- */
+
+.profile-panel {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 600px;
+  padding: 21px 54px 64px 43px;
+  background: var(--card);
+  border-radius: var(--radius) 0 0 0;
+}
+
+.profile-panel__title {
+  color: var(--text-primary);
+  margin-bottom: 24px;
+}
+
+/* ---------- Draft moodboards ---------- */
+
+/* All three grids fill the panel: as many columns as fit, each at least
+   its Figma size, stretched evenly so there's no empty space on the right.
+   The cards inside scale with their column. */
+.draft-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  column-gap: 14px;
+  row-gap: 25px;
+}
+
+/* ---------- Keyrings ---------- */
+
+.keyring-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  column-gap: 48px;
+  row-gap: 48px;
+}
+
+.keyring-card {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+/* Keyring art keeps its Figma proportions and is centred in its column,
+   so it doesn't balloon on very wide screens. */
+.keyring-card__img {
+  width: 100%;
+  max-width: 300px;
+  aspect-ratio: 251.57 / 271.165;
+  object-fit: contain;
+  margin: 0 auto;
+}
+
+.keyring-card__meta { width: 100%; max-width: 300px; margin: 0 auto; }
+
+.keyring-card__meta { padding: 0 22px; }
+
+.keyring-card__title {
+  font-size: 18px;
+  font-weight: 500;
+  letter-spacing: 0.36px;
+  color: var(--text-primary);
+}
+
+.keyring-card__sub {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.keyring-card__sub span:first-child { color: var(--text-secondary); }
+.keyring-card__sub span:last-child  { color: var(--text-muted); }
+.keyring-card__sub img { width: 3px; height: 3px; }
+
+/* ---------- Posts / Favourites ---------- */
+
+.post-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  column-gap: 12px;
+  row-gap: 12px;
+}
+
+.post-grid .empty { grid-column: 1 / -1; }
+
+/* ---------- Narrower screens ---------- */
+
+@media (max-width: 1100px) {
+  .profile-panel { padding: 21px 24px 48px 24px; }
+  .profile-tabs { margin-left: 24px; }
+  .profile-banner__id { left: 24px; }
+  .profile-banner__edit { right: 24px; }
+  .keyring-grid { column-gap: 24px; }
+}
+
+/* Small panels (iPad portrait with the nav open): smaller avatar and name */
+@media (max-width: 900px) {
+  .profile-banner { height: 150px; }
+  .profile-banner__id { top: 22px; gap: 16px; }
+  .profile-banner__avatar { width: 104px; height: 104px; }
+  .profile-banner__name h1 { font-size: 26px; }
+  .draft-grid, .post-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+  .post-card .icon-set--sm { gap: 6px; }
+}

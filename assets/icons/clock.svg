@@ -1,0 +1,5 @@
+<svg width="20" height="20" viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#5b5b5b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+  <!-- Recent search. Same grey and line weight as the search icon. -->
+  <circle cx="10" cy="10" r="7.25"/>
+  <path d="M10 6v4.2l2.7 1.6"/>
+</svg>

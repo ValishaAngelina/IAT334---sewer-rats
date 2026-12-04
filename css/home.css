@@ -1,0 +1,277 @@
+/* ==========================================================================
+   Home page ("Homepage" in Figma)
+   Content column is 990px wide at x = 336 (64px right of the side nav).
+   ========================================================================== */
+
+.page-home .app { padding-right: 40px; padding-bottom: 48px; }
+
+/* Fills the space next to the nav (no empty gap on the right when the nav is
+   collapsed), up to a comfortable width on huge screens. Everything inside
+   adapts to the page's own width with container queries, so it responds to
+   the nav opening/closing as well as to rotation, like Explore. */
+.home {
+  width: 100%;
+  max-width: 1400px;
+  container-type: inline-size;
+  container-name: home;
+}
+
+/* ---------- Search (37px tall, card colour, 8px corners) ---------- */
+
+.home-search-wrap { position: relative; z-index: 15; }
+
+.home-search {
+  height: 37px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 9px;
+  background: var(--card);
+  border-radius: var(--radius-2);
+  cursor: text;
+}
+
+.home-search img { width: 22px; height: 22px; flex: none; }
+
+.home-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: none;
+  outline: none;
+  font-family: inherit;
+  color: var(--text-primary);
+}
+
+.home-search input::placeholder { color: var(--text-muted); opacity: 1; }
+.home-search:focus-within { outline: 2px solid var(--blue); }
+
+/* Our own × replaces the browser's small built-in one */
+.home-search input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+
+.home-search__clear {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  margin-right: -5px;              /* sits evenly in the 37px bar */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+}
+
+.home-search__clear[hidden] { display: none; }
+.home-search__clear img { width: 20px; height: 20px; }
+.home-search__clear:hover, .home-search__clear:focus-visible { background: var(--bg); }
+
+/* ---------- Recent searches dropdown ---------- */
+
+.home-recent {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  padding: 8px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+.home-recent[hidden] { display: none; }
+
+.home-recent__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 6px 8px;
+  color: var(--text-tertiary);
+}
+
+.home-recent__clear {
+  min-height: 32px;
+  padding: 0 6px;
+  color: var(--blue);
+}
+
+.home-recent__list { margin: 0; padding: 0; list-style: none; }
+
+.home-recent__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;              /* finger-sized rows */
+  padding: 0 4px 0 10px;
+  border-radius: var(--radius-2);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.home-recent__item img { flex: none; }
+.home-recent__item span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-recent__item:hover,
+.home-recent__item[aria-selected="true"] { background: var(--bg); }
+
+.home-recent__remove {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 18px;
+  color: var(--text-tertiary);
+  font-size: 20px;
+  line-height: 1;
+}
+
+.home-recent__remove:hover { background: var(--border); color: var(--text-primary); }
+
+/* ---------- Welcome + video ---------- */
+
+.home-welcome {
+  margin: 21px 0 12px;              /* 88px and 140px from the top in Figma */
+  color: var(--text-primary);
+}
+
+/* White 990 x 303 box until the video is ready */
+.home-video {
+  aspect-ratio: 990 / 303;
+  background: #fff;
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.home-video video { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* ---------- Plan your next project ---------- */
+
+.home-plan {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.home-plan h2 { color: var(--text-primary); }
+
+.home-plan__actions { display: flex; align-items: center; gap: 20px; flex: none; }
+
+/* Blue "New Draft" button: 40px tall, 31px corners, 32px plus icon.
+   Hugs its label (at least the Figma 137px). */
+.home-new {
+  min-width: 137px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 6px 20px 6px 12px;
+  white-space: nowrap;
+  border-radius: 31px;
+  background: var(--blue);
+  color: var(--text-white);
+  text-decoration: none;
+}
+
+.home-new img { width: 32px; height: 32px; }
+.home-new:active { filter: brightness(0.92); }
+
+/* "Filters" button: 86 x 40, card colour, 4px corners */
+.home-filters { position: relative; }
+
+.home-filters__btn {
+  min-width: 86px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 6px;
+  border-radius: 4px;
+  background: var(--card);
+  color: var(--text-muted);
+}
+
+.home-filters__btn img { width: 16px; height: 16px; }
+.home-filters__btn.is-on { background: var(--blue-light); color: var(--blue); }
+
+.home-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 20;
+  min-width: 200px;
+  padding: 6px;
+  list-style: none;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+.home-menu[hidden] { display: none; }
+
+.home-menu li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-2);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.home-menu li[aria-selected="true"] { background: var(--blue-light); color: var(--blue); }
+.home-menu li[aria-selected="true"]::after { content: "✓"; }
+
+/* ---------- Moodboards: 3 across with 36px gaps, as in Figma ---------- */
+
+.home-drafts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));   /* 3 across at the Figma width and on iPad landscape, 4 when wide */
+  column-gap: 36px;
+  row-gap: 32px;
+}
+
+/* ---------- Responsive ---------- */
+
+/* Smaller side margin on narrower iPads */
+@media (max-width: 1100px) {
+  .page-home .app { padding-right: 24px; }
+}
+
+/* Video keeps its Figma shape but doesn't get huge on wide screens */
+.home-video { max-height: 420px; width: 100%; }
+
+/* Medium (iPad portrait, or landscape with the nav open on a small iPad) */
+@container home (max-width: 860px) {
+  .home-welcome, .home-plan h2 { font-size: 28px; }
+  .home-drafts { column-gap: 20px; row-gap: 24px; }
+  .home-video { aspect-ratio: 990 / 380; }
+}
+
+/* Narrow: buttons drop to icons so the heading keeps its room, and the
+   video goes a bit taller so it isn't a thin strip. */
+@container home (max-width: 620px) {
+  .home-welcome, .home-plan h2 { font-size: 24px; }
+  .home-search { height: 44px; }
+  .home-search input::placeholder { font-size: 16px; }
+  .home-video { aspect-ratio: 16 / 9; }
+  .home-plan { margin: 20px 0 16px; }
+  .home-plan__actions { gap: 8px; }
+
+  .home-new, .home-filters__btn { width: 44px; min-width: 44px; height: 44px; padding: 0; }
+  .home-new { border-radius: 22px; }
+  .home-new span, .home-filters__btn span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0);
+  }
+  .home-new img { width: 28px; height: 28px; }
+  .home-filters__btn img { width: 22px; height: 22px; }
+}
+
+/* Very narrow: one card per row, full width */
+@container home (max-width: 420px) {
+  .home-drafts { grid-template-columns: 1fr; }
+}

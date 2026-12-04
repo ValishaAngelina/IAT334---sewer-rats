@@ -1,0 +1,482 @@
+﻿/* ==========================================================================
+   Shared styles: design tokens, base, side nav, post cards, icon sets.
+   Page-specific styles live in css/profile.css, css/post.css, etc.
+   ========================================================================== */
+
+:root {
+  /* Main UI */
+  --bg: #e6ebee;               /* Main Ui/bg Color */
+  --card: #f7f7f7;             /* Main Ui/Main Card UI */
+  --border: #dadada;           /* box-border */
+  --dark: #323232;
+
+  /* Text */
+  --text-primary: #222222;
+  --text-secondary: #323232;
+  --text-muted: #494949;
+  --text-tertiary: #727272;
+  --text-inactive: rgba(189, 189, 189, 0.74);
+  --text-white: #fbfbfb;
+  --banner: #8bbdff;
+
+  /* Accent */
+  --blue: #098dff;
+  --blue-light: #d5edff;
+
+  /* Tags */
+  --tag-orange-bg: rgba(255, 224, 174, 0.5);
+  --tag-orange: #ff832a;
+  --tag-purple-bg: rgba(215, 202, 242, 0.5);
+  --tag-purple: #9161bc;
+  --tag-pink-bg: rgba(240, 210, 235, 0.5);
+  --tag-pink: #cf60c0;
+  --tag-turquoise-bg: #e7f7f6;
+  --tag-turquoise: #13b8a7;
+
+  --radius: 12px;
+  --radius-2: 8px;
+
+  /* "Delight" is the design font. If the team has the font files, add
+     @font-face rules for them; until then Figtree is the fallback. */
+  --font: "Delight", "Figtree", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body { margin: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font);
+  font-weight: 400;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent; /* iPad: no grey flash on tap */
+}
+
+img { display: block; max-width: 100%; }
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+a { color: inherit; text-decoration: none; }
+
+p, h1, h2, h3 { margin: 0; }
+
+:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+/* Type scale (Figma text styles) */
+.t-heading   { font-size: 32px; font-weight: 600; line-height: normal; }
+.t-label     { font-size: 24px; font-weight: 500; letter-spacing: 0.48px; line-height: normal; }
+.t-subheader { font-size: 18px; font-weight: 400; letter-spacing: 0.36px; line-height: normal; }
+.t-primary   { font-size: 18px; font-weight: 300; letter-spacing: 0.36px; line-height: normal; }
+.t-secondary { font-size: 16px; font-weight: 300; letter-spacing: 0.32px; line-height: normal; }
+.t-subtext   { font-size: 12px; font-weight: 300; letter-spacing: 0.24px; line-height: normal; }
+
+/* ==========================================================================
+   App layout
+   ========================================================================== */
+
+/* The side nav is fixed to the left edge, full height, and stays put while
+   the page scrolls. Content starts 64px to the right of it (x = 336 in Figma). */
+:root { --nav-w: 272px; }
+:root.nav-collapsed { --nav-w: 92px; }
+
+.app {
+  display: flex;
+  padding: 30px 0 0 calc(var(--nav-w) + 64px);
+  min-height: 100vh;
+  transition: padding-left 0.2s ease;
+}
+
+/* Narrower iPads: a smaller gap between the nav and the content */
+@media (max-width: 1100px) {
+  .app { padding-left: calc(var(--nav-w) + 24px); }
+}
+
+/* No slide animation while the nav sets its starting state on page load */
+.nav-init .app,
+.nav-init .app * { transition: none !important; }
+
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================================
+   Side nav
+   ========================================================================== */
+
+.sidenav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  z-index: 10;
+  width: var(--nav-w);
+  height: 100vh;
+  height: 100dvh;                    /* iPad Safari: excludes the toolbar */
+  overflow-y: auto;
+  padding: 32px 18px;
+  background: var(--card);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  transition: width 0.2s ease;
+}
+
+.sidenav__top {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.sidenav__logo { width: 40px; height: 40px; }
+
+.sidenav__body {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+}
+
+.sidenav__collapse {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  color: var(--text-muted);
+  text-align: left;
+  white-space: nowrap;
+}
+
+.sidenav__collapse img { width: 32px; height: 32px; transition: transform 0.2s ease; }
+
+.sidenav__group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sidenav__group-label { color: var(--text-inactive); }
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 8px 10px;
+  border: 2px solid var(--card);
+  border-radius: 32px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.nav-item img { width: 32px; height: 32px; flex: none; }
+
+/* Active page: light blue rounded rectangle (no pill, no border) */
+.nav-item.is-active {
+  background: var(--blue-light);
+  border-color: transparent;
+  border-radius: var(--radius-2);
+  color: var(--blue);
+}
+
+.nav-item--profile {
+  width: 100%;
+  border-radius: 12px;
+}
+
+.nav-avatar {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  flex: none;
+}
+
+.nav-avatar span {
+  position: absolute;
+  inset: 4px;
+  border-radius: 16px;
+  overflow: hidden;
+}
+
+.nav-avatar span img {
+  position: absolute;
+  width: 143%;
+  height: 143%;
+  max-width: none;
+  left: -21.5%;
+  top: -21.5%;
+}
+
+/* Collapsed state (width comes from --nav-w on :root.nav-collapsed) */
+.sidenav.is-collapsed .nav-label,
+.sidenav.is-collapsed .sidenav__group-label { display: none; }
+.sidenav.is-collapsed .sidenav__collapse img { transform: rotate(180deg); }
+.sidenav.is-collapsed .sidenav__top,
+.sidenav.is-collapsed .sidenav__body,
+.sidenav.is-collapsed .sidenav__group { align-items: center; }
+.sidenav.is-collapsed .sidenav__collapse { gap: 0; }
+
+/* ==========================================================================
+   Forum post card (used for "My Posts" and "My Favourites")
+   ========================================================================== */
+
+.post-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px;
+  background: var(--card);
+  border: 1px solid var(--bg);
+  border-radius: var(--radius);
+}
+
+/* Cards stretch to their grid column; the photo keeps the Figma ratio. */
+.post-card__inner {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.post-card__link {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.post-card__head {
+  height: 51px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.post-card__user {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 4px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.post-card__user img {
+  width: 20px;
+  height: 20px;
+  border-radius: 40px;
+  object-fit: cover;
+}
+
+.post-card__title {
+  display: block;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.post-card__media {
+  display: block;
+  aspect-ratio: 290 / 199;
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.post-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Small icon set under each card */
+.icon-set {
+  display: flex;
+  align-items: center;
+}
+
+.icon-set--sm { gap: 9.848px; }
+.icon-set--sm .icon-btn img { width: 26.26px; height: 26.26px; }
+.icon-set--sm .icon-btn { gap: 3.283px; font-size: 14.771px; letter-spacing: 0.2954px; }
+
+.icon-set--lg { gap: 12px; }
+.icon-set--lg .icon-btn img { width: 32px; height: 32px; }
+.icon-set--lg .icon-btn { gap: 4px; font-size: 18px; letter-spacing: 0.36px; }
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  font-weight: 300;
+  color: var(--text-muted);
+  white-space: nowrap;
+  border-radius: 6px;
+}
+
+/* Counts use equal-width digits so the row doesn't shift when a number
+   changes; lockCountWidths() in js/components.js reserves the space. */
+.icon-btn > span { font-variant-numeric: tabular-nums; }
+
+/* Toggled state (liked / saved / flagged): the icon swaps to its filled
+   blue SVG (see setToggle in js/components.js) and the count turns blue. */
+.icon-btn.is-on { color: var(--blue); }
+
+.icon-moodboard {
+  width: 32px;
+  height: 32px;
+  padding: 6px 4px; /* leaves exactly 24×20 for the icon */
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.icon-moodboard img { width: 24px !important; height: 20px !important; flex: none; }
+
+/* Empty state */
+.empty {
+  grid-column: 1 / -1;
+  padding: 48px 0;
+  color: var(--text-tertiary);
+  text-align: center;
+}
+
+/* Tags. The colour belongs to the tag (see T in js/data.js). The fills are
+   semi-transparent but always sit on the card colour. */
+.tags { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border-radius: 38px;
+  white-space: nowrap;
+}
+
+.tag--orange    { background: var(--tag-orange-bg);    color: var(--tag-orange); }
+.tag--purple    { background: var(--tag-purple-bg);    color: var(--tag-purple); }
+.tag--pink      { background: var(--tag-pink-bg);      color: var(--tag-pink); }
+.tag--turquoise { background: var(--tag-turquoise-bg); color: var(--tag-turquoise); }
+
+/* Back button (post page, other people's profiles) */
+.back-btn {
+  width: 48px;
+  height: 48px;
+  padding: 8px;
+  border-radius: var(--radius-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.back-btn img { width: 32px; height: 32px; transform: rotate(90deg); }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ==========================================================================
+   Draft moodboard card ("Profile Moodboard" in Figma). Used on Home and on
+   the Profile Draft tab; opens the teammate's Draft page.
+   ========================================================================== */
+
+.draft-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 10px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.draft-card__media {
+  position: relative;
+  aspect-ratio: 306 / 199;
+  border-radius: 9px;
+  overflow: hidden;
+}
+
+.draft-card__media > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 47%;
+}
+
+.draft-card__badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 34px;
+  height: 34px;
+  border-radius: 17px;
+  background: var(--dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.draft-card__badge img { width: 24.727px; height: 24.727px; }
+
+.draft-card__footer {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 12px;
+}
+
+.draft-card__name {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+
+.draft-card__name .icon-moodboard { flex: none; }
+
+.draft-card__name p {
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.draft-card__time {
+  padding: 0 4px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+
+/* Post action icons that open another page (keyring / draft) */
+.icon-link { border-radius: var(--radius-2); transition: background 0.15s; }
+.icon-link:hover, .icon-link:focus-visible { background: var(--bg); }
+.icon-link:active { background: var(--border); }
+
+/* Tag icon drawn in its tag's colour (--tag-c), so it matches the tag name.
+   The inline SVG (js/tag-icons.js) draws in currentColor. */
+.tag-glyph {
+  display: block;
+  flex: none;
+  color: var(--tag-c, var(--text-muted));
+}
+
+.tag-glyph svg { display: block; width: 100%; height: 100%; }
