@@ -1,0 +1,10 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+<g id="Icon Library">
+<g id="Vector">
+<use xlink:href="#stroke0_0_1262" fill="#098DFF" stroke="#098DFF"/>
+</g>
+</g>
+<defs>
+<path id="stroke0_0_1262" d="M6 19.3333V26M6 19.3333L9.02972 18.5639C11.3093 17.9849 13.7176 18.2535 15.8193 19.321L15.9371 19.3809C17.9968 20.4271 20.3523 20.7066 22.5938 20.1708L26 19.3566C25.7932 17.4333 25.6871 15.4792 25.6871 13.5C25.6871 11.5371 25.7915 9.59904 25.9949 7.69113L22.5938 8.5041C20.3523 9.0399 17.9968 8.76039 15.9371 7.7142L15.8193 7.65435C13.7176 6.5868 11.3093 6.31824 9.02972 6.8972L6 7.66667M6 19.3333V7.66667M6 6V7.66667" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+</defs>
+</svg>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Forum Post</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/post.css" />
+</head>
+<body>
+  <div class="app">
+    <aside id="sidenav" data-active="profile"></aside>
+
+    <main class="main post-page">
+      <div class="post-page__header">
+        <button class="back-btn" type="button" id="back-btn" aria-label="Go back">
+          <img src="assets/icons/arrow-down.svg" alt="" />
+        </button>
+        <h1 class="t-heading">Forum</h1>
+      </div>
+
+      <article class="post" id="post"></article>
+    </main>
+  </div>
+
+  <script src="js/routes.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/post.js"></script>
+</body>
+</html>

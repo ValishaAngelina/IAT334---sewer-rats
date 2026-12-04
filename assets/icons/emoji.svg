@@ -1,0 +1,9 @@
+﻿<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Emoji / smiley. Redrawn to match the other 24px toolbar icons:
+       same #494949 colour and ~2px line weight, face centred, eyes higher
+       and closer together, and a stroked (not filled) smile. -->
+  <circle cx="12" cy="12" r="9.25" stroke="#494949" stroke-width="2"/>
+  <circle cx="9" cy="10" r="1.35" fill="#494949"/>
+  <circle cx="15" cy="10" r="1.35" fill="#494949"/>
+  <path d="M8.25 14c.85 1.45 2.15 2.25 3.75 2.25s2.9-.8 3.75-2.25" stroke="#494949" stroke-width="2" stroke-linecap="round"/>
+</svg>

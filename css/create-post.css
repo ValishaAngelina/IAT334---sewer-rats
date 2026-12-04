@@ -1,0 +1,748 @@
+/* ==========================================================================
+   New Post pop-up ("Create UI" in Figma)
+   Opens under the New Post button with the page darkened behind it.
+   ========================================================================== */
+
+.create-post {
+  position: fixed;
+  inset: auto;                     /* top/right are set from the button in JS */
+  margin: 0;
+  width: 527px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 48px);
+  padding: 32px 18px;
+  overflow: auto;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--text-muted);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18);
+}
+
+.create-post[open] { animation: cp-in 0.22s cubic-bezier(0.22, 0.61, 0.36, 1); }
+
+/* Page behind goes darker (Rectangle 350: black at 45%) */
+.create-post::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+  animation: cp-fade 0.22s ease;
+}
+
+@keyframes cp-in {
+  from { opacity: 0; transform: translateY(-8px) scale(0.98); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes cp-fade { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .create-post[open], .create-post::backdrop { animation: none; }
+}
+
+/* Small screens: centred instead of hanging off the button */
+@media (max-width: 640px) {
+  .create-post { inset: 0; margin: auto; height: fit-content; }
+}
+
+/* ---------- Layout ---------- */
+
+.create-post__form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "main side"
+    "link link"
+    "foot foot";
+  column-gap: 24px;
+  row-gap: 24px;
+}
+
+.create-post__main {
+  grid-area: main;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.create-post__side { grid-area: side; }
+.create-post__link { grid-area: link; }
+.create-post__footer { grid-area: foot; }
+
+/* ---------- Title + description ---------- */
+
+.create-post__title,
+.create-post__body {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  outline: none;
+  color: var(--text-primary);
+  font-family: inherit;
+}
+
+.create-post__title::placeholder,
+.create-post__body::placeholder { color: var(--text-muted); opacity: 1; }
+
+.create-post__body {
+  resize: none;
+  overflow: hidden;              /* grows with its text (js) */
+  min-height: 23px;
+  line-height: 1.3;
+  color: var(--text-secondary);
+}
+
+/* Room before the tag button, as in Figma (32px) */
+.create-post__tag-wrap { position: relative; margin-top: 16px; align-self: flex-start; }
+
+/* ---------- Close ---------- */
+
+.create-post__close {
+  width: 44px;
+  height: 44px;
+  margin: -6px -6px 0 0;          /* 32px icon, 44px tap area, aligned to the corner */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-2);
+}
+
+.create-post__close img { width: 32px; height: 32px; }
+
+/* ---------- Add a tag ---------- */
+
+.create-post__add-tag {
+  height: 52px;
+  min-width: 192px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 20px 8px 14px;
+  border: 2px solid var(--text-muted);
+  border-radius: 28px;
+  color: var(--text-muted);
+}
+
+.create-post__add-tag img { width: 32px; height: 32px; }
+.create-post__add-tag[aria-expanded="true"] { background: var(--bg); }
+
+/* Selected tags, shown above the button. Tap one to remove it. */
+.create-post__tags { gap: 8px; }
+.create-post__tags[hidden] { display: none; }
+
+.cp-tag-chip { display: inline-flex; align-items: center; gap: 6px; }
+.cp-tag-chip span[aria-hidden] { font-size: 16px; line-height: 1; }
+
+/* ---------- Attached photos ---------- */
+
+.create-post__photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.create-post__photos[hidden] { display: none; }
+
+.cp-photo {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: var(--radius-2);
+  overflow: hidden;
+  flex: none;
+}
+
+.cp-photo img { width: 100%; height: 100%; object-fit: cover; }
+
+.cp-remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: rgba(34, 34, 34, 0.75);
+  color: var(--text-white);
+  font-size: 15px;
+  line-height: 1;
+}
+
+/* ---------- Link + moodboard chips ---------- */
+
+.create-post__chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.create-post__chips[hidden] { display: none; }
+
+.cp-chip {
+  max-width: 100%;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px 6px 12px;
+  border-radius: 38px;
+  background: var(--blue-light);
+  color: var(--blue);
+}
+
+.cp-chip img { width: 20px; height: 20px; flex: none; }
+.cp-chip span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.cp-chip button {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 12px;
+  color: inherit;
+  font-size: 16px;
+  line-height: 1;
+}
+
+/* Link input row (opens from the link tool) */
+.create-post__link { display: flex; gap: 8px; }
+.create-post__link[hidden] { display: none; }
+
+.create-post__link input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: #fff;
+  color: var(--text-secondary);
+  font-family: inherit;
+}
+
+/* ---------- Footer: tools + Post ---------- */
+
+.create-post__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.create-post__tools { display: flex; align-items: center; gap: 2px; margin-left: -6px; }
+
+.cp-tool-wrap { position: relative; }
+
+/* Every tool is a 40px tap target with its icon optically matched to ~20px,
+   so the image, link, emoji and moodboard icons look the same size. */
+.cp-tool {
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-2);
+  cursor: pointer;
+}
+
+.cp-tool[aria-expanded="true"],
+.cp-tool:focus-within { background: var(--bg); }
+
+.cp-tool img[src$="image.svg"]     { width: 22px; height: 18px; }
+.cp-tool img[src$="link.svg"]      { width: 30px; height: 30px; }
+.cp-tool img[src$="emoji.svg"]     { width: 22px; height: 22px; }
+.cp-tool img[src$="moodboard.svg"] { width: 22px; height: 18px; }
+
+.create-post__submit {
+  width: 154px;
+  height: 43px;
+  flex: none;
+  border-radius: 28px;
+  background: var(--blue);
+  color: var(--text-white);
+}
+
+.create-post__submit:disabled { opacity: 0.45; cursor: default; }
+
+/* ---------- Popovers (tags, emoji, drafts) ----------
+   Same surface as the other panels (Explore search, photo picker): card
+   colour, 12px corners, soft shadow, no hard outline. */
+
+.cp-popover {
+  position: fixed;                 /* top/left set from its button in JS */
+  margin: 0;
+  z-index: 5;
+  max-height: calc(100dvh - 24px);
+  overflow-y: auto;
+  padding: 12px;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.16), 0 0 0 1px rgba(0, 0, 0, 0.04);
+  animation: cp-pop 0.16s ease;
+}
+
+.cp-popover[hidden] { display: none; }
+
+@keyframes cp-pop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+
+@media (prefers-reduced-motion: reduce) { .cp-popover { animation: none; } }
+
+/* Little heading row ("Add tags" ... Done) */
+.cp-pop-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 32px;
+  padding: 0 4px 8px;
+  color: var(--text-secondary);
+}
+
+.cp-pop-head .t-subheader { font-weight: 500; }
+
+.cp-pop-done {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 16px;
+  color: var(--blue);
+  font-weight: 500;
+}
+
+.cp-pop-done:hover { background: var(--blue-light); }
+
+/* Tags: two columns of icon + name + blurb, like Explore's popular tags */
+.cp-popover--tags {
+  width: 420px;
+  max-width: calc(100vw - 64px);
+}
+
+.cp-tag-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.cp-tag-opt {
+  min-width: 0;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  border-radius: var(--radius-2);
+  text-align: left;
+  transition: background 0.15s;
+}
+
+.cp-tag-opt:hover { background: var(--bg); }
+
+.cp-tag-opt__icon {
+  position: relative;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-2);
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.cp-tag-opt__icon .tag-glyph { width: 24px; height: 24px; }
+.cp-tag-opt__icon .tag-glyph[data-icon="moodboard"] { height: 20px; }
+
+.cp-tag-opt__text { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.cp-tag-opt__label { color: var(--tag-c); font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cp-tag-opt__blurb { font-size: 12px; line-height: 1.3; color: var(--text-tertiary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* Picked: tinted in the tag colour with a tick on the icon */
+.cp-tag-opt[aria-pressed="true"] { background: var(--tag-bg); }
+.cp-tag-opt[aria-pressed="true"] .cp-tag-opt__icon { border-color: var(--tag-c); box-shadow: inset 0 0 0 1px var(--tag-c); }
+.cp-tag-opt[aria-pressed="true"] .cp-tag-opt__icon::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  width: 18px;
+  height: 18px;
+  border: 2px solid var(--card);
+  border-radius: 50%;
+  background: var(--tag-c) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.5l4.5-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 12px no-repeat;
+}
+
+/* Emoji grid (opens above its button) */
+.cp-popover--emoji {
+  display: grid;
+  grid-template-columns: repeat(6, 40px);
+  gap: 2px;
+  padding: 8px;
+}
+
+.cp-popover--emoji button {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-2);
+  font-size: 22px;
+  line-height: 1;
+}
+
+.cp-popover--emoji button:hover,
+.cp-popover--emoji button:focus-visible { background: var(--bg); }
+
+/* Drafts: thumbnail, name and the time you spent on it */
+.cp-popover--boards {
+  width: 300px;
+  max-width: calc(100vw - 64px);
+  padding: 12px 8px 8px;
+}
+
+.cp-popover--boards .cp-pop-head { padding: 0 8px 8px; }
+
+.cp-board-list {
+  max-height: 264px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.cp-board {
+  width: 100%;
+  min-height: 60px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 8px;
+  border-radius: var(--radius-2);
+  color: var(--text-secondary);
+  text-align: left;
+}
+
+.cp-board:hover { background: var(--bg); }
+
+.cp-board__img { width: 48px; height: 48px; border-radius: var(--radius-2); object-fit: cover; flex: none; }
+.cp-board__text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.cp-board__title { color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.cp-board__time {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--text-tertiary);
+}
+
+.cp-board__time img { width: 14px; height: 14px; opacity: 0.8; }
+
+/* Picked draft: light blue with a tick on the right */
+.cp-board__check {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border: 1.5px solid var(--border);
+  border-radius: 50%;
+}
+
+.cp-board[aria-pressed="true"] { background: var(--blue-light); }
+.cp-board[aria-pressed="true"] .cp-board__title { color: var(--blue); }
+.cp-board[aria-pressed="true"] .cp-board__check {
+  border-color: var(--blue);
+  background: var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2 5 8.5l4.5-5' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 13px no-repeat;
+}
+
+/* Narrow: tags go to one column */
+@media (max-width: 520px) {
+  .cp-tag-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- Fresh post in the feed ---------- */
+
+.feed-card.is-new { animation: cp-new 1.6s ease; }
+
+@keyframes cp-new {
+  0%, 30% { box-shadow: 0 0 0 3px var(--blue); }
+  100%    { box-shadow: 0 0 0 3px transparent; }
+}
+
+/* ==========================================================================
+   Photo picker ("Ipad Photo Input Poopuup" in Figma)
+   808 x 752 card: library sidebar (268px) on the left, photo grid on the
+   right. Opens on top of the New Post pop-up from its image button.
+   ========================================================================== */
+
+.photo-picker {
+  width: 808px;
+  height: 752px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 12px;
+  border: 0;
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--text-secondary);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.22);
+  overflow: hidden;
+}
+
+.photo-picker[open] { display: flex; gap: 20px; animation: cp-in 0.22s cubic-bezier(0.22, 0.61, 0.36, 1); }
+
+/* The page is already dimmed by the New Post pop-up, so only a little more */
+.photo-picker::backdrop { background: rgba(0, 0, 0, 0.25); animation: cp-fade 0.22s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .photo-picker[open], .photo-picker::backdrop { animation: none; }
+}
+
+/* ---------- Sidebar ---------- */
+
+.pp-side {
+  flex: none;
+  width: 268px;
+  padding: 16px;
+  border-radius: var(--radius);
+  background: var(--bg);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.pp-close {
+  width: 40px;
+  height: 40px;
+  /* The × lines up with the row icons below it (their 32px box sits 8px in)
+     and leaves an 8px gap above the first row, as in Figma. The 40px tap
+     area hangs 4px past the icon on each side. */
+  margin: -4px 0 4px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 20px;
+}
+
+.pp-close:hover, .pp-close:focus-visible { background: rgba(255, 255, 255, 0.6); }
+
+.pp-list { margin: 0; padding: 0; list-style: none; }
+.pp-list[hidden] { display: none; }
+
+/* Sidebar Row: 8px padding, 32px icon box, 8px gap, Subheader text */
+.pp-row {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border-radius: var(--radius-2);
+  color: var(--text-secondary);
+  font-size: 18px;
+  letter-spacing: 0.36px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pp-row img {
+  flex: none;
+  width: 32px;                     /* icon box; the icon keeps its own shape */
+  height: 22px;
+  object-fit: contain;
+}
+
+.pp-row--plain { padding-left: 12px; }
+.pp-row:hover { background: rgba(255, 255, 255, 0.5); }
+.pp-row[aria-current="true"] { background: var(--card); }
+
+/* Section Header: 21 / 12 / 11 padding, chevron on the right */
+.pp-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 21px 12px 11px;
+  color: var(--text-secondary);
+  font-size: 18px;
+  letter-spacing: 0.36px;
+  text-align: left;
+}
+
+.pp-head img { flex: none; transition: transform 0.2s ease; }
+.pp-head[aria-expanded="false"] img { transform: rotate(-90deg); }
+
+.pp-section--line { border-bottom: 1px solid var(--text-muted); }
+
+.pp-none { margin: 0; padding: 0 12px 12px; color: var(--text-tertiary); }
+.pp-none[hidden] { display: none; }
+.pp-section--line .pp-list { padding-bottom: 8px; }
+
+/* ---------- Photos column ---------- */
+
+.pp-main {
+  flex: 1;
+  min-width: 0;
+  container-type: inline-size;    /* the grid sizes its square rows from this width */
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pp-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.pp-title { margin: 0; color: var(--text-secondary); white-space: nowrap; }
+
+/* Search Field: 300px pill, bg colour, 11px padding */
+.pp-search {
+  width: 300px;
+  min-width: 0;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 4px 0 11px;
+  border-radius: 100px;
+  background: var(--bg);
+  cursor: text;
+}
+
+.pp-search > img { flex: none; }
+
+.pp-search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  background: none;
+  outline: none;
+  color: var(--text-secondary);
+  font-family: inherit;
+}
+
+.pp-search input::placeholder { color: var(--text-secondary); opacity: 1; }
+.pp-search input::-webkit-search-cancel-button { -webkit-appearance: none; display: none; }
+.pp-search:focus-within { outline: 2px solid var(--blue); }
+
+.pp-mic {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+}
+
+.pp-mic:hover { background: rgba(255, 255, 255, 0.6); }
+
+/* 3 square tiles across with 10px gaps */
+.pp-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: calc((100cqw - 20px) / 3);   /* square tiles (aspect-ratio collapses in a scrolling grid) */
+  align-content: start;
+  gap: 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.pp-tile {
+  position: relative;
+  border-radius: var(--radius);
+  background: var(--bg);
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.pp-tile--blank { cursor: default; }
+
+.pp-tile img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.15s ease;
+}
+
+.pp-tile:active img { transform: scale(0.97); }
+
+/* Picked: blue ring + numbered badge (order you tapped them in) */
+.pp-tile[aria-selected="true"]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 3px var(--blue);
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.pp-check {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  z-index: 1;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+  border-radius: 14px;
+  background: var(--blue);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+}
+
+.pp-tile[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
+.pp-tile:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+
+.pp-empty {
+  grid-column: 1 / -1;
+  margin: 0;
+  padding: 48px 16px;
+  text-align: center;
+  color: var(--text-tertiary);
+}
+
+/* Selection bar under the grid */
+.pp-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--text-tertiary);
+}
+
+.pp-bar[hidden] { display: none; }
+.pp-add { width: auto; min-width: 140px; padding: 0 20px; }
+
+/* ---------- Smaller screens ---------- */
+
+@media (max-width: 860px) {
+  .pp-side { width: 220px; padding: 12px; }
+  .pp-search { width: 240px; }
+}
+
+/* Narrow: the sidebar becomes a swipeable row of views across the top */
+@media (max-width: 640px) {
+  .photo-picker[open] { flex-direction: column; gap: 12px; }
+  .pp-side {
+    width: auto;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 6px;
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+  .pp-close { margin: 0; flex: none; }
+  .pp-side .pp-list, .pp-side .pp-section { display: contents; }
+  .pp-head, .pp-none, #pp-media { display: none !important; }
+  #pp-utilities[hidden] { display: contents; }
+  .pp-row { width: auto; flex: none; white-space: nowrap; min-height: 40px; padding: 4px 10px 4px 4px; font-size: 16px; }
+  .pp-row--plain { padding-left: 10px; }
+  .pp-section--line { border: 0; }
+  .pp-top { flex-wrap: wrap; }
+  .pp-search { width: 100%; order: 2; }
+}

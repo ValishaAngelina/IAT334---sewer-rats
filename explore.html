@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Explore</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/explore.css" />
+  <link rel="stylesheet" href="css/create-post.css" />
+</head>
+<body class="page-explore">
+  <div class="app">
+    <aside id="sidenav" data-active="explore"></aside>
+
+    <main class="main explore">
+      <!-- Search / sort / new post. Sticks to the top while the feed scrolls. -->
+      <header class="explore-bar">
+        <label class="explore-search">
+          <img src="assets/icons/search.svg" alt="" />
+          <span class="visually-hidden">Search posts</span>
+          <input class="t-subheader" type="search" id="search" placeholder="Search posts" autocomplete="off" enterkeyhint="search" />
+        </label>
+
+        <div class="explore-sort">
+          <button class="misc-btn misc-btn--outline t-subheader" type="button" id="sort-btn"
+            aria-haspopup="listbox" aria-expanded="false" aria-controls="sort-menu">
+            <img src="assets/icons/sort.svg" alt="" />
+            <span>Sort Posts</span>
+          </button>
+          <ul class="sort-menu" id="sort-menu" role="listbox" aria-label="Sort posts" hidden></ul>
+        </div>
+
+        <button class="misc-btn misc-btn--primary t-subheader" id="new-post" type="button" aria-haspopup="dialog" aria-controls="create-post">
+          <img src="assets/icons/plus.svg" alt="" />
+          <span>New Post</span>
+        </button>
+      </header>
+
+      <!-- Shown when filtering by a tag or searching -->
+      <div class="explore-filter" id="filter" hidden></div>
+
+      <section class="feed" id="feed" aria-label="Forum posts"></section>
+    </main>
+  </div>
+
+  <!-- Search panel. Opens over the search box when you tap it, with the page
+       darkened behind it. Typing filters the feed underneath as you go. -->
+  <dialog class="search-panel" id="search-panel" aria-label="Search posts">
+    <div class="search-panel__top">
+      <label class="explore-search search-panel__field">
+        <img src="assets/icons/search.svg" alt="" />
+        <span class="visually-hidden">Search posts</span>
+        <input class="t-subheader" type="search" id="sp-input" placeholder="Search posts" autocomplete="off" enterkeyhint="search" />
+      </label>
+      <button class="search-panel__close" type="button" id="sp-close" aria-label="Close search">
+        <img src="assets/icons/close.svg" alt="" />
+      </button>
+    </div>
+
+    <div class="search-panel__tags" id="sp-tags" aria-label="Tags"></div>
+
+    <!-- Shown before you type -->
+    <section class="search-panel__section" id="sp-popular">
+      <div class="search-panel__head">
+        <h2 class="t-subheader">Popular tags</h2>
+        <button class="search-panel__more t-secondary" type="button" id="sp-view-all" aria-expanded="false">View all</button>
+      </div>
+      <div class="sp-tiles" id="sp-tiles"></div>
+    </section>
+
+    <!-- Shown while you type -->
+    <section class="search-panel__section" id="sp-results" hidden>
+      <div class="search-panel__head">
+        <h2 class="t-subheader" id="sp-results-title">Posts</h2>
+      </div>
+      <ul class="sp-results" id="sp-results-list"></ul>
+      <button class="search-panel__all t-subheader" type="button" id="sp-show-all"></button>
+    </section>
+  </dialog>
+
+  <!-- New Post pop-up ("Create UI" in Figma). Opened by the New Post button;
+       the backdrop darkens the page behind it. -->
+  <dialog class="create-post" id="create-post" aria-labelledby="cp-title">
+    <form class="create-post__form" id="create-form" method="dialog" novalidate>
+      <div class="create-post__main">
+        <label class="visually-hidden" for="cp-title">Title</label>
+        <input class="create-post__title t-heading" id="cp-title" name="title" type="text" placeholder="Title" maxlength="80" autocomplete="off" />
+
+        <label class="visually-hidden" for="cp-body">Description</label>
+        <textarea class="create-post__body t-primary" id="cp-body" name="body" rows="1" placeholder="write a brief description..." maxlength="1500"></textarea>
+
+        <!-- Things you've attached: tags, photos, link, moodboard -->
+        <div class="create-post__tags tags" id="cp-tags" hidden></div>
+        <div class="create-post__photos" id="cp-photos" hidden></div>
+        <div class="create-post__chips" id="cp-chips" hidden></div>
+
+        <div class="create-post__tag-wrap">
+          <button class="create-post__add-tag t-subheader" type="button" id="cp-add-tag" aria-haspopup="true" aria-expanded="false">
+            <img src="assets/icons/tag.svg" alt="" />
+            <span>Add a tag</span>
+          </button>
+          <div class="cp-popover cp-popover--tags" id="cp-tag-menu" hidden></div>
+        </div>
+      </div>
+
+      <div class="create-post__side">
+        <button class="create-post__close" type="button" id="cp-close" aria-label="Close">
+          <img src="assets/icons/close.svg" alt="" />
+        </button>
+      </div>
+
+      <div class="create-post__footer">
+        <div class="create-post__tools" role="toolbar" aria-label="Add to post">
+          <button class="cp-tool" type="button" id="cp-photo-btn" aria-label="Add photos" aria-haspopup="dialog">
+            <img src="assets/icons/image.svg" alt="" width="24" height="20" />
+          </button>
+          <button class="cp-tool" type="button" id="cp-link-btn" aria-label="Add a link" aria-expanded="false">
+            <img src="assets/icons/link.svg" alt="" width="32" height="32" />
+          </button>
+          <div class="cp-tool-wrap">
+            <button class="cp-tool" type="button" id="cp-emoji-btn" aria-label="Add an emoji" aria-haspopup="true" aria-expanded="false">
+              <img src="assets/icons/emoji.svg" alt="" width="24" height="24" />
+            </button>
+            <div class="cp-popover cp-popover--emoji" id="cp-emoji-menu" hidden></div>
+          </div>
+          <div class="cp-tool-wrap">
+            <button class="cp-tool" type="button" id="cp-board-btn" aria-label="Attach a moodboard" aria-haspopup="true" aria-expanded="false">
+              <img src="assets/icons/moodboard.svg" alt="" width="24" height="20" />
+            </button>
+            <div class="cp-popover cp-popover--boards" id="cp-board-menu" hidden></div>
+          </div>
+        </div>
+        <button class="create-post__submit t-subheader" type="submit" id="cp-submit" disabled>Post</button>
+      </div>
+
+      <div class="create-post__link" id="cp-link-row" hidden>
+        <input class="t-secondary" type="url" id="cp-link" placeholder="Paste a link (https://...)" inputmode="url" />
+        <button class="pill-btn pill-btn--primary t-subheader" type="button" id="cp-link-add">Add</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Photo picker ("Ipad Photo Input Poopuup" in Figma). Opens from the image
+       button in the New Post pop-up. Pick photos, then Add. -->
+  <dialog class="photo-picker" id="photo-picker" aria-label="Choose photos">
+    <nav class="pp-side" aria-label="Photo library">
+      <button class="pp-close" type="button" id="pp-close" aria-label="Close">
+        <img src="assets/icons/close.svg" alt="" width="32" height="32" />
+      </button>
+
+      <ul class="pp-list">
+        <li><button class="pp-row" type="button" data-view="photos" aria-current="true">
+          <img src="assets/icons/image.svg" alt="" width="24" height="20" /><span>Photos</span></button></li>
+        <li><button class="pp-row" type="button" data-view="collection">
+          <img src="assets/icons/photos/collection.svg" alt="" /><span>Collection</span></button></li>
+      </ul>
+
+      <div class="pp-section">
+        <button class="pp-head" type="button" aria-expanded="true" aria-controls="pp-pinned">
+          <span>Pinned</span><img src="assets/icons/arrow-down.svg" alt="" width="32" height="32" />
+        </button>
+        <ul class="pp-list" id="pp-pinned">
+          <li><button class="pp-row" type="button" data-view="favorites">
+            <img src="assets/icons/photos/favorites.svg" alt="" /><span>Favorites</span></button></li>
+          <li><button class="pp-row" type="button" data-view="recent">
+            <img src="assets/icons/photos/recently-saved.svg" alt="" /><span>Recently Saved</span></button></li>
+          <li><button class="pp-row" type="button" data-view="videos">
+            <img src="assets/icons/photos/videos.svg" alt="" /><span>Videos</span></button></li>
+          <li><button class="pp-row" type="button" data-view="screenshots">
+            <img src="assets/icons/photos/screenshots.svg" alt="" /><span>Screenshots</span></button></li>
+          <li><button class="pp-row" type="button" data-view="people">
+            <img src="assets/icons/photos/people.svg" alt="" /><span>People</span></button></li>
+        </ul>
+      </div>
+
+      <div class="pp-section pp-section--line">
+        <button class="pp-head" type="button" aria-expanded="false" aria-controls="pp-albums">
+          <span>Albums</span><img src="assets/icons/arrow-down.svg" alt="" width="32" height="32" />
+        </button>
+        <p class="pp-none t-secondary" id="pp-albums" hidden>No albums yet</p>
+      </div>
+      <div class="pp-section pp-section--line">
+        <button class="pp-head" type="button" aria-expanded="false" aria-controls="pp-shared">
+          <span>Shared Albums</span><img src="assets/icons/arrow-down.svg" alt="" width="32" height="32" />
+        </button>
+        <p class="pp-none t-secondary" id="pp-shared" hidden>No shared albums</p>
+      </div>
+      <div class="pp-section pp-section--line">
+        <button class="pp-head" type="button" aria-expanded="false" aria-controls="pp-media">
+          <span>Media Types</span><img src="assets/icons/arrow-down.svg" alt="" width="32" height="32" />
+        </button>
+        <ul class="pp-list" id="pp-media" hidden>
+          <li><button class="pp-row pp-row--plain" type="button" data-view="videos"><span>Videos</span></button></li>
+          <li><button class="pp-row pp-row--plain" type="button" data-view="screenshots"><span>Screenshots</span></button></li>
+        </ul>
+      </div>
+      <div class="pp-section pp-section--line">
+        <button class="pp-head" type="button" aria-expanded="false" aria-controls="pp-utilities">
+          <span>Utilities</span><img src="assets/icons/arrow-down.svg" alt="" width="32" height="32" />
+        </button>
+        <ul class="pp-list" id="pp-utilities" hidden>
+          <!-- Real photos from the device (opens the iPad's own picker) -->
+          <li><label class="pp-row pp-row--plain">
+            <input class="visually-hidden" type="file" id="cp-file" accept="image/*" multiple />
+            <span>Import from device…</span></label></li>
+        </ul>
+      </div>
+    </nav>
+
+    <section class="pp-main">
+      <header class="pp-top">
+        <h2 class="pp-title t-subheader" id="pp-title">Photos</h2>
+        <label class="pp-search">
+          <img src="assets/icons/search-sm.svg" alt="" width="22" height="22" />
+          <span class="visually-hidden">Search photos</span>
+          <input class="t-subheader" type="search" id="pp-search" placeholder="Search" autocomplete="off" enterkeyhint="search" />
+          <button class="pp-mic" type="button" id="pp-mic" aria-label="Search by voice">
+            <img src="assets/icons/mic.svg" alt="" width="16" height="22" />
+          </button>
+        </label>
+      </header>
+
+      <div class="pp-grid" id="pp-grid" role="listbox" aria-multiselectable="true" aria-labelledby="pp-title"></div>
+
+      <!-- Shows once something is picked -->
+      <div class="pp-bar" id="pp-bar" hidden>
+        <span class="t-secondary" id="pp-count"></span>
+        <button class="create-post__submit pp-add t-subheader" type="button" id="pp-add">Add</button>
+      </div>
+    </section>
+  </dialog>
+
+  <script src="js/routes.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/components.js"></script>
+  <script src="js/tag-icons.js"></script>
+  <script src="js/explore.js"></script>
+  <script src="js/create-post.js"></script>
+</body>
+</html>
