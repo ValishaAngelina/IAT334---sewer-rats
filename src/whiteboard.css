@@ -46,14 +46,14 @@ button:focus-visible {
   position: absolute;
   z-index: 10;
   top: 0;
-  left: 50%;
+  left: 0;
+  right: 0; /* full width of the window at any size */
   display: flex;
   align-items: center;
   justify-content: space-between;
-  width: min(1366px, 100vw);
+  gap: 12px;
   height: 83px;
   padding: 20px 40px 20px 24px;
-  transform: translateX(-50%);
   background: #e6ebee;
 }
 
