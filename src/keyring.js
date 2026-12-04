@@ -82,6 +82,10 @@ function updateSceneButton() {
   }
 }
 
+// Opened from its whiteboard (Keycard Gallery / finish dialog add ?via=board)
+const viaBoard = new URLSearchParams(location.search).get('via') === 'board';
+let openedFinished = false; // set at the end: this page opened on a finished keyring
+
 function setView(next) {
   if (browsingCards && next !== 'deck') {
     browsingCards = false;
@@ -118,7 +122,10 @@ document.querySelector('#kr-back').addEventListener('click', () => {
   // Opened from a post (keyring icon), or someone else's keyring: straight back
   // to where you came from (that post / the feed), not into the edit views
   const fromPost = new URLSearchParams(location.search).get('from');
-  if (fromPost || krOwnerId) {
+  // A finished keyring opened from anywhere but its whiteboard (your collection,
+  // a post…): one step back to that page, not into the customization view
+  const notFromBoard = view() === 'complete' && openedFinished && !viaBoard;
+  if (fromPost || krOwnerId || notFromBoard) {
     if (window.history.length > 1) window.history.back();
     else window.location.href = fromPost ? ROUTES.post(fromPost) : 'index.html';
     return;
@@ -1373,6 +1380,7 @@ function draftHref() {
 document.querySelectorAll('a[href="whiteboard.html"]').forEach((a) => { a.href = draftHref(); });
 
 const madeKeyring = getKeyring(krId);
+openedFinished = !!madeKeyring;
 if (madeKeyring) {
   // Finished: show it complete, named and tinted like its picture in the collection
   document.title = `${madeKeyring.title} · Keyring`;

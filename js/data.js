@@ -55,6 +55,16 @@ const DRAFTS = [
 
 /* Finished keyrings ("Keyrings" tab). Clicking one opens the teammate's Keyring page.
    `hue` tints the keyring illustration so each one looks different. */
+/* Each keyring picture hangs a different acrylic charm (heart, star, flower or cloud),
+   picked from its id so the same keyring always shows the same one. */
+const KEYRING_CHARMS = ["heart", "star", "flower", "cloud"];
+const charmImage = (charm) => IMG + (charm === "heart" ? "keyring.png" : `keyring-${charm}.png`);
+function keyringImage(id) {
+  let h = 0;
+  for (const ch of String(id)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return charmImage(KEYRING_CHARMS[h % KEYRING_CHARMS.length]);
+}
+
 const KEYRINGS = [
   { title: "Anime shirt project",  cards: 5, time: "20 mins", hue: 0 },
   { title: "Fruit themed shirts",  cards: 7, time: "1 hr",    hue: 160 },
@@ -65,7 +75,7 @@ const KEYRINGS = [
   { title: "Linen shirt alter",    cards: 5, time: "1.5 hrs", hue: 100 },
   { title: "Patchwork quilt",      cards: 9, time: "6 hrs",   hue: 320 },
   { title: "Button earrings",      cards: 2, time: "15 mins", hue: 20 },
-].map((k, i) => ({ id: `keyring-${i + 1}`, image: IMG + "keyring.png", ...k }));
+].map((k, i) => ({ id: `keyring-${i + 1}`, image: charmImage(KEYRING_CHARMS[i % KEYRING_CHARMS.length]), ...k }));
 
 /* Other people's draft boards and keyrings, attached to their posts. They open
    view-only (nothing saves, no Public / Private) and never show on your Home
@@ -94,7 +104,7 @@ const OTHER_KEYRINGS = [
   { id: "keyring-san-2", owner: "sanakasio", private: true, title: "Sashiko coasters", cards: 3, time: "2 hrs", hue: 40 },
   { id: "keyring-mochi-2", owner: "mochistitches", draft: "draft-mochi-2", title: "Lined tote bag", cards: 4, time: "3 hrs", hue: 0 },
   { id: "keyring-patch-3", owner: "patchwork_pal", draft: "draft-patch-3", title: "Hexie quilt (EPP)", cards: 5, time: "40 hrs", hue: 140 },
-].map((k) => ({ image: IMG + "keyring.png", ...k }));
+].map((k) => ({ image: keyringImage(k.id), ...k }));
 
 /** Someone else's draft boards / keyrings that they've made public (shown on their profile). */
 const publicDraftsOf = (userId) => OTHER_DRAFTS.filter((d) => d.owner === userId && !d.private);
@@ -728,7 +738,7 @@ const Boards = (() => {
       const k = s.keyrings[id];
       return k && {
         id: k.id, title: k.title, cards: k.cards, time: formatMinutes(k.minutes),
-        hue: k.hue, draft: k.draft, image: IMG + "keyring.png",
+        hue: k.hue, draft: k.draft, image: keyringImage(k.id),
       };
     },
 

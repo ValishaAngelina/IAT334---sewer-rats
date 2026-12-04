@@ -3275,7 +3275,8 @@ const boardBaseMinutes = savedBoard ? savedBoard.minutes || 0 : exampleDraft ? m
 /** This board's keyring: the finished one if there is one, otherwise a new deck for it. */
 function keyringHref() {
   const id = keyringIdForDraft(boardId);
-  return id ? ROUTES.keyring(id) : `keyring.html?draft=${encodeURIComponent(boardId)}`;
+  // via=board: its back button steps back into the keyring's views, not out to the last page
+  return id ? `${ROUTES.keyring(id)}&via=board` : `keyring.html?draft=${encodeURIComponent(boardId)}`;
 }
 
 // Board name, next to the home button. Tap it to rename the board.
