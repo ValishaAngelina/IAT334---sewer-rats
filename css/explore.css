@@ -65,7 +65,7 @@
 .misc-btn {
   flex: none;
   width: 160px;
-  height: 40px;
+  height: 43px; /* same as every page's buttons */
   display: flex;
   align-items: center;
   justify-content: center;

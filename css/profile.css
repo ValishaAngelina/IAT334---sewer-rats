@@ -58,15 +58,16 @@
 .profile-banner__name h1 { color: var(--text-primary); white-space: nowrap; }
 .profile-banner__name p  { color: var(--text-muted); }
 
-/* Labelled pill; 36px tall with a full-width tap area */
+/* Labelled pill; 43px tall like every page's buttons */
 .profile-banner__edit {
   position: absolute;
   top: 26px;
   right: 40px;
   display: flex;
   align-items: center;
+  height: 43px;
   gap: 4px;
-  padding: 4px 8px 4px 6px;
+  padding: 4px 16px 4px 12px;
   background: var(--card);
   border: 2px solid var(--card);
   border-radius: 28px;

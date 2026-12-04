@@ -1586,7 +1586,8 @@ body.is-dragging-item * {
   z-index: 12;
   left: 26px; /* lines up with the side toolbar */
   bottom: 20px;
-  padding: 4px 14px;
+  height: 43px; /* same as every page's buttons */
+  padding: 4px 18px;
   border: 2px solid #494949;
   border-radius: 28px;
   background: transparent;

@@ -294,6 +294,10 @@ button {
   flex: none;
   align-items: center;
   gap: 12px;
+  /* The stage is scaled to the window; undo that here so the buttons are the same
+     size as on every other page (43px, like the whiteboard's top bar) */
+  transform: scale(calc(1 / var(--s)));
+  transform-origin: right center;
 }
 
 /* Figma "MISC Button" / "Button": 43px pills */
@@ -1711,4 +1715,13 @@ a:focus-visible {
 
 .kr-stage.is-viewonly .card-field {
   cursor: default;
+}
+
+/* Pills with an icon: same padding as the whiteboard's Keycard Gallery button */
+.kr-pill:has(> img) {
+  padding: 8px 22px 8px 14px;
+}
+
+.kr-pill:has(> img) img {
+  margin: 0;
 }
