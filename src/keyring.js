@@ -46,6 +46,7 @@ function layoutStage() {
   // The keyring (and the finished title) stay centred in the main area.
   stage.style.setProperty('--scene-shift', `${mainCentre() - DESIGN_MAIN_CENTRE}px`);
   // The photo picker is outside the stage; give it a similar scale (it's 808×712).
+  sizeDeck(s); // the keycards' size follows the window too
   photoModal.style.setProperty('--s', String(Math.min(1, s * 1.15, (window.innerHeight - 24) / 712)));
 }
 
@@ -197,8 +198,23 @@ const cards = [
 
 // Keycard (Figma "Card" 1260:3767) is 346×642. In the row it's 0.712×; selected, 0.853×.
 const CARD_W = 346;
-const ROW_SCALE = 0.7118;
-const SELECTED_SCALE = 0.8526;
+// Card sizes (set by sizeDeck, from the window): big enough that the cards'
+// smallest text (18px date / captions) is never under 16px on screen, even
+// on an unselected card. The selected card is a little bigger again.
+const MIN_TEXT = 16;
+const SMALLEST_FONT = 18;
+const SELECTED_GROW = 1.12;
+let ROW_SCALE = 0.7118;
+let SELECTED_SCALE = 0.8526;
+function sizeDeck(s) {
+  const deckH = window.innerHeight / s - 110 - 40; // from under the top bar to 40px above the bottom
+  const fit = deckH / (642 * SELECTED_GROW); // the selected card must fit the height
+  ROW_SCALE = Math.max(0.7118, Math.min(MIN_TEXT / (SMALLEST_FONT * s), fit));
+  SELECTED_SCALE = ROW_SCALE * SELECTED_GROW;
+  stage.style.setProperty('--k-row', String(ROW_SCALE));
+  stage.style.setProperty('--k-sel', String(SELECTED_SCALE));
+  stage.style.setProperty('--deck-h', `${Math.max(685, 642 * SELECTED_SCALE + 4)}px`);
+}
 const GAP = 24;
 const TRACK_PAD = 27;
 

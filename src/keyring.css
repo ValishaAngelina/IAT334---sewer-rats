@@ -272,7 +272,7 @@ button {
   padding: 2px 4px;
   border-radius: 6px;
   color: var(--kr-text);
-  font-size: 24px;
+  font-size: 28px;
   font-weight: 500;
   letter-spacing: 0.48px;
   outline: none;
@@ -379,7 +379,7 @@ button {
   top: 110px;
   right: 0;
   left: var(--nav-w);
-  height: 685px; /* card bottoms at y 795, as in Figma */
+  height: var(--deck-h, 685px); /* tall enough for the cards (keyring.js sizeDeck) */
   overflow-x: auto;
   overflow-y: hidden;
   cursor: grab;
@@ -407,7 +407,7 @@ button {
 }
 
 .deck-slot {
-  --k: 0.7118;
+  --k: var(--k-row, 0.7118);
   position: relative;
   width: calc(346px * var(--k));
   height: calc(642px * var(--k));
@@ -417,7 +417,7 @@ button {
 }
 
 .deck-slot.is-selected {
-  --k: 0.8526;
+  --k: var(--k-sel, 0.8526);
   cursor: grab;
 }
 
