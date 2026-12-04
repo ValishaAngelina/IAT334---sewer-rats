@@ -11,7 +11,10 @@ const ICON = "assets/icons/";
 function renderSidenav() {
   const el = document.getElementById("sidenav");
   if (!el) return;
-  const active = el.dataset.active;
+  // Someone else's profile isn't one of the nav's pages: nothing highlighted
+  const otherUser = new URLSearchParams(location.search).get("user");
+  const onOtherProfile = /profile(\.html)?$/.test(location.pathname) && otherUser && otherUser !== CURRENT_USER.id;
+  const active = onOtherProfile ? "" : el.dataset.active;
   const item = (key, href, icon, label) => `
     <a class="nav-item t-subheader ${active === key ? "is-active" : ""}" href="${href}" ${active === key ? 'aria-current="page"' : ""}>
       <img src="${ICON + icon}" alt="" />
@@ -256,4 +259,8 @@ function bindPostCardActions(container, onChange) {
   });
 }
 
-document.addEventListener("DOMContentLoaded", renderSidenav);
+// Draw the side nav straight away (this script loads after the page's
+// <aside id="sidenav">), instead of waiting for every other script on the
+// page to load and run first. Falls back to waiting if the nav isn't there yet.
+if (document.getElementById("sidenav")) renderSidenav();
+else document.addEventListener("DOMContentLoaded", renderSidenav);

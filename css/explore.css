@@ -2,8 +2,8 @@
    Explore page: a feed of everyone's forum posts.
    ========================================================================== */
 
-/* Explore sits closer to the side nav than other pages (x = 296 in Figma) */
-.page-explore .app { padding-left: calc(var(--nav-w) + 24px); padding-right: 40px; }
+/* Same gap next to the side nav as every page (css/styles.css .app) */
+.page-explore .app { padding-right: 40px; }
 
 /* The feed fills the space next to the nav (no empty gap on the right when
    the nav is collapsed), up to a comfortable reading width on huge screens.
