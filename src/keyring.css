@@ -1668,3 +1668,42 @@ a:focus-visible {
 .photo-close:hover { background: rgba(0, 0, 0, 0.06); }
 .acc-delete img { transition: transform 0.12s ease; }
 .acc-delete:hover img { transform: scale(1.15); }
+
+/* A finished keyring opens its keycards (click it) */
+.kr-stage[data-view="complete"]:not([data-celebrating]) .keyring-scene {
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+/* Hover: a soft grow (not the bouncy settle the keyring arrives with) */
+.kr-stage[data-view="complete"]:not([data-celebrating]) .keyring {
+  transition: transform 650ms cubic-bezier(0.25, 0.1, 0.25, 1);
+  will-change: transform; /* its own layer, so growing it doesn't repaint every frame */
+  backface-visibility: hidden;
+}
+
+.kr-stage[data-view="complete"]:not([data-celebrating]) .keyring-scene:hover .keyring,
+.kr-stage[data-view="complete"] .keyring-scene:focus-visible .keyring {
+  transform: translate(38px, 45px) scale(1.025);
+}
+
+.kr-stage .keyring-scene:focus-visible {
+  outline: none;
+}
+
+/* Looking through the keycards: the same deck, read-only */
+.kr-stage.is-viewonly .vis-toggle,
+.kr-stage.is-viewonly #add-card,
+.kr-stage.is-viewonly #complete-deck {
+  display: none !important;
+}
+
+.kr-stage.is-viewonly .card-image,
+.kr-stage.is-viewonly .card-reaction,
+.kr-stage.is-viewonly .card-menu-button {
+  pointer-events: none;
+}
+
+.kr-stage.is-viewonly .card-field {
+  cursor: default;
+}

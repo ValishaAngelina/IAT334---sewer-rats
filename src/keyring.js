@@ -62,11 +62,38 @@ const title = document.querySelector('#kr-title');
 const completeTitle = document.querySelector('#kr-complete-title');
 const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
+// Looking through a finished keyring's keycards (click the keyring): read-only
+const viewOnly = () => stage.classList.contains('is-viewonly');
+let browsingCards = false;
+
+/** The finished keyring is a button that opens its keycards. */
+function updateSceneButton() {
+  const scene = document.querySelector('#keyring-scene');
+  if (view() === 'complete') {
+    scene.setAttribute('role', 'button');
+    scene.tabIndex = 0;
+    scene.setAttribute('aria-label', 'See the keycards');
+    scene.title = 'See the keycards';
+  } else {
+    scene.removeAttribute('role');
+    scene.removeAttribute('tabindex');
+    scene.removeAttribute('title');
+    scene.setAttribute('aria-label', 'Keyring');
+  }
+}
+
 function setView(next) {
+  if (browsingCards && next !== 'deck') {
+    browsingCards = false;
+    stage.classList.remove('is-viewonly');
+  }
   stage.dataset.view = next;
-  if (next !== 'complete') document.querySelector('#keyring').classList.remove('is-sample');
+  updateSceneButton();
+  if (next === 'deck' && typeof layoutDeck === 'function') layoutDeck();
+  // (kept while looking through the cards, so the keyring looks the same coming back)
+  if (next === 'cover') document.querySelector('#keyring').classList.remove('is-sample');
   // The deck's name is edited in the card view.
-  if (next === 'deck') title.setAttribute('contenteditable', 'plaintext-only');
+  if (next === 'deck' && !viewOnly()) title.setAttribute('contenteditable', 'plaintext-only');
   else title.removeAttribute('contenteditable');
   completeTitle.textContent = title.textContent.trim() || 'Untitled deck';
   closeReactions();
@@ -86,6 +113,8 @@ title.addEventListener('keydown', (event) => {
 
 // ‹ goes back a step: card view → the whiteboard (draft), cover → cards, finished → cover.
 document.querySelector('#kr-back').addEventListener('click', () => {
+  // Looking through the keycards: back to the keyring
+  if (browsingCards && view() === 'deck') { setView('complete'); return; }
   // Someone else's keyring: back to wherever you opened it from (their post)
   if (krOwnerId) { if (window.history.length > 1) window.history.back(); else window.location.href = 'index.html'; return; }
   if (view() === 'deck') window.location.href = draftHref(); // this keyring's draft board (see the end)
@@ -228,13 +257,13 @@ function cardElement(card, index) {
 
   // (A click that ends a drag of the row isn't a click on the card's buttons.)
   slot.querySelector('.card-image').addEventListener('click', () => {
-    if (!dragMoved) openPicker({ kind: 'card', card, slot });
+    if (!dragMoved && !viewOnly()) openPicker({ kind: 'card', card, slot });
   });
   slot.querySelector('.card-reaction').addEventListener('click', (event) => {
-    if (!dragMoved) openReactions(card, slot, event.currentTarget);
+    if (!dragMoved && !viewOnly()) openReactions(card, slot, event.currentTarget);
   });
   slot.querySelector('.card-menu-button').addEventListener('click', (event) => {
-    if (!dragMoved) openCardMenu(card, slot, event.currentTarget);
+    if (!dragMoved && !viewOnly()) openCardMenu(card, slot, event.currentTarget);
   });
   slot.addEventListener('click', () => {
     if (dragMoved) return;
@@ -272,7 +301,8 @@ function layoutDeck() {
     slot.setAttribute('aria-current', selected ? 'true' : 'false');
     // Only the selected card's fields take keyboard focus.
     slot.querySelectorAll('input, button').forEach((el) => {
-      el.tabIndex = selected ? 0 : -1;
+      el.tabIndex = selected && !viewOnly() ? 0 : -1;
+      if (el.tagName === 'INPUT') el.readOnly = viewOnly();
     });
   });
 }
@@ -528,6 +558,7 @@ const keyringEl = document.querySelector('#keyring');
 const sparkleLayer = document.querySelector('#kr-sparkles');
 const announcer = document.querySelector('#kr-announce');
 let celebration = null; // running animations, while celebrating
+let celebrationEnded = -Infinity; // when it was skipped (that click doesn't open the keycards)
 
 // The four-dash twinkle from the reward design, around the keyring (scene coordinates).
 const SPARKLES = [
@@ -576,6 +607,7 @@ function finishCelebration() {
   if (!celebration) return;
   const running = celebration;
   celebration = null;
+  celebrationEnded = performance.now();
   running.forEach((a) => a.finish());
   sparkleLayer.replaceChildren();
   delete stage.dataset.celebrating;
@@ -1373,6 +1405,28 @@ if (startDeck) {
   const fresh = startDeck.map((c) => ({ ...c, caption: [...c.caption] }));
   cards.splice(0, cards.length, ...(fresh.length ? fresh : [emptyCard()]));
   renderDeck();
+}
+
+// A finished keyring (yours or someone else's): click it to look through its
+// keycards, read-only; ‹ goes back to the keyring.
+{
+  const scene = document.querySelector('#keyring-scene');
+  const openCards = () => {
+    if (view() !== 'complete' || celebration || performance.now() - celebrationEnded < 500) return;
+    browsingCards = true;
+    stage.classList.add('is-viewonly');
+    setView('deck');
+    selectCard(-1);
+    deck.scrollLeft = 0;
+  };
+  scene.addEventListener('click', openCards);
+  scene.addEventListener('keydown', (event) => {
+    if (event.target === scene && (event.key === 'Enter' || event.key === ' ')) {
+      event.preventDefault();
+      openCards();
+    }
+  });
+  updateSceneButton();
 }
 
 if (krOwnerId) {
